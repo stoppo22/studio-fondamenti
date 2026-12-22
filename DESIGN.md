@@ -96,6 +96,40 @@ Sotto: Terminale e Test. L'esercizio aperto segue il cursore; cambiare esercizio
 scelto. All'apertura è scelto quello con più punti persi. In fase 1 il dettaglio mostra i test falliti e il
 messaggio del grader; i pulsanti delle fasi successive non compaiono finché non funzionano.
 
+## Schermate della fase 2
+
+**Analisi** (`/analisi/<sessione>/<test>`). Regolo in alto, come nel report: clic sull'esercizio porta al suo primo test fallito.
+Sotto, una riga sola con i test dell'esercizio (quadrato e numero) e le linguette Confronto, Passo passo, Soluzione.
+Il resto dello schermo è del contenuto. "Torna al report" a sinistra. Dal report ci si arriva da ogni test fallito.
+
+**Confronto.** In cima la `frase`, 20/26. Poi la chiamata come si scriverebbe: `func2([2, 2, 9])`. Poi le parti.
+Righe: due colonne "Tuo" e "Atteso", codice 14/21, numeri di riga `--tenue`. Fondo `--kof` e `--okf` solo sulle righe diverse,
+col tratteggio nel margine; i caratteri diversi hanno il segno `--ko` e `--ok` sotto. Le uguali sono neutre. Se i tipi sono diversi
+lo dice la testata: "Tuo, tupla" e "Atteso, lista". `N` e `⇧N` vanno alla differenza successiva e precedente.
+Immagini: Tuo, Atteso, Differenze in fila, alla stessa scala intera, pixel netti. In Differenze l'attesa è schiarita e i pixel
+diversi sono `--ko` pieno. Il puntatore mostra nello stesso punto delle tre immagini coordinate e colori: `x 12, y 4: (255, 0, 0) invece di (0, 0, 0)`.
+
+**Passo passo.** Codice a sinistra, riga corrente con fondo `--sel` e barra `--ink` di 4 px. A destra, dall'alto: variabili (tabella
+densa, quelle appena cambiate in peso 600), albero delle chiamate, albero dei dati se c'è, testo stampato.
+Sotto, un cursore a tutta larghezza con "Passo 41 di 230" e i pulsanti Inizio, Indietro, Avanti, Fine. `←` `→` un passo,
+`⇧←` `⇧→` stesso livello senza entrare nelle chiamate, `Home` `End`.
+Albero delle chiamate: elenco rientrato, una riga per chiamata, `ex1(nodo 5) = 13`; quella attiva ha la barra `--ink`, le future
+non si vedono ancora, quella che ha sollevato l'eccezione è `--ko` col tratteggio. Clic su una chiamata porta al suo primo passo.
+Oltre 200 chiamate i rami già finiti si chiudono da soli.
+Albero dei dati: SVG, nodi con bordo `--linea` ad angoli vivi, archi di 1 px. Nodo corrente: fondo `--ink`, testo `--alto`. Un figlio solo
+resta a sinistra o a destra come nel dato. Nel confronto i nodi diversi hanno fondo `--kof` o `--okf`.
+
+**Soluzione.** Due colonne: "La tua" e "Ufficiale", stesso codice 14/21, scorrono da sole. Sopra, se ci sono, "Altra soluzione 1, 2".
+La prima volta che si apre la linguetta c'è una riga e un pulsante: "Dopo averla vista, rifare l'esercizio vale meno. Prima puoi
+riprovare da solo." con "Riprova l'esercizio" e "Mostra la soluzione".
+
+**Esercizio** (`/esame/<sessione>` con `esercizio`). La schermata d'esame con un solo segmento nel regolo, tempo trascorso al posto di
+quello rimasto, neutro. "Ho finito" al posto di "Consegna", senza finestra. Sotto il testo, la sezione Aiuti. Nella linguetta Test ogni
+test fallito mostra il Confronto lì sotto, e "Passo passo" apre l'Analisi.
+
+**Aiuti.** Tre righe, una per livello: domanda, idea, schema. Si apre una alla volta: "Mostra la domanda", poi "Mostra l'idea", poi
+"Mostra lo schema". Il testo resta aperto. Nessun colore: sono testo.
+
 ## Stati
 
 | Stato | Cosa si vede |
@@ -111,6 +145,12 @@ messaggio del grader; i pulsanti delle fasi successive non compaiono finché non
 | Ricorsione spenta | "ex1 non è ricorsivo. All'esame prenderesti 26, non 32." |
 | Tempo scaduto | consegna automatica, poi report con "Tempo scaduto alle 13:02" |
 | Testo o output lunghissimo | scorre nel suo pannello; oltre 2.000 caratteri "Mostra tutto" |
+
+| Confronto in preparazione | "Rieseguo test_func3_2, 2 s" con la struttura vuota |
+| File non creato | colonna "Tuo" vuota: "Il tuo codice non ha creato func5/out_1.png" |
+| Troppi passi | "Vedi i primi 5.000 passi: il codice ne fa molti di più" |
+| Aiuti non pronti | "Per questo esercizio non ci sono ancora aiuti" |
+| Soluzione chiusa | la frase del server, senza pulsante |
 
 ## Scorciatoie
 

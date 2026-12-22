@@ -153,3 +153,94 @@ uv run simulatore vota <cartella> valuta il program.py di una palestra
 - Ogni voce di `esito.test` ha `riga: int | null`: la riga di program.py in cui è nata l'eccezione, se ce n'è una.
 - `esercizi[].testo` è il testo com'è scritto nel sorgente (`\n` e `\` non interpretati).
 - Ogni voce di `esito.esercizi` ha `punti_severi: number | null`: i punti con `DEBUG = False`, null se il grader è già severo.
+
+# Fase 2
+
+## Sessioni di esercizio
+Una sessione può riguardare un solo esercizio: niente limite di tempo, aiuti permessi, si valutano solo i suoi test.
+
+- `Sessione` ha in più `esercizio: str | null` (null = prova intera) e `aiuti: { "func3": { livello: 0-3, soluzione_vista: iso | null } }`.
+  Con `esercizio` valorizzato `durata_s` è `null`: il tempo si conta ma non scade.
+- `POST /api/sessioni` accetta `{prova_id, esercizio?, da?}`. `da` è l'id di una sessione consegnata della stessa prova da cui
+  copiare il codice; senza, si parte dal testo vuoto. Esercizio inesistente o non verificato → 422 `esercizio_non_usabile`.
+  Per un esercizio basta che la prova sia `verificata` o `parziale`.
+- In corso: al massimo una prova intera, e al massimo una sessione per coppia prova+esercizio. Se c'è già, 409
+  `sessione_in_corso` con `sessione_id`. Se la prova intera è in corso, i suoi esercizi rispondono 409 `prova_in_corso`.
+- `runner.valuta(..., solo="func3")` esegue solo quei test, uno per processo, sempre con `DEBUG = False`. Stesso `Esito`, con
+  `esercizi` e `test` di quell'esercizio, `massimo` = il suo, `superato` = punti pieni, mai `dati_mancanti`.
+- Database: colonne aggiunte con `ALTER TABLE`, dopo aver copiato il file in `simulatore.db.prima-fase-2`. Un database della
+  fase 1 con sessioni consegnate e in corso si apre senza perdere nulla.
+
+## Confronto
+`GET /api/sessioni/{id}/confronti/{test}` → `Confronto`. Ammesso se la sessione è consegnata o è di esercizio; durante una
+prova intera 403 `prova_in_corso`. Test sconosciuto → 404. Il risultato resta in `dati/sessioni/<id>/confronti/<versione>/<test>/`.
+
+```
+Confronto = {
+  test, esercizio,
+  stato: "ok" | "fallito" | "errore" | "timeout" | "non_ricorsivo" | "non_eseguito",
+  errore: { tipo, messaggio, riga: int | null } | null,
+  frase: str,                       # una frase: cosa non torna. "La lista ha 3 elementi invece di 4."
+  chiamate: [{                      # chiamate del test alle funzioni dell'esercizio
+    funzione, argomenti: [{ nome, valore: Valore }],   # com'erano PRIMA della chiamata
+    risultato: Valore | null, atteso: Valore | null,   # atteso = soluzione ufficiale sugli stessi argomenti
+    modificati: [{ nome, mio: Valore, atteso: Valore }] # argomenti mutabili che la soluzione o il codice hanno cambiato
+  }],
+  parti: [Parte],                   # ciò che il grader ha controllato, nell'ordine; la prima diversa è quella che conta
+  stampato: str                     # quanto ha stampato il codice dello studente, massimo 20.000 caratteri
+}
+Valore = { tipo: str, testo: str, troncato: bool, albero: Albero | null }   # testo = repr su più righe se è lungo
+Parte =
+  { tipo: "righe", di: "valore" | "file", titolo: str, uguale: bool, mio_tipo, atteso_tipo: str | null, righe: [Riga], tagliate: int }
+  { tipo: "immagine", titolo: str, uguale: bool, mio: Immagine | null, atteso: Immagine, diversi: int | null, primo: [x, y] | null }
+  { tipo: "albero", titolo: str, uguale: bool, mio: Albero | null, atteso: Albero, diversi_mio: [id], diversi_atteso: [id] }
+Riga = { mio: str | null, atteso: str | null, stato: "uguale" | "diversa" | "manca" | "in_piu", segni_mio: [[da, a]], segni_atteso: [[da, a]] }
+Immagine = { url: str, larghezza: int, altezza: int }
+Albero = { radice: int | null, nodi: [{ id: int, valore: str, figli: [int | null] }], binario: bool, troncato: bool }
+```
+
+- `uguale` lo decide il controllo del grader, non il confronto nostro: `check_text_file` ignora gli spazi ai bordi delle righe,
+  i dizionari ignorano l'ordine. Se il grader accetta, ogni riga è "uguale".
+- Una lista ha una riga per elemento, allineata con `difflib`; un dizionario una riga per chiave; un insieme una riga per elemento,
+  ordinate. Un elemento annidato lungo va su più righe. `segni_*` sono intervalli di caratteri dentro la riga.
+- Gli elementi si scrivono con `repr`: `3` e `'3'` si devono distinguere. Se cambia solo il tipo (tupla e lista) lo dice la `frase`.
+- Massimo 2.000 righe: si tengono quelle diverse con 3 righe di contesto; `tagliate` conta le altre.
+- `mio: null` = file non creato o nessun risultato. Un'immagine illeggibile ha `mio: null` e la `frase` lo spiega.
+- Immagini: `GET /api/sessioni/{id}/confronti/{test}/{mio|atteso}-{n}.png`.
+- Se il test si blocca o solleva un'eccezione, `chiamate` contiene comunque gli argomenti e l'`atteso`.
+
+## Passo passo
+`GET /api/sessioni/{id}/passi/{test}` → `Traccia`, con gli stessi permessi e la stessa cartella del confronto.
+
+```
+Traccia = {
+  test, esercizio, funzione,
+  passi: [{ riga: int, evento: "chiamata" | "riga" | "ritorno" | "eccezione", frame: int,
+            var: { nome: indice in valori }, albero: indice in alberi | null, stampato: int }],
+  valori: [{ tipo, testo, nodo: int | null }],      # testo al massimo 300 caratteri; nodo = id nell'albero disegnato
+  frame: [{ id, genitore: int | null, funzione, argomenti: str, ritorno: indice | null, eccezione: str | null, da: int, a: int | null }],
+  alberi: [Albero],                                  # uno nuovo solo quando l'albero cambia; gli id dei nodi restano gli stessi
+  stampato: str,                                     # passi[i].stampato = quanti caratteri erano usciti a quel passo
+  fine: "ritorno" | "eccezione" | "passi" | "tempo"
+}
+```
+
+- `var` sono le variabili locali del frame **prima** di eseguire `riga`; nel passo "ritorno" il frame ha `ritorno`.
+- Si segue l'ultima chiamata del test alla funzione dell'esercizio, non quella con cui il grader controlla la ricorsione. Se la
+  ricorsione manca e il test si ferma lì, si segue quella.
+- Solo i frame di `program.py`. Quelli con nome `<genexpr>`, `<lambda>` e simili non si mostrano: chi chiamano resta figlio
+  della funzione che li contiene.
+- Massimo 5.000 passi e 8 s. Un ciclo infinito dà i primi 5.000 passi con `fine: "passi"`. La risposta resta sotto 5 MB.
+- Limite noto: un errore oltre il passo 5.000 non si vede.
+
+## Soluzione e aiuti
+- `GET /api/sessioni/{id}/soluzione/{esercizio}` → `{ codice: str, altre: [str] }`: la funzione dell'esercizio più le funzioni di aiuto
+  e gli import che usa, con la formattazione originale. `altre` = altre soluzioni complete davvero diverse, al massimo 2.
+  Solo a sessione consegnata; altrimenti 403 `soluzione_chiusa`. Se la stessa prova è in corso, o lo è una sessione di quell'esercizio,
+  403 `soluzione_chiusa` con la spiegazione. Segna `soluzione_vista`.
+- `GET /api/sessioni/{id}/aiuti/{esercizio}` → `{ disponibili: bool, aperti: [str] }`.
+  `POST` stesso percorso `{livello}` → `{ livello, testo }`. Un livello si apre solo dopo il precedente (409 `aiuto_prima`).
+  Vietati durante una prova intera e se la stessa prova è in corso (403 `prova_in_corso`).
+- I testi stanno in `simulatore/aiuti/<prova_id>.json`: `{ "func1": { "domanda": str, "idea": str, "schema": [str] }, ... }`.
+  L'API restituisce `schema` come righe unite da `\n`.
+- Nessuna soluzione finisce nei log, negli errori, in `lavoro/` o in file leggibili dalla sandbox.
