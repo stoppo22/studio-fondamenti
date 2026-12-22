@@ -24,7 +24,7 @@
   ]
  },
  "func3": {
-  "domanda": "Se E1 compare in due righe con due costi diversi, puoi moltiplicare alla fine la sua quantità totale per un solo costo? E cosa deve tornare la funzione?",
+  "domanda": "Se lo stesso prodotto compare in due righe con due costi diversi, puoi moltiplicare alla fine la sua quantità totale per un solo costo? E cosa deve tornare la funzione?",
   "idea": "Il grader vuole soltanto il ricavo totale, non una coppia come farebbe pensare il testo. Tieni per ogni prodotto due accumuli, pezzi e guadagno, aggiornando il guadagno riga per riga con il costo di quella riga.",
   "schema": [
    "Leggi il file e dividi ogni riga sui due punti.",
@@ -36,7 +36,7 @@
   ]
  },
  "func4": {
-  "domanda": "Le parole del file possono essere separate da spazi, tabulazioni o a capo: ti serve gestirli uno per uno? Fra 4ever e 40er, stessa lunghezza, chi va prima e perché?",
+  "domanda": "Le parole del file possono essere separate da spazi, tabulazioni o a capo: ti serve gestirli uno per uno? Fra 4ever e 40er chi va prima, e quale dei tre criteri lo decide?",
   "idea": "Leggi tutto il contenuto e spezzalo con split senza argomenti. Raggruppa per primo carattere, poi ordina ogni gruppo con una chiave a tre componenti, cambiando di segno le due che vanno dalla più grande alla più piccola.",
   "schema": [
    "Leggi il file intero e ricava la lista delle stringhe.",
@@ -68,7 +68,7 @@
    "Aggiorna il minimo con i minimi ricevuti e il massimo con i massimi.",
    "Restituisci la coppia minimo e massimo.",
    "ex1 parte dalla radice con profondità uno e arrotonda i due numeri con round a due decimali.",
-   "Non definire la funzione ricorsiva all'interno di ex1: il grader fallisce."
+   "Non definire la funzione ricorsiva all'interno di ex1: con il controllo della ricorsione acceso il test non passa."
   ]
  },
  "ex2": {

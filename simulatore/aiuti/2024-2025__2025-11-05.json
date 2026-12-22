@@ -1,6 +1,6 @@
 {
  "func1": {
-  "domanda": "Con word uguale a 'saponette' quali due lettere cerchi, e devono essere attaccate? 'fanta' contiene una s o una e: viene tolta?",
+  "domanda": "Con word uguale a 'saponette' quali due lettere cerchi, e devono essere attaccate? 'sinfonie' contiene sia la s sia la e: viene tolta?",
   "idea": "Componi una volta sola la coppia di lettere e chiedi a ogni parola se la contiene come pezzo unito. La lista va modificata sul posto, quindi decidi prima cosa tenere e poi rimpiazzane il contenuto.",
   "schema": [
    "Unisci la prima e l'ultima lettera di word.",
@@ -64,7 +64,7 @@
    "Raccogli i nomi dei file .txt e ordinali al contrario.",
    "Per ciascuno, nell'ordine, leggi i numeri e trasforma ognuno in carattere con chr.",
    "Se c'era almeno un file, associa al percorso della cartella la stringa completa.",
-   "Restituisci il dizionario; la funzione ricorsiva sta fuori da ex2 e os.walk è vietato."
+   "Restituisci il dizionario; la funzione ricorsiva non va definita dentro ex1 e os.walk è vietato."
   ]
  },
  "ex2": {

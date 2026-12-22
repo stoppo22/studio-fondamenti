@@ -36,7 +36,7 @@
   "schema": [
    "Leggi il file e separa le parole su spazi bianchi, virgole e punti e virgola.",
    "Per ciascuna trova il conteggio massimo fra le sue lettere, senza badare alle maiuscole.",
-   "Aggiungi la parola al gruppo di ogni lettera che ha quel conteggio, una volta per lettera.",
+   "Aggiungi la parola al gruppo di ogni lettera che ha quel conteggio. Se nel file compare due volte, compare due volte anche nel gruppo: il grader vuole le ripetizioni.",
    "Scrivi i gruppi in ordine di lettera, con due punti, spazio e le parole separate da spazio.",
    "Metti l'a capo anche dopo l'ultima riga.",
    "Restituisci il numero di parole lette, ripetizioni comprese."

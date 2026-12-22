@@ -1,6 +1,6 @@
 {
  "func1": {
-  "domanda": "Una stringa presente in tutte e due le liste finisce nel risultato? E una ripetuta due volte nella prima e assente nella seconda, quante volte compare?",
+  "domanda": "Una stringa presente in tutte e due le liste finisce nel risultato? E una che sta soltanto nella seconda?",
   "idea": "Fai due passate simmetriche: dalla prima lista prendi ciò che manca nella seconda, poi il contrario. Unite, le due raccolte si ordinano al contrario.",
   "schema": [
    "Raccogli gli elementi di string_list1 assenti da string_list2.",
@@ -20,7 +20,7 @@
   ]
  },
  "func3": {
-  "domanda": "Nell'esempio il 12 compare due volte: quanti se ne vanno? Se togli prima il massimo e poi ricalcoli il minimo, o tutti uguali, che succede?",
+  "domanda": "Nell'esempio il 12 compare due volte: quanti se ne vanno? E se i numeri della lista sono tutti uguali, che cosa resta e quale numero restituisci?",
   "idea": "Calcola massimo e minimo una volta, sulla lista com'è all'inizio. Poi decidi quali valori tenere e rimpiazza il contenuto della stessa lista.",
   "schema": [
    "Salva la lunghezza iniziale.",

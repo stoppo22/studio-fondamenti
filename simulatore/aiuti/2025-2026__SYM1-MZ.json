@@ -54,7 +54,7 @@
   ]
  },
  "func6": {
-  "domanda": "Nel testo ci sono anche punteggiatura e maiuscole. Se conti soltanto le consonanti dell'elenco, devi preoccuparti di togliere il resto? E una consonante assente va nel dizionario?",
+  "domanda": "Nell'esempio 'sOtto' e 'Sopra' hanno la s scritta in due modi: sotto quale chiave finiscono? E una consonante che nel testo non compare mai va nel dizionario?",
   "idea": "Rovescia il punto di vista: invece di esaminare le parole, parti dalle consonanti elencate e chiedi quante volte ciascuna compare in tutto il testo reso minuscolo. Parole e punteggiatura diventano irrilevanti.",
   "schema": [
    "Porta l'intero testo in minuscolo.",

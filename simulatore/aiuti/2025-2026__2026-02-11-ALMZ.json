@@ -28,7 +28,7 @@
    "Parti con uno stack vuoto.",
    "Se il token non è un operatore, convertilo in intero e fai push.",
    "Se è un operatore, fai pop del secondo operando e poi del primo.",
-   "Calcola primo operatore secondo, usando la divisione intera per la doppia barra.",
+   "Applica l'operatore mettendo a sinistra il primo operando e a destra il secondo; la doppia barra è la divisione intera.",
    "Rimetti il risultato sullo stack.",
    "Alla fine resta un solo valore: è la risposta.",
    "Nell'esempio svolto del testo i token scritti non sono quelli poi usati: fidati delle regole, non di quella lista."
@@ -79,7 +79,7 @@
    "Chiedi la somma al figlio sinistro passando il livello aumentato di uno.",
    "Chiedila allo stesso modo al figlio destro.",
    "Se il livello attuale è dispari, aggiungi il valore del nodo.",
-   "Il valore della radice è la risposta.",
+   "Quello che restituisce la chiamata sulla radice, a livello zero, è la risposta.",
    "Richiama anche sui figli None, così la ricorsione si vede pure su un albero di un nodo."
   ]
  }

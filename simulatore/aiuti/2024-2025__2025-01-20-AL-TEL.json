@@ -1,6 +1,6 @@
 {
  "func1": {
-  "domanda": "Nel testo ci sono spazi, virgole e apostrofi. Occupano una posizione anche se non diventano chiavi? Qual è la posizione della seconda parola?",
+  "domanda": "Nell'esempio ci sono spazi e una virgola: occupano una posizione anche se non diventano chiavi? In che posizione si trova la prima lettera della seconda parola?",
   "idea": "Le posizioni si contano su tutto il testo, compresi i caratteri che poi scarti. Scorri il testo con l'indice e il carattere insieme e, solo se è una lettera, accoda l'indice alla lista di quella lettera.",
   "schema": [
    "Prepara un dizionario vuoto.",
@@ -55,7 +55,7 @@
   ]
  },
  "ex1": {
-  "domanda": "Il nodo 7 dell'esempio è il primo figlio di 3: quale posizione N usi, la sua o quella di suo padre? E la radice per cosa viene moltiplicata?",
+  "domanda": "Il nodo 7 dell'esempio è il primo figlio di 40: quale posizione N usi, la sua o quella di suo padre? E la radice per cosa viene moltiplicata?",
   "idea": "Il peso di un nodo dipende dalla sua posizione fra i fratelli e dalla profondità, due cose che solo chi lo richiama conosce. Passale come argomenti: ogni chiamata aggiorna il proprio valore e poi numera da zero i suoi figli.",
   "schema": [
    "Scrivi una funzione che riceve nodo, posizione fra i fratelli e profondità.",

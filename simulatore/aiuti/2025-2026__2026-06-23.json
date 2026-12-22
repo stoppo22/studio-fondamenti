@@ -32,7 +32,7 @@
   ]
  },
  "func4": {
-  "domanda": "In \"Ciao\" la vocale maiuscola va contata, ma nel file di uscita la parola come va scritta? E Xyzzy va scritta anche se non ha vocali?",
+  "domanda": "In una parola come \"Erba\" la vocale maiuscola va contata? E nel file di uscita la parola come va scritta? E Xyzzy va scritta anche se non ha vocali?",
   "idea": "Per contare usa una versione minuscola della parola, per scrivere tieni l'originale. Calcola per ogni parola il numero di vocali, ordina per quel numero dall'alto e poi per parola, e solo dopo apri il file di uscita.",
   "schema": [
    "Leggi le parole da input_path, senza i caratteri di a capo.",

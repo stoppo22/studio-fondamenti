@@ -24,13 +24,13 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
   a mano; due simulazioni complete nel browser (ripresa, server spento, due schede, terminale, ciclo infinito).
 
 ## In corso
-- **Fase 2, in pausa** (token). Tutto è sul ramo `fase-2`, worktree `.claude/worktrees/fase2`; `main` è ancora alla fase 1.
+- **Fase 2, controlli finali.** Non attivarla nella cartella principale finché lo studente non lo chiede. Tutto è sul ramo `fase-2`, worktree `.claude/worktrees/fase2`; `main` è ancora alla fase 1.
   Fatto e provato: motore (71 test), aiuti per 29 prove (192 schemi provati col grader), interfaccia (52 test), un giro intero nel browser.
 
 ## Prossimo passo
-1. Aiuti: controllo dei fatti sugli esempi. Errore noto: `2026-01-30-pomeriggio` ex1, domanda: il nodo 7 è figlio di 40, non di 3.
-2. Critico: `incarichi/fase2-critico.md` (avviato e interrotto, nessun resoconto).
-3. Correzioni, tutti i test (al massimo 4 gruppi insieme), merge in `main`, `npm run build` in `web/`, tag `fase-2`.
+1. Aiuti: fatto. Riletti tutti i 192 accanto a testi e grader, 17 frasi corrette.
+2. Critico: `incarichi/fase2-critico.md` (in corso).
+3. Correzioni, tutti i test (al massimo 4 gruppi insieme), poi, solo su richiesta dello studente, merge in `main`, `npm run build` in `web/`, tag `fase-2`.
 4. Poi fase 3, vedi `PLAN.md`.
 
 ## Note

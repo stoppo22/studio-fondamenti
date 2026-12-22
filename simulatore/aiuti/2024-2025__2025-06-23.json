@@ -39,7 +39,7 @@
    "Sostituisci virgole e punti e virgola con spazi, poi spezza con split.",
    "Il totale è la lunghezza di questa lista.",
    "Sull'insieme delle parole conta quante finiscono con ciascuna lettera.",
-   "Scrivi le lettere dalla z alla a, con due punti, spazio, conteggio e a capo anche sull'ultima.",
+   "Scrivi solo le lettere che hanno almeno una parola, dalla z alla a: due punti, spazio, conteggio e a capo anche sull'ultima.",
    "Restituisci il totale con i doppioni."
   ]
  },

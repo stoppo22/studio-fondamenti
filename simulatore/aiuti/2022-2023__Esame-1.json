@@ -53,7 +53,7 @@
   ]
  },
  "ex1": {
-  "domanda": "I file di una stessa cartella vanno uniti in che ordine? E in un file con più righe, l'ultimo numero di una riga e il primo della successiva si toccano?",
+  "domanda": "I file di una stessa cartella vanno uniti in che ordine? E se un file ha più righe, i caratteri della seconda si attaccano subito a quelli della prima o c'è qualcosa in mezzo?",
   "idea": "Risolvi una cartella alla volta: i file di testo propri formano la sua voce, le sottocartelle restituiscono i loro dizionari che aggiungi al tuo. Spezzare il contenuto sugli spazi bianchi ignora righe e spazi finali.",
   "schema": [
    "Esamina ogni nome presente in root, componendo il percorso con la barra.",

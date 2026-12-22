@@ -56,7 +56,7 @@
   ]
  },
  "ex1": {
-  "domanda": "Nell'albero dell'esempio ci sono due nodi con valore 4 e uno solo con 9: quale percorso scegli per il 4? E se il valore cercato è anche sopra un'altra sua occorrenza?",
+  "domanda": "Nell'albero dell'esempio ci sono due nodi con valore 4 e due con valore 9: quale scegli in ciascun caso, e per quale regola? E se il valore cercato è anche sopra un'altra sua occorrenza?",
   "idea": "Fai restituire a una funzione di aiuto il percorso migliore dal nodo in giù, lista vuota se non c'è. Il migliore è il più lungo; esaminando prima il sinistro, a parità di lunghezza resta lui.",
   "schema": [
    "Scrivi fuori da ex1 una funzione che riceve un nodo e il valore cercato.",
