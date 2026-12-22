@@ -27,3 +27,39 @@ export function votoEsame(e: { totale: number; totale_severo: number | null }, m
 /** Nell'elenco delle sessioni manca il codice: i dati mancanti si deducono dall'esito. */
 export const senzaDati = (e: { tipo: string; superato: boolean; totale: number }, soglia: number) =>
   e.tipo === 'dati_mancanti' || (!e.superato && e.totale >= soglia - 1e-6)
+
+type ConPunti = { totale: number; totale_severo: number | null; non_ricorsivi: string[]; esercizi: { id: string; punti: number; punti_severi?: number | null }[] }
+
+/** Vero se all'esame si prenderebbe meno di quanto dice grade.py (DEBUG = True spegne il controllo). */
+export const scontato = (e: ConPunti) => e.totale_severo !== null && e.totale_severo < e.totale - 1e-6 && e.non_ricorsivi.length > 0
+
+/** Punti per esercizio che varrebbero all'esame. */
+export const puntiEsame = (e: ConPunti) =>
+  new Map(e.esercizi.map((x) => [x.id, scontato(e) ? Math.min(x.punti, x.punti_severi ?? x.punti) : x.punti]))
+
+/** Test dello stesso esercizio con lo stesso messaggio: una volta sola, con tutti i nomi. */
+export function raggruppa<T extends { nome: string; stato: string; errore_tipo: string | null; messaggio: string | null; riga: number | null }>(test: T[]) {
+  const m = new Map<string, T & { nomi: string[] }>()
+  for (const t of test) {
+    if (t.stato !== 'fallito' && t.stato !== 'timeout') continue
+    const k = JSON.stringify([t.stato, t.errore_tipo, t.messaggio, t.riga ?? null])
+    const g = m.get(k)
+    if (g) g.nomi.push(t.nome)
+    else m.set(k, { ...t, nomi: [t.nome] })
+  }
+  return [...m.values()]
+}
+
+type InElenco = { percorso: string }
+
+/** Le linguette dei dati: file citati nel testo se ce ne sono, prima gli input poi gli attesi, al massimo 4. */
+export function linguetteDati(file: InElenco[], id: string, testo: string): string[] {
+  const suo = new RegExp(`(^|[^a-z0-9])${id}([^0-9]|$)`, 'i')
+  const dati = file.map((f) => f.percorso).filter((p) => !p.startsWith('backup/') && !/(^|\/)\.|\.pyc$/.test(p) && !['program.py', 'grade.py'].includes(p))
+  const citati = dati.filter((p) => testo.includes(p) || new RegExp(`(^|[\\s'"/(])${p.split('/').at(-1)!.replaceAll('.', '\\.')}($|[\\s'"),.:;])`).test(testo))
+  const atteso = (p: string) => Number(/exp|atteso/i.test(p.split('/').at(-1)!))
+  return (citati.length ? citati : dati.filter((p) => suo.test(p))).sort((a, b) => atteso(a) - atteso(b)).slice(0, 4)
+}
+
+/** Il fattore intero più grande con cui l'immagine sta nel riquadro. */
+export const fattoreIntero = (w: number, h: number, W: number, H: number) => Math.max(1, Math.floor(Math.min(W / w, H / h)) || 1)

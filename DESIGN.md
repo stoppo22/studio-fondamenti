@@ -21,7 +21,7 @@ Il colore ha tre significati: **giusto, sbagliato, tempo**. Selezione, focus, pu
 | `--sel` | `#E6EAEA` | `#303738` | riga corrente, riga scelta |
 | `--ok` / `--okf` | `#1C7A48` / `#BFE0CB` | `#63C08C` / `#1F4A33` | giusto: segno / fondo |
 | `--ko` / `--kof` | `#B92D22` / `#F3CFCA` | `#F0857A` / `#55251F` | sbagliato: segno / fondo |
-| `--tempo` | `#9A5B00` | `#E2A54A` | tempo |
+| `--tempo` | `#985A00` | `#E2A54A` | tempo |
 | `--kw`, `--str` | `#33566B`, `#6B5A3C` | `#9DBFD2`, `#CDBB97` | sintassi, solo nel codice |
 
 - Il colore non è mai l'unico segnale: lo sbagliato è **tratteggiato** a 135°, il giusto è pieno, e c'è sempre un testo.
@@ -78,7 +78,7 @@ barra `--ink` di 4 px a sinistra. Frecce su e giù per scorrere, Invio per aprir
 **Confronto.** Righe "Tuo" su `--kof` e "Atteso" su `--okf`, in JetBrains Mono.
 
 **Avvisi.** Una riga nella schermata, sotto il regolo, con cosa è successo e cosa fare. Niente toast per gli errori.
-**Finestre.** Solo per consegna e abbandono. Focus intrappolato, Esc annulla.
+**Finestre.** Solo per ciò che interrompe davvero: inizio, consegna, abbandono, testi messi da parte, scorciatoie. Focus intrappolato, Esc annulla.
 
 **Focus.** Contorno `--ink` di 2 px, distanza 2 px, sempre visibile da tastiera.
 

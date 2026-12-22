@@ -170,4 +170,35 @@ describe('coda dei salvataggi', () => {
     await passa(10000)
     expect([c.stato, s.puts, s.locale?.codice, s.locale?.sporco]).toEqual(['chiusa', 1, 'b', true])
   })
+
+  it('cambiato dal terminale e nulla in sospeso: adotta il testo e mette da parte il vecchio', async () => {
+    const { s, coda } = finto()
+    const c = coda()
+    c.avvia(s.server)
+    s.server = { ...s.server, codice: 'dal terminale', versione: 1 }
+    expect(await c.altrove(1)).toBe('dal terminale')
+    expect([c.testo, c.stato, c.sporco, s.accantonati, s.puts]).toEqual(['dal terminale', 'salvato', false, ['a'], 0])
+  })
+
+  it('cambiato dal terminale con modifiche in sospeso: conflitto', async () => {
+    const { s, coda } = finto()
+    const c = coda()
+    c.avvia(s.server)
+    c.modifica('mio')
+    s.server = { ...s.server, codice: 'dal terminale', versione: 1 }
+    expect(await c.altrove(1)).toBeNull()
+    expect([c.stato, c.testo, s.server.codice]).toEqual(['conflitto', 'mio', 'dal terminale'])
+  })
+
+  it('con una PUT in volo la versione più alta è la propria: nessun conflitto', async () => {
+    const { s, coda } = finto()
+    const c = coda()
+    c.avvia(s.server)
+    s.lento = 1000
+    c.modifica('b')
+    await passa(900)
+    expect(await c.altrove(1)).toBeNull()
+    await passa(2000)
+    expect([await c.altrove(1), c.stato]).toEqual([null, 'salvato'])
+  })
 })

@@ -8,7 +8,7 @@ export type Prova = {
 export type Test = {
   nome: string; esercizio: string; punti: number; massimo: number
   stato: 'ok' | 'fallito' | 'timeout' | 'non_eseguito'
-  errore_tipo: string | null; messaggio: string | null; durata_ms: number
+  errore_tipo: string | null; messaggio: string | null; durata_ms: number; riga: number | null
 }
 export type Esito = {
   tipo: 'ok' | 'timeout' | 'errore_import' | 'dati_mancanti' | 'errore_grader'

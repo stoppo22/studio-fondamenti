@@ -1,5 +1,5 @@
 import type { Esito, Test } from './api'
-import { numero } from './logica/formato'
+import { numero, puntiEsame, raggruppa, scontato } from './logica/formato'
 import { Lungo, Quadrati } from './ui'
 
 export function messaggioTimeout(esito: Esito): string | null {
@@ -26,22 +26,26 @@ export function ErroreGenerale({ esito, vaiAllaRiga }: { esito: Esito; vaiAllaRi
           {esito.tipo === 'errore_import' && <p>Nessun test è stato eseguito.</p>}
         </div>
       )}
-      {esito.non_ricorsivi.length > 0 && esito.totale_severo !== null && esito.totale_severo !== esito.totale && (
-        <p className="errore">
-          {esito.non_ricorsivi.join(', ')} non {esito.non_ricorsivi.length > 1 ? 'sono ricorsivi' : 'è ricorsivo'}.
-          All’esame prenderesti {numero(esito.totale_severo)}, non {numero(esito.totale)}.
-        </p>
-      )}
+      {scontato(esito) && <p className="errore">{fraseSevera(esito)}</p>}
     </>
   )
 }
 
-export function Falliti({ test }: { test: Test[] }) {
+export const fraseSevera = (e: Esito) =>
+  `grade.py dice ${numero(e.totale)} perché ha DEBUG = True, ma ${e.non_ricorsivi.join(', ')} non ${e.non_ricorsivi.length > 1 ? 'sono ricorsivi' : 'è ricorsivo'}.`
+
+export function Falliti({ test, vaiAllaRiga }: { test: Test[]; vaiAllaRiga?(riga: number): void }) {
   return (
     <>
-      {test.filter((t) => t.stato === 'fallito' || t.stato === 'timeout').map((t) => (
+      {raggruppa(test).map((t) => (
         <div key={t.nome} className="caso">
-          <p><code>{t.nome}</code> <span className="tenue">{t.errore_tipo ?? (t.stato === 'timeout' ? 'bloccato' : 'fallito')}</span></p>
+          <p>
+            <code>{t.nomi.join(', ')}</code>{t.nomi.length > 1 && ` (${t.nomi.length} test)`}{' '}
+            <span className="tenue">{t.errore_tipo ?? (t.stato === 'timeout' ? 'bloccato' : 'fallito')}</span>
+            {t.riga != null && (vaiAllaRiga
+              ? <> <button className="link" onClick={() => vaiAllaRiga(t.riga!)}>riga {t.riga}</button></>
+              : <span className="tenue"> riga {t.riga}</span>)}
+          </p>
           {t.messaggio && <Lungo testo={t.messaggio} />}
         </div>
       ))}
@@ -61,9 +65,10 @@ export function Grezzo({ esito }: { esito: Esito }) {
 export function PannelloTest({ esito, ids, nonSvolti, vaiAllaRiga }: {
   esito: Esito; ids: string[]; nonSvolti: Set<string>; vaiAllaRiga(riga: number): void
 }) {
+  const voto = [...puntiEsame(esito).values()].reduce((s, x) => s + x, 0)
   return (
     <div className="pannello-test">
-      <p><b>{numero(esito.totale)} su {numero(esito.massimo)} punti</b>{esito.ricostruito && ', voto ricostruito'}</p>
+      <p><b>{numero(scontato(esito) ? esito.totale_severo! : voto)} su {numero(esito.massimo)} punti</b>{esito.ricostruito && ', voto ricostruito'}</p>
       {esito.tipo === 'dati_mancanti' && <p className="errore">Compila nome, cognome e matricola: senza, il voto è zero.</p>}
       <ErroreGenerale esito={esito} vaiAllaRiga={vaiAllaRiga} />
       {ids.map((id) => {
@@ -71,8 +76,9 @@ export function PannelloTest({ esito, ids, nonSvolti, vaiAllaRiga }: {
         const saltato = nonSvolti.has(id)
         return (
           <section key={id}>
-            <h3>{id} <Quadrati test={test} nonSvolto={saltato} /> {saltato && <span className="tenue">non svolto</span>}</h3>
-            {!saltato && <Falliti test={test} />}
+            <h3>{id} <Quadrati test={test} nonSvolto={saltato} /> {saltato ? <span className="tenue">non svolto</span>
+              : scontato(esito) && esito.non_ricorsivi.includes(id) && <span className="errore">non ricorsivo: punti persi</span>}</h3>
+            {!saltato && <Falliti test={test} vaiAllaRiga={vaiAllaRiga} />}
           </section>
         )
       })}

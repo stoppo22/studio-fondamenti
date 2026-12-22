@@ -1,14 +1,16 @@
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent as TastoReact, type PointerEvent } from 'react'
 import { api, ErroreApi, nomeProva, posta, urlFile, type FileLavoro, type Prova, type Sessione, type SessioneConCodice, type Esito } from './api'
 import { Coda } from './logica/coda'
+import { messiDaParte } from './logica/copie'
 import { datiCompilati, esercizioAlRigo, nonSvolti, rigaCorpo, soloPass } from './logica/esercizio'
-import { durata, numero, ora, punti } from './logica/formato'
-import { dimenticaLancio, lancioSalvato, memoria, salvaLancio, type Lancio } from './memoria'
+import { durata, fattoreIntero, linguetteDati, numero, ora, punti, puntiEsame, scontato, votoEsame } from './logica/formato'
+import { dimenticaLancio, lancioSalvato, memoria, salvaLancio, scheda, type Lancio } from './memoria'
+import Messi from './Messi'
 import { monaco, preparaTema } from './monaco'
 import Terminale from './Terminale'
 import Testo from './Testo'
-import { PannelloTest } from './Test'
-import { Attesa, Finestra, Regolo, Tema, vai } from './ui'
+import { fraseSevera, PannelloTest } from './Test'
+import { Attesa, Finestra, Regolo, ripiego, Tema, vai } from './ui'
 
 const IMMAGINE = /\.(png|jpe?g|gif|bmp|webp)$/i
 const dopo = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -51,7 +53,11 @@ export default function Esame({ sid }: { sid: string }) {
   const [aperto, setAperto] = useState<string | null>(null)
   const [file, setFile] = useState<FileLavoro[]>([])
   const [vista, setVista] = useState<Vista>({ percorso: 'program.py' })
-  const [grande, setGrande] = useState(false)
+  const [grande, setGrande] = useState(0) // larghezza ingrandita in px, 0 = adattata
+  const [sottoChiuso, setSottoChiuso] = useState(() => localStorage.getItem('sottoChiuso') === '1')
+  const [messi, setMessi] = useState(false)
+  const [orfane, setOrfane] = useState(false)
+  const [nota, setNota] = useState('')
   const [sotto, setSotto] = useState<'terminale' | 'test'>('terminale')
   const [fuocoTerm, setFuocoTerm] = useState(0)
   const [lancio, setLancio] = useState<Lancio | null>(() => lancioSalvato(sid))
@@ -60,7 +66,7 @@ export default function Esame({ sid }: { sid: string }) {
   const [aiuto, setAiuto] = useState(false)
   const [testoVisibile, setTestoVisibile] = useState(true)
   const [larghezza, setLarghezza] = useState(() => ricordato('larghezzaTesto', 468))
-  const [altezza, setAltezza] = useState(() => ricordato('altezzaSotto', 236))
+  const [altezza, setAltezza] = useState(() => ricordato('altezzaSotto', innerHeight < 800 ? 150 : 236))
   const [corpo, setCorpo] = useState(() => ricordato('corpoCodice', 14))
 
   const nodoEditor = useRef<HTMLDivElement>(null)
@@ -74,12 +80,33 @@ export default function Esame({ sid }: { sid: string }) {
   const ultimoBattito = useRef(0)
   const spentoRef = useRef(false)
   const vistaRef = useRef('program.py')
+  const idScheda = useRef('')
+  const interrotto = useRef(false)
   const statoEditor = useRef<monaco.editor.ICodeEditorViewState | null>(null)
 
   /** Secondi rimasti: tra un battito e l'altro scorre in locale, al massimo 90 s (oltre, il server non li conta). */
   const rimasto = () => {
     const o = orologio.current
     return o.durata - o.trascorso - Math.min(90, (Date.now() - o.alle) / 1000)
+  }
+  /** Sostituisce solo il pezzo cambiato: cursore e annullamento restano. */
+  function sostituisci(testo: string) {
+    const m = programma.current!
+    const vecchio = m.getValue()
+    let a = 0
+    while (a < vecchio.length && vecchio[a] === testo[a]) a++
+    let b = 0
+    while (b < vecchio.length - a && b < testo.length - a && vecchio[vecchio.length - 1 - b] === testo[testo.length - 1 - b]) b++
+    const da = m.getPositionAt(a)
+    const fine = m.getPositionAt(vecchio.length - b)
+    m.pushStackElement()
+    m.pushEditOperations([], [{ range: new monaco.Range(da.lineNumber, da.column, fine.lineNumber, fine.column), text: testo.slice(a, testo.length - b) }], () => null)
+    m.pushStackElement()
+  }
+  const alFuoco = () => editor.current?.focus()
+  const apriSotto = (chiuso = false) => {
+    setSottoChiuso(chiuso)
+    localStorage.setItem('sottoChiuso', chiuso ? '1' : '0')
   }
   const collegato = (ok: boolean) => {
     spentoRef.current = !ok
@@ -93,12 +120,16 @@ export default function Esame({ sid }: { sid: string }) {
     try {
       // prima della consegna automatica l'ultimo testo dev'essere sul server
       if (rimasto() < 10) await Promise.race([coda.current.salva(), dopo(4000)])
-      const r = await posta<{ trascorso_s: number; durata_s: number; stato: Sessione['stato'] }>(
+      const r = await posta<{ trascorso_s: number; durata_s: number; stato: Sessione['stato']; versione?: number }>(
         `/sessioni/${sid}/battito`, { esercizio: apertoRef.current })
       orologio.current = { trascorso: r.trascorso_s, durata: r.durata_s, alle: Date.now() }
       collegato(true)
       if (r.stato === 'consegnata') { dimenticaLancio(sid); vai(`/report/${sid}`) }
       if (r.stato === 'abbandonata') vai('/')
+      if (r.stato === 'in_corso' && r.versione !== undefined) {
+        const nuovo = await coda.current.altrove(r.versione)
+        if (nuovo !== null && programma.current?.isDisposed() === false) sostituisci(nuovo)
+      }
     } catch (e) {
       const x = e as ErroreApi
       if (x.codice === 'server_spento') collegato(false)
@@ -114,6 +145,7 @@ export default function Esame({ sid }: { sid: string }) {
     const via: (() => void)[] = []
     ;(async () => {
       try {
+        const id = await scheda()
         const sessione = await api<SessioneConCodice>(`/sessioni/${sid}`)
         if (!vivo) return
         if (sessione.stato === 'consegnata') return vai(`/report/${sid}`)
@@ -133,11 +165,13 @@ export default function Esame({ sid }: { sid: string }) {
             .then((r) => { collegato(true); return r as { versione: number; salvato_il: string } },
               (e: ErroreApi) => { if (e.codice === 'server_spento') collegato(false); throw e }),
           rileggi: () => api<SessioneConCodice>(`/sessioni/${sid}`, { attesa: 10000 }),
-          memoria: memoria(sid),
+          memoria: memoria(sid, id),
           cambiato: ridisegna,
         })
         const testo = c.avvia(sessione)
         coda.current = c
+        idScheda.current = id
+        setOrfane(messiDaParte(localStorage, sid, sessione.codice, id).some((m) => m.origine === 'copia'))
         programma.current = monaco.editor.createModel(testo, 'python')
         setFile(elenco)
         setDati({ prova, sessione })
@@ -146,6 +180,12 @@ export default function Esame({ sid }: { sid: string }) {
       }
     })()
     const salva = () => void coda.current?.salva()
+    // cursore e scorrimento per la ricarica
+    const ricordaVista = () => {
+      const stato = vistaRef.current === 'program.py' ? editor.current?.saveViewState() : statoEditor.current
+      if (stato) sessionStorage.setItem(`vista.${sid}`, JSON.stringify(stato))
+    }
+    addEventListener('pagehide', ricordaVista)
     const nascosta = () => document.hidden && salva()
     addEventListener('blur', salva)
     addEventListener('pagehide', salva)
@@ -153,12 +193,15 @@ export default function Esame({ sid }: { sid: string }) {
     via.push(() => {
       removeEventListener('blur', salva)
       removeEventListener('pagehide', salva)
+      removeEventListener('pagehide', ricordaVista)
       document.removeEventListener('visibilitychange', nascosta)
     })
     return () => {
       vivo = false
       via.forEach((f) => f())
       salva()
+      ricordaVista()
+      ripiego.fuoco = () => {}
       coda.current?.ferma()
       editor.current?.getModel()?.dispose()
       programma.current?.dispose()
@@ -178,9 +221,7 @@ export default function Esame({ sid }: { sid: string }) {
       ariaLabel: 'program.py', overviewRulerLanes: 0,
     })
     editor.current = ed
-    // Esc lascia l'editor, così Tab torna a muoversi tra i controlli
-    ed.addCommand(monaco.KeyCode.Escape, () => document.querySelector<HTMLElement>('.linguette [aria-selected=true]')?.focus(),
-      '!suggestWidgetVisible && !findWidgetVisible && !editorHasSelection && !editorHasMultipleSelections')
+    ripiego.fuoco = () => ed.focus()
     const segui = () => {
       if (ed.getModel() !== programma.current) return
       const id = esercizioAlRigo(programma.current!.getValue(), ids.current, ed.getPosition()?.lineNumber ?? 1)
@@ -193,6 +234,9 @@ export default function Esame({ sid }: { sid: string }) {
       segui()
       ridisegna()
     })
+    const prima = sessionStorage.getItem(`vista.${sid}`)
+    if (prima) ed.restoreViewState(JSON.parse(prima))
+    segui()
     ed.focus()
     void batti()
     const tic = setInterval(() => {
@@ -229,7 +273,7 @@ export default function Esame({ sid }: { sid: string }) {
       ed.setModel(modello)
       if (vecchio && vecchio !== programma.current && vecchio !== modello) vecchio.dispose()
     }
-    setGrande(false)
+    setGrande(0)
     if (percorso === 'program.py') {
       mostra(programma.current!)
       ed.restoreViewState(statoEditor.current)
@@ -265,8 +309,18 @@ export default function Esame({ sid }: { sid: string }) {
   }
 
   function vaiAEsercizio(id: string) {
-    const riga = programma.current && rigaCorpo(programma.current.getValue(), id)
-    if (riga) return vaiARiga(riga)
+    const testo = programma.current?.getValue() ?? ''
+    const riga = rigaCorpo(testo, id)
+    if (riga) {
+      vaiARiga(riga)
+      // `pass` selezionato: scrivendo lo si sostituisce
+      if (soloPass(testo, id)) {
+        const m = programma.current!.findNextMatch('\\bpass\\b', { lineNumber: riga, column: 1 }, true, true, null, false)
+        if (m && m.range.startLineNumber >= riga) setTimeout(() => editor.current?.setSelection(m.range))
+      }
+      return
+    }
+    alFuoco()
     setAvviso(`In program.py non trovo più la funzione ${id}.`)
   }
 
@@ -274,19 +328,34 @@ export default function Esame({ sid }: { sid: string }) {
     if (inEsecuzione !== null || !coda.current) return
     setInEsecuzione(Date.now())
     setSotto('test')
+    apriSotto()
     setAvviso('')
+    setNota('')
+    interrotto.current = false
     try {
       if (!(await coda.current.salva())) throw new Error('Non lancio grade.py: l’ultimo testo non è salvato sul server.')
       const codice = coda.current.testo
+      if (interrotto.current) return setNota('Esecuzione interrotta.')
       const esito = await posta<Esito>(`/sessioni/${sid}/esegui`)
       const nuovo = { esito, nonSvolti: [...nonSvolti(codice, esito.test, ids.current)] }
       setLancio(nuovo)
       salvaLancio(sid, nuovo)
       void aggiornaFile()
     } catch (e) {
-      setAvviso((e as Error).message)
+      if ((e as ErroreApi).codice === 'interrotto') setNota('Esecuzione interrotta.')
+      else setAvviso((e as Error).message)
     } finally {
       setInEsecuzione(null)
+    }
+  }
+
+  async function interrompi() {
+    interrotto.current = true
+    alFuoco()
+    try {
+      await posta(`/sessioni/${sid}/interrompi`)
+    } catch (e) {
+      setAvviso((e as Error).message)
     }
   }
 
@@ -307,6 +376,7 @@ export default function Esame({ sid }: { sid: string }) {
     const dentro = document.activeElement?.closest('.terminale')
     if (dentro) return editor.current?.focus()
     setSotto('terminale')
+    apriSotto()
     setFuocoTerm((n) => n + 1)
   }
 
@@ -322,6 +392,7 @@ export default function Esame({ sid }: { sid: string }) {
       const id = ids.current[Number(cifra) - 1]
       if (id) azione = () => vaiAEsercizio(id)
     } else if (e.ctrlKey && (e.code === 'Backquote' || e.key === '`')) azione = terminale
+    else if (e.metaKey && e.key.toLowerCase() === 'j') azione = () => { apriSotto(!sottoChiuso); if (!sottoChiuso) alFuoco() }
     else if (e.metaKey && e.key.toLowerCase() === 'b') azione = () => setTestoVisibile((v) => !v)
     else if (e.key === '?' && !(e.target as Element).closest('.monaco-editor, .xterm, input, textarea, select'))
       azione = () => setAiuto(true)
@@ -345,23 +416,31 @@ export default function Esame({ sid }: { sid: string }) {
       </main>
     )
 
-  const c = coda.current
   const codice = programma.current?.isDisposed() === false ? programma.current.getValue() : ''
   const esito = lancio?.esito
   const saltati = new Set(lancio?.nonSvolti)
   const resta = dati ? rimasto() : null
+  const c = coda.current
+  const severi = esito && puntiEsame(esito)
+  const voto = esito && votoEsame(esito, false)
+  const nonEseguiti = !!esito && esito.test.every((t) => t.stato === 'non_eseguito')
+  const daParte = dati ? messiDaParte(localStorage, sid, c?.testo ?? '', idScheda.current) : []
   const segmenti = (dati?.prova.esercizi ?? []).map((e) => {
     const test = esito?.test.filter((t) => t.esercizio === e.id) ?? []
     const eseguito = test.some((t) => t.stato !== 'non_eseguito') && !saltati.has(e.id)
-    return { id: e.id, massimo: e.massimo, presi: eseguito ? (esito!.esercizi.find((x) => x.id === e.id)?.punti ?? 0) : null }
+    return { id: e.id, massimo: e.massimo, presi: eseguito ? (severi!.get(e.id) ?? 0) : null }
   })
   const falliti = esito?.test.filter((t) => (t.stato === 'fallito' || t.stato === 'timeout') && !saltati.has(t.esercizio)).length ?? 0
 
-  const suoi = esercizio && new RegExp(`(^|[^a-z0-9])${esercizio.id}([^0-9]|$)`, 'i')
-  const datiEsercizio = file.filter((f) => suoi?.test(f.percorso) && !f.percorso.startsWith('backup/') && f.percorso !== 'program.py').slice(0, 6)
-  const schede = ['program.py', ...(file.some((f) => f.percorso === 'grade.py') ? ['grade.py'] : []), ...datiEsercizio.map((f) => f.percorso)]
+  const datiEsercizio = esercizio ? linguetteDati(file, esercizio.id, esercizio.testo) : []
+  const schede = ['program.py', ...(file.some((f) => f.percorso === 'grade.py') ? ['grade.py'] : []), ...datiEsercizio]
   if (!schede.includes(vista.percorso)) schede.push(vista.percorso)
   const altri = file.filter((f) => !schede.includes(f.percorso) && !f.percorso.split('/').some((p) => p.startsWith('.')))
+  const cartelle = new Map<string, FileLavoro[]>()
+  for (const f of altri) {
+    const cartella = f.percorso.split('/').slice(0, -1).join('/')
+    cartelle.set(cartella, [...(cartelle.get(cartella) ?? []), f])
+  }
 
   const salvataggio = !c ? ''
     : c.stato === 'salvato' ? (c.salvatoIl ? `Salvato alle ${ora(c.salvatoIl)}` : 'Salvato')
@@ -375,7 +454,7 @@ export default function Esame({ sid }: { sid: string }) {
         <Regolo esercizi={segmenti} soglia={dati?.prova.soglia ?? 18} aperto={esercizio?.id ?? null} scegli={vaiAEsercizio} tasto="⌃" />
         <div className={`ora${resta !== null && resta < 300 ? ' ultimi' : resta !== null && resta < 900 ? ' poco' : ''}`} role="timer" aria-label="Tempo rimasto">
           <b>{resta === null ? '' : durata(Math.ceil(resta))}</b>
-          <span>{!dati ? '' : esito ? `${punti(esito.totale)} su ${numero(esito.massimo)}, soglia ${numero(dati.prova.soglia)}` : `${punti(dati.prova.massimo)}, soglia ${numero(dati.prova.soglia)}`}</span>
+          <span>{!dati ? '' : esito ? `${punti(voto!)} su ${numero(esito.massimo)}, soglia ${numero(dati.prova.soglia)}` : `${punti(dati.prova.massimo)}, soglia ${numero(dati.prova.soglia)}`}</span>
         </div>
       </header>
 
@@ -386,21 +465,22 @@ export default function Esame({ sid }: { sid: string }) {
       {c?.stato === 'chiusa' && <p className="avviso errore" role="alert">La sessione è chiusa. <button className="link" onClick={() => vai(`/report/${sid}`)}>Vai al report</button></p>}
       {c?.conflitto && (
         <div className="avviso errore" role="alert">
-          <p>Il server ha un testo diverso, salvato altrove. Quale tieni? L’altro viene messo da parte nel browser.</p>
-          <button onClick={() => { c.risolvi('locale'); ridisegna() }}>
+          <p>Il server ha un testo diverso, salvato altrove: un’altra scheda, o un comando nel terminale che ha modificato program.py. Quale tieni? L’altro finisce nei testi messi da parte.</p>
+          <button onClick={() => { c.risolvi('locale'); ridisegna(); alFuoco() }}>
             Tieni il testo di questa finestra (modificato alle {ora(c.conflitto.quandoLocale)})
           </button>{' '}
-          <button onClick={() => {
-            const testo = c.risolvi('server')
-            const m = programma.current!
-            m.pushEditOperations([], [{ range: m.getFullModelRange(), text: testo }], () => null)
-          }}>
+          <button onClick={() => { sostituisci(c.risolvi('server')); alFuoco() }}>
             Usa quello del server ({c.conflitto.server.salvato_il ? `salvato alle ${ora(c.conflitto.server.salvato_il)}` : 'iniziale'})
           </button>
           <details><summary>Leggi il testo del server</summary><pre className="lungo">{c.conflitto.server.codice}</pre></details>
         </div>
       )}
-      {avviso && <p className="avviso errore" role="alert">{avviso} <button className="link" onClick={() => setAvviso('')}>Chiudi</button></p>}
+      {avviso && <p className="avviso errore" role="alert">{avviso} <button className="link" onClick={() => { setAvviso(''); alFuoco() }}>Chiudi</button></p>}
+      {orfane && daParte.some((m) => m.origine === 'copia') && (
+        <p className="avviso errore" role="alert">Un’altra scheda ha lasciato del testo non salvato.{' '}
+          <button className="link" onClick={() => { setOrfane(false); setMessi(true) }}>Guardalo</button>{' '}
+          <button className="link" onClick={() => { setOrfane(false); alFuoco() }}>Chiudi</button></p>
+      )}
       {dati && !datiCompilati(codice) && <p className="avviso">Compila nome, cognome e matricola in program.py: senza, il voto è zero.</p>}
 
       <main className="corpo">
@@ -423,11 +503,15 @@ export default function Esame({ sid }: { sid: string }) {
             {altri.length > 0 && (
               <select aria-label="Altri file" value="" onFocus={() => void aggiornaFile()} onChange={(e) => void apri(e.target.value)}>
                 <option value="" disabled>Altri file</option>
-                {altri.map((f) => <option key={f.percorso}>{f.percorso}</option>)}
+                {[...cartelle].map(([cartella, suoi]) => {
+                  const voci = suoi.map((f) => <option key={f.percorso} value={f.percorso}>{f.percorso.split('/').at(-1)}</option>)
+                  return cartella ? <optgroup key={cartella} label={cartella}>{voci}</optgroup> : voci
+                })}
               </select>
             )}
             <span className="fine">
               <span role="status" className={c?.stato === 'errore' || c?.stato === 'conflitto' ? 'errore' : undefined}>{salvataggio}</span>
+              {daParte.length > 0 && <button onClick={() => setMessi(true)} aria-label={`Testi messi da parte: ${daParte.length}`}>Messi da parte ({daParte.length})</button>}
               <button className="piccolo" aria-label="Scorciatoie e tema" onClick={() => setAiuto(true)}>?</button>
               <button className="primario" disabled={!dati} onClick={() => setConsegna({})}>Consegna</button>
             </span>
@@ -436,19 +520,25 @@ export default function Esame({ sid }: { sid: string }) {
             <div ref={nodoEditor} className="editor" hidden={vista.immagine} />
             {vista.immagine && (
               <div className="immagine">
-                <button onClick={() => setGrande(!grande)} aria-pressed={grande}>{grande ? 'Adatta al pannello' : 'Ingrandisci'}</button>
-                <img className={grande ? 'grande' : undefined} src={urlFile(sid, vista.percorso)} alt={vista.percorso}
-                  onLoad={(e) => e.currentTarget.style.setProperty('--w', `${e.currentTarget.naturalWidth}px`)} />
+                <button aria-pressed={grande > 0} onClick={(e) => {
+                  if (grande) return setGrande(0)
+                  const riquadro = e.currentTarget.parentElement!
+                  const img = riquadro.querySelector('img')!
+                  // 32 di margine interno, 48 per il pulsante
+                  setGrande(img.naturalWidth * fattoreIntero(img.naturalWidth, img.naturalHeight, riquadro.clientWidth - 32, riquadro.clientHeight - 80))
+                }}>{grande ? 'Adatta al pannello' : 'Ingrandisci'}</button>
+                <img className={grande ? 'grande' : undefined} style={grande ? { width: grande } : undefined}
+                  src={urlFile(sid, vista.percorso)} alt={vista.percorso} />
               </div>
             )}
           </div>
-          <Divisore verso="y" nome="Altezza di terminale e test" valore={altezza} min={90} max={600}
-            cambia={(v) => { setAltezza(v); localStorage.setItem('altezzaSotto', String(v)) }} />
+          {!sottoChiuso && <Divisore verso="y" nome="Altezza di terminale e test" valore={altezza} min={90} max={600}
+            cambia={(v) => { setAltezza(v); localStorage.setItem('altezzaSotto', String(v)) }} />}
           <div className="linguette">
             <div role="tablist" aria-label="Terminale e test">
               <button role="tab" aria-selected={sotto === 'terminale'} onClick={terminale}>Terminale</button>
-              <button role="tab" aria-selected={sotto === 'test'} onClick={() => setSotto('test')}>
-                {inEsecuzione !== null ? 'Test: in esecuzione' : !esito ? 'Test'
+              <button role="tab" aria-selected={sotto === 'test'} onClick={() => { setSotto('test'); apriSotto() }}>
+                {inEsecuzione !== null ? 'Test: in esecuzione' : !esito ? 'Test' : nonEseguiti ? 'Test: non eseguiti'
                   : falliti ? `Test: ${falliti} ${falliti === 1 ? 'fallito' : 'falliti'} su ${esito.test.length}`
                     : `Test: ${esito.test.filter((t) => t.stato === 'ok').length} passati su ${esito.test.length}`}
               </button>
@@ -457,15 +547,19 @@ export default function Esame({ sid }: { sid: string }) {
               <button disabled={!dati || inEsecuzione !== null} onClick={() => void lanciaGrade()}>Lancia grade.py <kbd>⌘↵</kbd></button>
             </span>
           </div>
-          <div className="sotto" style={{ height: altezza }}>
+          <div className="sotto" style={{ height: altezza }} hidden={sottoChiuso}>
             <Terminale sid={sid} attivo={!!dati} visibile={sotto === 'terminale'} fuoco={fuocoTerm}
               primaDiInvio={() => coda.current!.salva()} />
             {sotto === 'test' && (
               <div role="tabpanel" aria-label="Test">
-                {inEsecuzione !== null && <p role="status">In esecuzione, {Math.floor((Date.now() - inEsecuzione) / 1000)} s</p>}
+                {inEsecuzione !== null && (
+                  <p><span role="status">In esecuzione, {Math.floor((Date.now() - inEsecuzione) / 1000)} s</span>{' '}
+                    <button className="piccolo" onClick={() => void interrompi()}>Interrompi</button></p>
+                )}
+                {nota && <p role="status">{nota}</p>}
                 {inEsecuzione !== null && lancio && <p className="tenue">Sotto, l’esito precedente.</p>}
                 {lancio
-                  ? <PannelloTest esito={lancio.esito} ids={ids.current} nonSvolti={saltati} vaiAllaRiga={vaiARiga} />
+                  ? <PannelloTest esito={lancio.esito} ids={[...ids.current].sort((a, b) => Number(b === esercizio?.id) - Number(a === esercizio?.id))} nonSvolti={saltati} vaiAllaRiga={vaiARiga} />
                   : inEsecuzione === null && <p className="tenue">Non hai ancora lanciato grade.py.</p>}
               </div>
             )}
@@ -473,13 +567,22 @@ export default function Esame({ sid }: { sid: string }) {
         </section>
       </main>
 
+      {messi && (
+        <Messi testi={daParte} chiudi={() => setMessi(false)} rimetti={c?.stato === 'chiusa' || finito ? undefined : (testo) => {
+          // ciò che c'è ora non deve perdersi nemmeno dopo una ricarica
+          memoria(sid, idScheda.current).accantona(programma.current!.getValue())
+          // il fuoco va all'editor, non al pulsante di prima: ⌘Z deve annullare subito
+          void apri('program.py').then(() => { sostituisci(testo); setMessi(false); setTimeout(alFuoco, 60) })
+        }} />
+      )}
       {consegna && dati && (
         <Finestra titolo="Consegnare la prova?" chiudi={() => consegna.da === undefined && setConsegna(null)}>
           <dl>
             <dt>Ultima esecuzione</dt>
-            <dd>{esito ? `${numero(esito.totale)} su ${numero(esito.massimo)} punti` : 'non hai ancora lanciato grade.py'}</dd>
+            <dd>{esito ? `${numero(voto!)} su ${numero(esito.massimo)} punti` : 'non hai ancora lanciato grade.py'}
+              {esito && scontato(esito) && <p className="errore">{fraseSevera(esito)}</p>}</dd>
             <dt>Non svolti</dt>
-            <dd>{ids.current.filter((id) => soloPass(codice, id)).join(', ') || 'nessuno'}</dd>
+            <dd>{[...nonSvolti(codice, esito?.test ?? [], ids.current)].join(', ') || 'nessuno'}</dd>
             <dt>Dati anagrafici</dt>
             <dd className={datiCompilati(codice) ? undefined : 'errore'}>{datiCompilati(codice) ? 'compilati' : 'Compila nome, cognome e matricola: senza, il voto è zero'}</dd>
             <dt>Tempo rimasto</dt>
@@ -497,8 +600,8 @@ export default function Esame({ sid }: { sid: string }) {
         <Finestra titolo="Scorciatoie e impostazioni" chiudi={() => setAiuto(false)}>
           <dl>
             {[['⌘S', 'salva'], ['⌘↵', 'lancia grade.py'], ['⌃1-7', 'vai all’esercizio'], ['⌃`', 'terminale ed editor'],
-              ['⌘B', 'mostra o nascondi il testo'], ['⌘⇧↵', 'consegna'], ['⌘/', 'commenta'], ['⌘F, ⌥⌘F', 'cerca, sostituisci'],
-              ['Esc', 'esci dall’editor per muoverti con Tab'], ['⌃⇧M', 'Tab rientra o sposta il fuoco'], ['?', 'questo elenco']]
+              ['⌘B', 'mostra o nascondi il testo'], ['⌘J', 'apre o chiude terminale e test'], ['⌘⇧↵', 'consegna'], ['⌘/', 'commenta'], ['⌘F, ⌥⌘F', 'cerca, sostituisci'],
+              ['⌃⇧M', 'nell’editor, Tab rientra oppure esce'], ['?', 'questo elenco']]
               .map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{v}</dd></div>)}
           </dl>
           <p className="corpo-codice">

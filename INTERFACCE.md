@@ -152,3 +152,4 @@ uv run simulatore vota <cartella> valuta il program.py di una palestra
   Una nuova `/esegui` interrompe la precedente. La consegna non si interrompe.
 - Ogni voce di `esito.test` ha `riga: int | null`: la riga di program.py in cui è nata l'eccezione, se ce n'è una.
 - `esercizi[].testo` è il testo com'è scritto nel sorgente (`\n` e `\` non interpretati).
+- Ogni voce di `esito.esercizi` ha `punti_severi: number | null`: i punti con `DEBUG = False`, null se il grader è già severo.

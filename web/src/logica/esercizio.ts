@@ -60,11 +60,11 @@ export function rigaCorpo(codice: string, id: string): number | null {
   return Math.min(i + 2, righe.length)
 }
 
-/** Vero se il corpo è ancora solo `pass` (o `...`), docstring e commenti a parte. */
-export function soloPass(codice: string, id: string): boolean {
+/** Il corpo della funzione senza docstring né commenti. */
+function corpo(codice: string, id: string): string | null {
   const righe = codice.split(/\r?\n/)
   const da = righe.findLastIndex((r) => defDi(id).test(r))
-  if (da < 0) return false
+  if (da < 0) return null
   let fine = da + 1
   const lieve = contorno(righe)
   // il corpo finisce alla prima riga a margine che non sia una chiusura di firma o un commento
@@ -75,8 +75,36 @@ export function soloPass(codice: string, id: string): boolean {
     .join('\n')
     .replace(/("""|''')[\s\S]*?\1/g, '')
     .replace(/^\s*#.*$/gm, '')
-  const corpo = /:[ \t]*(?:#.*)?\n([\s\S]*)$/.exec(testo)?.[1] ?? /\)[^:\n]*:(.*)$/.exec(testo)?.[1] ?? ''
-  return /^\s*(pass|\.\.\.)\s*(#.*)?\s*$/.test(corpo)
+  const dentro = /:[ \t]*(?:#.*)?\n([\s\S]*)$/.exec(testo)?.[1] ?? /\)[^:\n]*:(.*)$/.exec(testo)?.[1] ?? ''
+  return dentro.replace(/\s+#.*$/gm, '').trim()
+}
+
+/** Vero se il corpo è ancora solo `pass` (o `...`). */
+export const soloPass = (codice: string, id: string) => /^(pass|\.\.\.)$/.test(corpo(codice, id) ?? '-')
+
+/** Solo `pass` o il `return` di una costante vuota, com'è nel testo iniziale. */
+export const corpoVuoto = (codice: string, id: string) =>
+  /^(pass|\.\.\.|return([ \t]+(None|\[\]|\{\}|\(\)|''|""|0|0\.0|False|set\(\)|list\(\)|dict\(\)|str\(\)))?)$/.test(corpo(codice, id) ?? '-')
+
+/** Le righe dell'esercizio nel file, per mostrarle da sole. Si ferma prima del blocco `__main__`. */
+export function righeEsercizio(codice: string, ids: string[], id: string): { da: number; a: number } | null {
+  const tutti = segmenti(codice, ids)
+  const i = tutti.findIndex((s) => s.id === id)
+  if (i < 0) return null
+  const righe = codice.split(/\r?\n/)
+  let a = i + 1 < tutti.length ? tutti[i + 1].inizio - 1 : righe.length
+  const main = righe.findIndex((r, k) => k >= tutti[i].def && k < a && /^if\s+__name__/.test(r))
+  if (main >= 0) a = main
+  while (a > tutti[i].def && !righe[a - 1].trim()) a--
+  // il testo dell'esercizio (l'ultima docstring prima della def) ha il suo riquadro: qui solo il codice
+  let da = tutti[i].inizio
+  for (let k = tutti[i].def - 2; k >= da - 1; k--)
+    if (/("""|''')\s*$/.test(righe[k]) && !/^[ \t]/.test(righe[k])) {
+      da = k + 2
+      break
+    }
+  while (da < tutti[i].def && !righe[da - 1].trim()) da++
+  return { da, a }
 }
 
 /** Stessa regola del motore (runner.dati_compilati). */
@@ -95,7 +123,7 @@ export function datiCompilati(codice: string): boolean {
   })
 }
 
-/** Tutti i test falliti e la funzione ancora con solo `pass`: non svolto, non sbagliato. */
+/** Tutti i test falliti e la funzione ancora vuota: non svolto, non sbagliato. */
 export function nonSvolti(codice: string, test: { esercizio: string; stato: string }[], ids: string[]): Set<string> {
-  return new Set(ids.filter((id) => test.every((t) => t.esercizio !== id || t.stato !== 'ok') && soloPass(codice, id)))
+  return new Set(ids.filter((id) => test.every((t) => t.esercizio !== id || t.stato !== 'ok') && corpoVuoto(codice, id)))
 }

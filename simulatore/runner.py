@@ -476,14 +476,14 @@ def valuta(prova: dict, codice: str | None, cartella=None, attesa: float | None 
     attesa = attesa or max(15, 5 * prova.get("secondi_soluzione", 0))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         r = _corsa(prova, codice, Path(cartella or Path(tmp) / "prova"), False, attesa, ferma)
-        severo, non_ricorsivi = None, []
+        severo, severi, non_ricorsivi = None, {}, []
         tipo, errore = _errore(codice, r)
         if prova.get("debug_acceso"):
             s = _severa(prova, codice, Path(tmp) / "severo", attesa, ferma, r)
             severo = s["totale"]
             punti = lambda corsa, e: sum(t["punti"] for t in corsa["test"] if t["esercizio"] == e)
-            non_ricorsivi = [e for e in dict.fromkeys(t["esercizio"] for t in r["test"])
-                             if punti(s, e) < punti(r, e) - 1e-6]
+            severi = {t["esercizio"]: round(punti(s, t["esercizio"]), 6) for t in r["test"]}
+            non_ricorsivi = [e for e in severi if severi[e] < punti(r, e) - 1e-6]
 
     massimi = _punti_massimi(prova["id"])
     esercizi_max = {e["id"]: e["massimo"] for e in prova.get("esercizi", [])}
@@ -494,7 +494,7 @@ def valuta(prova: dict, codice: str | None, cartella=None, attesa: float | None 
         t["massimo"] = massimi.get(t["nome"], esercizi_max.get(t["esercizio"], 0) / quanti[t["esercizio"]])
     ids = list(esercizi_max) or list(quanti)
     esercizi = [{"id": i, "punti": round(sum(t["punti"] for t in r["test"] if t["esercizio"] == i), 6),
-                 "massimo": esercizi_max.get(i, 0)} for i in ids]
+                 "massimo": esercizi_max.get(i, 0), "punti_severi": severi.get(i)} for i in ids]
     output, troncato = tronca(r["output"])
     return {
         "tipo": tipo, "totale": r["totale"], "massimo": prova.get("massimo", 0),

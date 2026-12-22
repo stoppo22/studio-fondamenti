@@ -1,6 +1,6 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { api, nomeProva, type Prova, type Sessione } from './api'
-import { useAvvio } from './Avvio'
+import { DA_TENERE, useAvvio } from './Avvio'
 import { data, durata, numero, senzaDati, votoEsame } from './logica/formato'
 import { Attesa, Finestra, Tema, vai } from './ui'
 
@@ -46,7 +46,8 @@ export default function Prove() {
 
   const elenco = prove
     .filter((p) => p.stato === 'verificata' && (!soloAttuali || p.formato_attuale))
-    .sort((a, b) => b.anno.localeCompare(a.anno) || b.nome.localeCompare(a.nome))
+    .sort((a, b) => Number(DA_TENERE.includes(a.id)) - Number(DA_TENERE.includes(b.id))
+      || b.anno.localeCompare(a.anno) || b.nome.localeCompare(a.nome))
   const escluse = prove.filter((p) => p.stato !== 'verificata')
 
   function migliore(p: Prova) {
@@ -60,7 +61,7 @@ export default function Prove() {
     if (inCorso?.prova_id === p.id) parti.push('in corso')
     else if (mie.length) parti.push(`fatta il ${data(mie[0].consegnata!)}`)
     else if (viste.has(p.id)) parti.push('abbandonata')
-    else parti.push('da fare')
+    else parti.push(DA_TENERE.includes(p.id) ? 'da tenere per le ultime simulazioni' : 'da fare')
     const gemella = p.simili.find((s) => fatte(s.prova_id).length) ?? p.simili.find((s) => viste.has(s.prova_id))
     if (gemella) parti.push(`ricalca ${nomeProva(gemella.prova_id)}, già ${fatte(gemella.prova_id).length ? 'fatta' : 'vista'}`)
     return parti.join(', ')
@@ -100,7 +101,7 @@ export default function Prove() {
           <button onClick={() => setAbbandono(true)}>Abbandona</button>
         </section>
       )}
-      {dati && !sessioni.length && <p className="tenue">Non hai ancora fatto prove. Comincia dalla prima della lista.</p>}
+      {dati && !sessioni.length && <p className="tenue">Non hai ancora fatto prove. Comincia da una qualsiasi, tranne le tre da tenere per le ultime simulazioni.</p>}
       {sessioni.some((s) => s.stato === 'consegnata') && (
         <details className="consegne">
           <summary>Prove consegnate</summary>
@@ -125,7 +126,11 @@ export default function Prove() {
           {elenco.map((p) => (
             <tr key={p.id} tabIndex={0} onKeyDown={(e) => {
               frecce(e)
-              if (e.key === 'Enter' && e.target === e.currentTarget) void avvio.avvia(p.id)
+              if (e.key === 'Enter' && e.target === e.currentTarget && !e.repeat) {
+                e.preventDefault()
+                if (inCorso?.prova_id === p.id) vai(`/esame/${inCorso.id}`)
+                else avvio.chiedi(p)
+              }
             }}>
               <td><b>{nomeProva(p.id)}</b></td>
               <td>{p.tipo}</td>
@@ -135,7 +140,7 @@ export default function Prove() {
               <td>{stato(p)}</td>
               <td className="d">
                 <button disabled={avvio.attende} aria-label={`Comincia ${nomeProva(p.id)}`}
-                  onClick={() => (inCorso?.prova_id === p.id ? vai(`/esame/${inCorso.id}`) : void avvio.avvia(p.id))}>
+                  onClick={() => (inCorso?.prova_id === p.id ? vai(`/esame/${inCorso.id}`) : avvio.chiedi(p))}>
                   {inCorso?.prova_id === p.id ? 'Riprendi' : 'Comincia'}
                 </button>
               </td>

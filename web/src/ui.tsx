@@ -23,7 +23,7 @@ export function Regolo({ esercizi, soglia, aperto, scegli, tasto }: {
           <button key={e.id} className={`seg${aperto === e.id ? ' qui' : ''}`} onClick={() => scegli(e.id)}
             aria-current={aperto === e.id ? 'true' : undefined} aria-label={`${e.id}, ${stato} punti`}
             title={tasto && i < 7 ? `${e.id} (${tasto}${i + 1})` : e.id}
-            style={{ '--p': e.massimo || 1, '--f': e.presi ?? 0 } as CSSProperties}>
+            style={{ '--p': e.massimo || 1, '--f': e.presi ?? 0, '--l': e.id.length } as CSSProperties}>
             <b>{e.id}</b><span>{voto}</span>
             <i className="tacche" /><i className="pieno" />
             {e.presi !== null && e.presi < e.massimo - 1e-6 && <i className="perso" />}
@@ -62,18 +62,31 @@ export function Lungo({ testo, classe }: { testo: string; classe?: string }) {
   )
 }
 
-/** Dialogo modale nativo: il focus resta dentro, Esc annulla. */
+/** Dove va il fuoco se l'elemento di prima non c'è più: l'esame ci mette l'editor. */
+export const ripiego = { fuoco: () => {} }
+
+/** Dialogo modale nativo: il focus resta dentro, Esc annulla. Chiusa, il fuoco torna dov'era. */
 export function Finestra({ titolo, chiudi, children }: { titolo: string; chiudi(): void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const [prima] = useState(() => document.activeElement as HTMLElement | null)
   useEffect(() => {
     const d = ref.current!
     if (!d.open) d.showModal()
     // il fuoco va dove non fa danni se si preme Invio
     d.querySelector<HTMLElement>('[data-fuoco]')?.focus()
-    return () => d.close()
+    return () => {
+      d.close()
+      requestAnimationFrame(() => {
+        if (document.querySelector('dialog[open]')) return
+        if (prima?.isConnected && prima !== document.body && !prima.matches(':disabled')) prima.focus()
+        else ripiego.fuoco()
+      })
+    }
   }, [])
   return (
-    <dialog ref={ref} aria-label={titolo} onCancel={(e) => { e.preventDefault(); chiudi() }}
+    <dialog ref={ref} aria-label={titolo}
+      // Invio tenuto premuto non deve confermare ciò che ha appena aperto
+      onKeyDown={(e) => { if (e.repeat && e.key === 'Enter') e.preventDefault() }} onCancel={(e) => { e.preventDefault(); chiudi() }}
       onClose={(e) => { if (!e.currentTarget.isConnected) return; chiudi(); requestAnimationFrame(() => { const d = ref.current; if (d && !d.open) d.showModal() }) }}>
       <h2>{titolo}</h2>
       {children}

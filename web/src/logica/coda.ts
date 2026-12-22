@@ -96,6 +96,34 @@ export class Coda {
     return this.testo
   }
 
+  /** Il battito dice che il server è più avanti (terminale, altra scheda). Restituisce il testo da mettere
+   *  nell'editor se qui non c'era nulla in sospeso; altrimenti è un conflitto. */
+  async altrove(versione: number): Promise<string | null> {
+    // con una PUT in volo la versione alta può essere la nostra: decide il battito dopo
+    const fermo = () => this.inVolo !== null || this.stato === 'conflitto' || this.stato === 'chiusa'
+    if (fermo() || versione <= this.versione) return null
+    let server: DalServer
+    try {
+      server = await this.o.rileggi()
+    } catch {
+      return null
+    }
+    if (fermo() || server.versione <= this.versione) return null
+    if (this.sporco) {
+      this.confronta(server)
+      return null
+    }
+    clearTimeout(this.timer)
+    const cambiato = server.codice !== this.testo
+    if (cambiato) this.o.memoria.accantona(this.testo)
+    this.versione = server.versione
+    this.salvato = this.testo = server.codice
+    this.salvatoIl = server.salvato_il
+    this.ricorda()
+    this.imposta('salvato')
+    return cambiato ? server.codice : null
+  }
+
   /** Lasciando la pagina: niente altri tentativi, il testo resta in memoria. */
   ferma() {
     this.fermata = true
@@ -161,6 +189,11 @@ export class Coda {
     } catch {
       return false
     }
+    this.confronta(server)
+    return true
+  }
+
+  private confronta(server: DalServer) {
     if (server.codice === this.testo || this.inviati.has(server.codice)) {
       this.versione = server.versione
       this.salvato = server.codice
@@ -171,6 +204,5 @@ export class Coda {
       this.conflitto = { server, quandoLocale: this.quando || new Date().toISOString() }
       this.imposta('conflitto')
     }
-    return true
   }
 }

@@ -124,6 +124,7 @@ def test_voto_severo(cat, soluzione):
     pid = "2022-2023__Esame-6"
     e = runner.valuta(cat[pid], soluzione(pid, "program.aspo.py"))
     assert (e["totale"], e["totale_severo"]) == (32, 28) and e["non_ricorsivi"]
+    assert sum(x["punti_severi"] for x in e["esercizi"]) == 28
 
 
 def test_senza_sandbox_non_esegue(cat, monkeypatch):
