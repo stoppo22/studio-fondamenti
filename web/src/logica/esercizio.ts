@@ -1,0 +1,101 @@
+/** Dove stanno gli esercizi dentro program.py. Righe contate da 1, come Monaco. */
+
+export type Segmento = { id: string; inizio: number; def: number }
+
+const defDi = (id: string) => new RegExp(`^def[ \\t]+${id}[ \\t]*\\(`)
+
+/** Per ogni riga, vero se è un commento, vuota, un import, un decoratore o parte di una docstring a margine. */
+function contorno(righe: string[]): boolean[] {
+  let aperta = ''
+  return righe.map((r) => {
+    if (aperta) {
+      if (r.includes(aperta)) aperta = ''
+      return true
+    }
+    const q = /^[rRuU]?("""|''')/.exec(r)
+    if (q) {
+      if (!r.slice(q[0].length).includes(q[1])) aperta = q[1]
+      return true
+    }
+    return /^\s*$|^#|^@|^(import|from)\s/.test(r)
+  })
+}
+
+export function segmenti(codice: string, ids: string[]): Segmento[] {
+  const righe = codice.split(/\r?\n/)
+  const lieve = contorno(righe)
+  const trovati = ids
+    .flatMap((id) => {
+      // l'ultima definizione è quella che Python usa
+      const def = righe.findLastIndex((r) => defDi(id).test(r))
+      return def < 0 ? [] : [{ id, def }]
+    })
+    .sort((a, b) => a.def - b.def)
+  return trovati.map(({ id, def }, i) => {
+    const prima = i ? trovati[i - 1].def : -1
+    let inizio = def
+    while (inizio - 1 > prima && lieve[inizio - 1]) inizio--
+    // con un'intestazione "# %%" le funzioni di aiuto scritte sotto restano a questo esercizio
+    for (let k = def - 1; k > prima; k--)
+      if (righe[k].startsWith('# %%')) {
+        inizio = k
+        break
+      }
+    return { id, inizio: inizio + 1, def: def + 1 }
+  })
+}
+
+/** L'esercizio in cui si trova il cursore, null se è prima del primo. */
+export function esercizioAlRigo(codice: string, ids: string[], riga: number): string | null {
+  return segmenti(codice, ids).findLast((s) => s.inizio <= riga)?.id ?? null
+}
+
+/** Riga su cui mettere il cursore per lavorare all'esercizio: la prima del corpo. */
+export function rigaCorpo(codice: string, id: string): number | null {
+  const s = segmenti(codice, [id])[0]
+  if (!s) return null
+  const righe = codice.split(/\r?\n/)
+  let i = s.def - 1
+  while (i < righe.length - 1 && !/:\s*(#.*)?$/.test(righe[i])) i++
+  return Math.min(i + 2, righe.length)
+}
+
+/** Vero se il corpo è ancora solo `pass` (o `...`), docstring e commenti a parte. */
+export function soloPass(codice: string, id: string): boolean {
+  const righe = codice.split(/\r?\n/)
+  const da = righe.findLastIndex((r) => defDi(id).test(r))
+  if (da < 0) return false
+  let fine = da + 1
+  const lieve = contorno(righe)
+  // il corpo finisce alla prima riga a margine che non sia una chiusura di firma o un commento
+  while (fine < righe.length && (/^[\s#)\]]/.test(righe[fine]) || righe[fine] === '')) fine++
+  while (fine > da + 1 && lieve[fine - 1]) fine--
+  const testo = righe
+    .slice(da, fine)
+    .join('\n')
+    .replace(/("""|''')[\s\S]*?\1/g, '')
+    .replace(/^\s*#.*$/gm, '')
+  const corpo = /:[ \t]*(?:#.*)?\n([\s\S]*)$/.exec(testo)?.[1] ?? /\)[^:\n]*:(.*)$/.exec(testo)?.[1] ?? ''
+  return /^\s*(pass|\.\.\.)\s*(#.*)?\s*$/.test(corpo)
+}
+
+/** Stessa regola del motore (runner.dati_compilati). */
+export function datiCompilati(codice: string): boolean {
+  const valori: Record<string, string> = {}
+  for (const m of codice.matchAll(/^(nome|cognome|matricola|name|surname|student_id)[ \t]*=[ \t]*(.+?)[ \t]*(?:#.*)?$/gm))
+    valori[m[1]] = m[2]
+  return [
+    ['nome', 'name'],
+    ['cognome', 'surname'],
+    ['matricola', 'student_id'],
+  ].every((alias) => {
+    const a = alias.find((x) => x in valori)
+    const v = a ? valori[a].replace(/^["' \t]+|["' \t]+$/g, '') : ''
+    return !['', ...alias.map((x) => x.toUpperCase())].includes(v.trim().toUpperCase())
+  })
+}
+
+/** Tutti i test falliti e la funzione ancora con solo `pass`: non svolto, non sbagliato. */
+export function nonSvolti(codice: string, test: { esercizio: string; stato: string }[], ids: string[]): Set<string> {
+  return new Set(ids.filter((id) => test.every((t) => t.esercizio !== id || t.stato !== 'ok') && soloPass(codice, id)))
+}

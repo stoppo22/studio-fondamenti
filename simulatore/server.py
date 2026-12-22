@@ -178,6 +178,8 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
                 f = WEB / "index.html"
             if f.is_file():
                 risposta = FileResponse(f)
+                if f.name == "index.html":  # gli altri file hanno l'hash nel nome
+                    risposta.headers["Cache-Control"] = "no-cache"
         risposta.set_cookie(COOKIE, token, httponly=True, samesite="strict")
         return risposta
 
