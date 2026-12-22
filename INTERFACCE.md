@@ -162,7 +162,7 @@ Una sessione può riguardare un solo esercizio: niente limite di tempo, aiuti pe
 - `Sessione` ha in più `esercizio: str | null` (null = prova intera) e `aiuti: { "func3": { livello: 0-3, soluzione_vista: iso | null } }`.
   Con `esercizio` valorizzato `durata_s` è `null`: il tempo si conta ma non scade.
 - `POST /api/sessioni` accetta `{prova_id, esercizio?, da?}`. `da` è l'id di una sessione consegnata della stessa prova da cui
-  copiare il codice; senza, si parte dal testo vuoto. Esercizio inesistente o non verificato → 422 `esercizio_non_usabile`.
+  copiare il codice (altrimenti 422 `da_non_usabile`); senza, si parte dal testo vuoto. Esercizio inesistente o non verificato → 422 `esercizio_non_usabile`.
   Per un esercizio basta che la prova sia `verificata` o `parziale`.
 - In corso: al massimo una prova intera, e al massimo una sessione per coppia prova+esercizio. Se c'è già, 409
   `sessione_in_corso` con `sessione_id`. Se la prova intera è in corso, i suoi esercizi rispondono 409 `prova_in_corso`.
@@ -173,7 +173,7 @@ Una sessione può riguardare un solo esercizio: niente limite di tempo, aiuti pe
 
 ## Confronto
 `GET /api/sessioni/{id}/confronti/{test}` → `Confronto`. Ammesso se la sessione è consegnata o è di esercizio; durante una
-prova intera 403 `prova_in_corso`. Test sconosciuto → 404. Il risultato resta in `dati/sessioni/<id>/confronti/<versione>/<test>/`.
+prova intera 403 `prova_in_corso`. Test sconosciuto, o di un altro esercizio in una sessione di esercizio → 404. Il risultato resta in `dati/sessioni/<id>/confronti/<versione>/<test>/`.
 
 ```
 Confronto = {
@@ -234,6 +234,7 @@ Traccia = {
 - Limite noto: un errore oltre il passo 5.000 non si vede.
 
 ## Soluzione e aiuti
+- Ovunque si dice "la stessa prova è in corso" valgono anche le prove con esercizi riciclati (`simili` nel catalogo).
 - `GET /api/sessioni/{id}/soluzione/{esercizio}` → `{ codice: str, altre: [str] }`: la funzione dell'esercizio più le funzioni di aiuto
   e gli import che usa, con la formattazione originale. `altre` = altre soluzioni complete davvero diverse, al massimo 2.
   Solo a sessione consegnata; altrimenti 403 `soluzione_chiusa`. Se la stessa prova è in corso, o lo è una sessione di quell'esercizio,

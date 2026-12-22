@@ -2,14 +2,16 @@
 
 import json
 import os
+import re
 import shutil
 import sqlite3
 import tempfile
 import threading
 import uuid
+from collections import defaultdict
 from datetime import datetime, timezone
 
-from . import catalogo, percorsi, runner
+from . import catalogo, confronto, passi, percorsi, runner, soluzioni
 
 SOGLIA_INTERRUZIONE_S = 90
 CODICE_MASSIMO = 1_000_000
@@ -18,11 +20,19 @@ CREATE TABLE IF NOT EXISTS sessione(
   id TEXT PRIMARY KEY, prova_id TEXT NOT NULL, stato TEXT NOT NULL, iniziata TEXT NOT NULL,
   consegnata TEXT, durata_s REAL NOT NULL, trascorso_s REAL NOT NULL DEFAULT 0, ultimo TEXT NOT NULL,
   tempi TEXT NOT NULL, interruzioni TEXT NOT NULL DEFAULT '[]', versione INTEGER NOT NULL DEFAULT 0,
-  salvato_il TEXT, scaduta INTEGER NOT NULL DEFAULT 0, esito TEXT);
-CREATE UNIQUE INDEX IF NOT EXISTS una_in_corso ON sessione(stato) WHERE stato = 'in_corso';
+  salvato_il TEXT, scaduta INTEGER NOT NULL DEFAULT 0, esito TEXT,
+  esercizio TEXT, aiuti TEXT NOT NULL DEFAULT '{}');
 CREATE TABLE IF NOT EXISTS versione(
   sessione_id TEXT, n INTEGER, codice TEXT, istante TEXT, esercizio TEXT, PRIMARY KEY(sessione_id, n));
 """
+# al massimo una prova intera in corso, e una sessione per coppia prova+esercizio
+INDICI = (
+    "DROP INDEX IF EXISTS una_in_corso",
+    "CREATE UNIQUE INDEX IF NOT EXISTS una_prova_in_corso ON sessione(stato) "
+    "WHERE stato = 'in_corso' AND esercizio IS NULL",
+    "CREATE UNIQUE INDEX IF NOT EXISTS un_esercizio_in_corso ON sessione(prova_id, esercizio) "
+    "WHERE stato = 'in_corso' AND esercizio IS NOT NULL",
+)
 
 
 class Errore(Exception):
@@ -50,9 +60,24 @@ class Sessioni:
         self.db = sqlite3.connect(percorsi.DATI / "simulatore.db", check_same_thread=False, isolation_level=None)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        self._migra()
+        self._lock_viste = defaultdict(threading.Lock)  # per file: due richieste uguali, un solo calcolo
+        self._posti = threading.Semaphore(3)  # confronti e tracce insieme, al massimo
         self._db_lock = threading.RLock()
         self._voto_lock = threading.Lock()  # un voto di consegna alla volta
         self._ferme = {}  # sessione: evento che interrompe l'esecuzione in corso
+
+    def _migra(self):
+        """Database della fase 1: prima una copia, poi le colonne nuove."""
+        if "esercizio" not in [c["name"] for c in self.db.execute("PRAGMA table_info(sessione)")]:
+            file = percorsi.DATI / "simulatore.db"
+            shutil.copy2(file, file.with_name(file.name + ".prima-fase-2"))
+            self.db.execute("BEGIN")
+            self.db.execute("ALTER TABLE sessione ADD COLUMN esercizio TEXT")
+            self.db.execute("ALTER TABLE sessione ADD COLUMN aiuti TEXT NOT NULL DEFAULT '{}'")
+            self.db.execute("COMMIT")
+        for sql in INDICI:
+            self.db.execute(sql)
 
     def _q(self, sql, *arg):
         with self._db_lock:
@@ -83,11 +108,16 @@ class Sessioni:
     def _vista(self, r) -> dict:
         return {
             "id": r["id"], "prova_id": r["prova_id"], "stato": r["stato"], "iniziata": r["iniziata"],
-            "consegnata": r["consegnata"], "durata_s": round(r["durata_s"]), "trascorso_s": round(r["trascorso_s"]),
+            "consegnata": r["consegnata"], "durata_s": self._durata(r), "trascorso_s": round(r["trascorso_s"]),
             "tempi": {k: round(v) for k, v in json.loads(r["tempi"]).items()},
             "interruzioni": json.loads(r["interruzioni"]), "versione": r["versione"], "salvato_il": r["salvato_il"],
             "scaduta": bool(r["scaduta"]), "esito": json.loads(r["esito"]) if r["esito"] else None,
+            "esercizio": r["esercizio"], "aiuti": json.loads(r["aiuti"]),
         }
+
+    @staticmethod
+    def _durata(r):
+        return None if r["esercizio"] else round(r["durata_s"])
 
     def codice(self, sid) -> str:
         r = self._riga(sid)
@@ -135,25 +165,49 @@ class Sessioni:
                 s["esito"] = {k: v for k, v in s["esito"].items() if k not in ("output", "test")}
         return res
 
-    def crea(self, prova_id: str) -> dict:
+    def crea(self, prova_id: str, esercizio: str | None = None, da: str | None = None) -> dict:
         prova = self._prova(prova_id)
-        if prova["stato"] != "verificata":
-            raise Errore(422, "prova_non_usabile", prova["motivo"])
+        if esercizio is None:
+            if prova["stato"] != "verificata":
+                raise Errore(422, "prova_non_usabile", prova["motivo"])
+        elif prova["stato"] not in ("verificata", "parziale") or \
+                not any(e["id"] == esercizio and e["verificato"] for e in prova["esercizi"]):
+            raise Errore(422, "esercizio_non_usabile", "Questo esercizio non si può usare: non è stato verificato.")
         sid = uuid.uuid4().hex[:12]
         adesso = _iso(self.orologio())
-        codice = runner.testo_vuoto(prova)
+        if da is None:
+            codice = runner.testo_vuoto(prova)
+        else:
+            r = self._riga(da)
+            if r["stato"] != "consegnata" or r["prova_id"] != prova_id:
+                raise Errore(422, "da_non_usabile", "Si riparte solo da una sessione consegnata della stessa prova.")
+            codice = self.codice(da)
         tempi = {**{e["id"]: 0 for e in prova["esercizi"]}, "altro": 0}
+        durata = 0 if esercizio else self.durata_s or prova["durata_min"] * 60
         with self._db_lock:
-            aperta = self._q("SELECT id FROM sessione WHERE stato = 'in_corso'")
+            if esercizio:
+                if aperta := self._intera_in_corso(prova_id):
+                    raise Errore(409, "prova_in_corso", "Stai facendo una prova intera con questo esercizio: finiscila prima.",
+                                 sessione_id=aperta[0]["id"])
+                aperta = self._q("SELECT id FROM sessione WHERE stato = 'in_corso' AND prova_id = ? "
+                                 "AND esercizio = ?", prova_id, esercizio)
+            else:
+                aperta = self._q("SELECT id FROM sessione WHERE stato = 'in_corso' AND esercizio IS NULL")
             if aperta:
                 raise Errore(409, "sessione_in_corso", "C'è già una sessione in corso: consegnala o abbandonala.",
                              sessione_id=aperta[0]["id"])
             runner.copia_pulita(prova, percorsi.DATI / "sessioni" / sid / "lavoro", codice)
             self._q("INSERT INTO versione VALUES (?, 0, ?, ?, NULL)", sid, codice, adesso)
-            self._q("INSERT INTO sessione(id, prova_id, stato, iniziata, durata_s, ultimo, tempi) "
-                    "VALUES (?, ?, 'in_corso', ?, ?, ?, ?)",
-                    sid, prova_id, adesso, self.durata_s or prova["durata_min"] * 60, adesso, json.dumps(tempi))
+            self._q("INSERT INTO sessione(id, prova_id, stato, iniziata, durata_s, ultimo, tempi, esercizio) "
+                    "VALUES (?, ?, 'in_corso', ?, ?, ?, ?, ?)",
+                    sid, prova_id, adesso, durata, adesso, json.dumps(tempi), esercizio)
         return self._vista(self._riga(sid))
+
+    def _intera_in_corso(self, prova_id):
+        """La prova intera in corso, se è questa o una con esercizi riciclati da questa; altrimenti []."""
+        simili = lambda p: {s["prova_id"] for s in catalogo.carica().get(p, {}).get("simili", [])}
+        return [r for r in self._q("SELECT id, prova_id FROM sessione WHERE stato = 'in_corso' AND esercizio IS NULL")
+                if prova_id == r["prova_id"] or prova_id in simili(r["prova_id"]) or r["prova_id"] in simili(prova_id)]
 
     def battito(self, sid: str, esercizio: str | None) -> dict:
         with self._db_lock:
@@ -166,19 +220,20 @@ class Sessioni:
                 if delta > SOGLIA_INTERRUZIONE_S:
                     interruzioni.append({"da": r["ultimo"], "a": _iso(adesso)})
                 else:
-                    delta = min(delta, r["durata_s"] - trascorso)
+                    if not r["esercizio"]:
+                        delta = min(delta, r["durata_s"] - trascorso)
                     trascorso += delta
                     chiave = esercizio if esercizio in tempi else "altro"
                     tempi[chiave] += delta
                 self._q("UPDATE sessione SET trascorso_s = ?, tempi = ?, interruzioni = ?, ultimo = ? WHERE id = ?",
                         trascorso, json.dumps(tempi), json.dumps(interruzioni), _iso(adesso), sid)
-                if trascorso >= r["durata_s"] - 1e-6:
+                if not r["esercizio"] and trascorso >= r["durata_s"] - 1e-6:
                     self._chiudi(sid, scaduta=True)
             r = self._riga(sid)
         if r["stato"] == "consegnata" and not r["esito"]:
             self._vota(sid)
             r = self._riga(sid)
-        return {"trascorso_s": round(r["trascorso_s"]), "durata_s": round(r["durata_s"]), "stato": r["stato"],
+        return {"trascorso_s": round(r["trascorso_s"]), "durata_s": self._durata(r), "stato": r["stato"],
                 "versione": r["versione"]}
 
     def salva(self, sid: str, codice: str, versione: int) -> dict:
@@ -228,7 +283,7 @@ class Sessioni:
         self.interrompi(sid)
         self._ferme[sid] = ferma
         try:
-            return runner.valuta(self._prova(r["prova_id"]), self.codice(sid), ferma=ferma)
+            return runner.valuta(self._prova(r["prova_id"]), self.codice(sid), ferma=ferma, solo=r["esercizio"])
         except runner.Interrotto:
             raise Errore(409, "interrotto", "Esecuzione interrotta.")
         finally:
@@ -253,7 +308,7 @@ class Sessioni:
             copia = self.cartella(sid) / "consegna"
             if copia.exists():  # resto di un voto interrotto
                 shutil.rmtree(copia)
-            esito = runner.valuta(self._prova(r["prova_id"]), self.codice(sid), cartella=copia)
+            esito = runner.valuta(self._prova(r["prova_id"]), self.codice(sid), cartella=copia, solo=r["esercizio"])
             self._q("UPDATE sessione SET esito = ? WHERE id = ?", json.dumps(esito), sid)
 
     def consegna(self, sid: str) -> dict:
@@ -272,3 +327,99 @@ class Sessioni:
             self._in_corso(sid)
             self._q("UPDATE sessione SET stato = 'abbandonata' WHERE id = ?", sid)
         return self._vista(self._riga(sid))
+
+    # ------------------------------------------------------------ confronto, passi, soluzione, aiuti
+
+    def _vista_test(self, sid, test):
+        """(prova, codice, cartella dei risultati) dopo aver controllato che il test si possa guardare."""
+        r = self._riga(sid)
+        intera_aperta = not r["esercizio"] and r["stato"] != "consegnata"
+        if intera_aperta or self._intera_in_corso(r["prova_id"]):
+            raise Errore(403, "prova_in_corso", "Durante una prova intera non puoi vedere confronti e passi.")
+        r = self._assorbi(sid)
+        prova = self._prova(r["prova_id"])
+        if not any(test in e["test"] and r["esercizio"] in (None, e["id"]) for e in prova["esercizi"]):
+            raise Errore(404, "test_sconosciuto", "Questo test non esiste.")
+        dest = self.cartella(sid) / "confronti" / str(r["versione"]) / test
+        return prova, self.codice(sid), dest
+
+    def _calcolata(self, file, calcola):
+        """Il risultato salvato, oppure calcolato ora e scritto in modo atomico."""
+        if not file.is_file():
+            with self._lock_viste[file], self._posti:
+                if not file.is_file():
+                    file.parent.mkdir(parents=True, exist_ok=True)
+                    dati = calcola()
+                    tmp = file.with_suffix(".tmp")
+                    tmp.write_text(json.dumps(dati), encoding="utf-8")
+                    tmp.replace(file)
+        return json.loads(file.read_text(encoding="utf-8"))
+
+    def confronto(self, sid: str, test: str) -> dict:
+        prova, codice, dest = self._vista_test(sid, test)
+        url = f"/api/sessioni/{sid}/confronti/{test}"
+        return self._calcolata(dest / "confronto.json", lambda: confronto.calcola(prova, codice, test, dest, url))
+
+    def immagine(self, sid: str, test: str, nome: str):
+        file = self._vista_test(sid, test)[2] / nome
+        if not re.fullmatch(r"(mio|atteso)-\d+\.png", nome) or not file.is_file():
+            raise Errore(404, "file_non_trovato", "Immagine non trovata.")
+        return file
+
+    def passi(self, sid: str, test: str) -> dict:
+        prova, codice, dest = self._vista_test(sid, test)
+        return self._calcolata(dest / "passi.json", lambda: passi.calcola(prova, codice, test))
+
+    def _esercizio(self, r, esercizio):
+        prova = self._prova(r["prova_id"])
+        voce = next((e for e in prova["esercizi"] if e["id"] == esercizio), None)
+        if not voce:
+            raise Errore(404, "esercizio_sconosciuto", "Questo esercizio non esiste.")
+        return prova, voce
+
+    def _segna(self, sid, esercizio, **campi) -> None:
+        with self._db_lock:
+            aiuti = json.loads(self._riga(sid)["aiuti"])
+            voce = aiuti.setdefault(esercizio, {"livello": 0, "soluzione_vista": None})
+            voce.update(campi)
+            self._q("UPDATE sessione SET aiuti = ? WHERE id = ?", json.dumps(aiuti), sid)
+
+    def soluzione(self, sid: str, esercizio: str) -> dict:
+        r = self._riga(sid)
+        prova, voce = self._esercizio(r, esercizio)
+        if self._intera_in_corso(r["prova_id"]) or self._q(
+                "SELECT 1 FROM sessione WHERE stato = 'in_corso' AND prova_id = ? AND esercizio = ?",
+                r["prova_id"], esercizio):
+            raise Errore(403, "soluzione_chiusa", "Hai una sessione in corso su questo esercizio: "
+                         "la soluzione si apre quando la consegni o la abbandoni.")
+        if r["stato"] != "consegnata":
+            raise Errore(403, "soluzione_chiusa", "La soluzione si vede dopo la consegna.")
+        trovata = soluzioni.soluzione(prova, esercizio) if voce["verificato"] else None
+        if not trovata:
+            raise Errore(404, "soluzione_assente", "Per questo esercizio non c'è una soluzione verificata.")
+        vista = json.loads(r["aiuti"]).get(esercizio, {}).get("soluzione_vista")
+        self._segna(sid, esercizio, soluzione_vista=vista or _iso(self.orologio()))
+        return trovata
+
+    def _testi_aiuto(self, sid, esercizio):
+        r = self._riga(sid)
+        self._esercizio(r, esercizio)
+        if (not r["esercizio"] and r["stato"] == "in_corso") or self._intera_in_corso(r["prova_id"]):
+            raise Errore(403, "prova_in_corso", "Durante una prova intera non ci sono aiuti.")
+        livello = json.loads(r["aiuti"]).get(esercizio, {}).get("livello", 0)
+        return soluzioni.aiuti(r["prova_id"], esercizio), livello
+
+    def aiuti(self, sid: str, esercizio: str) -> dict:
+        testi, livello = self._testi_aiuto(sid, esercizio)
+        return {"disponibili": bool(testi), "aperti": testi[:livello]}
+
+    def apri_aiuto(self, sid: str, esercizio: str, livello: int) -> dict:
+        testi, aperto = self._testi_aiuto(sid, esercizio)
+        if not testi:
+            raise Errore(404, "aiuti_assenti", "Per questo esercizio non ci sono aiuti.")
+        if not 1 <= livello <= len(testi):
+            raise Errore(400, "richiesta_non_valida", "Il livello va da 1 a 3.")
+        if livello > aperto + 1:
+            raise Errore(409, "aiuto_prima", "Apri prima l'aiuto precedente.")
+        self._segna(sid, esercizio, livello=max(livello, aperto))
+        return {"livello": livello, "testo": testi[livello - 1]}

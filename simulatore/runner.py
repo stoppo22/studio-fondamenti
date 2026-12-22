@@ -13,6 +13,7 @@ import threading
 import time
 import warnings
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from functools import cache
 from pathlib import Path
 
@@ -28,7 +29,8 @@ ATTESA_TEST_SINGOLO = 10
 ANSI = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]")
 # nome, variabili italiane/inglesi, valore del testo vuoto
 ANAGRAFICA = (("nome", "name"), ("cognome", "surname"), ("matricola", "student_id"))
-DRIVER = """import sys, grade, testlib
+# testlib prima di grade: i più vecchi importano grade a loro volta, e al contrario l'import è circolare
+DRIVER = """import sys, testlib, grade
 testlib.runOne(getattr(grade, sys.argv[1]), True, 'grade.csv')
 """
 
@@ -64,6 +66,7 @@ def comando_sandbox(cartella, argomenti, terminale=False) -> list[str]:
         f"(deny file-write* (literal {c}))",  # la cartella stessa non si sostituisce con un link
         f"(deny file-read* (subpath {q(percorsi.MATERIALE)}) (subpath {q(percorsi.DATI)}))",
         f"(allow file-read* (subpath {c}))",
+        f"(deny file-read* (subpath {q(percorsi.RADICE / 'simulatore' / 'aiuti')}))",
         "(allow file-read-metadata)",
     ]
     if terminale:
@@ -336,8 +339,8 @@ def _prepara(prova, codice, cartella, severo):
         grade.write_bytes(re.sub(rb"(?m)^DEBUG[ \t]*=[^\r\n]*", b"DEBUG = False", sorg))
 
 
-def _test_singolo(prova, codice, severo, nome, ferma=None):
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+def _test_singolo(prova, codice, severo, nome, ferma=None, temp=None):
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=temp) as tmp:
         cartella = Path(tmp) / "t"
         _prepara(prova, codice, cartella, severo)
         (cartella / "_sim_uno.py").write_text(DRIVER)
@@ -411,6 +414,38 @@ def _corsa(prova, codice, cartella, severo, attesa, ferma=None) -> dict:
             "scaduto": scaduto, "ricostruito": ricostruito, "import_bloccato": import_bloccato}
 
 
+@contextmanager
+def strumento(prova, codice, richiesta: dict, attesa, temp=None):
+    """Un test eseguito con strumenti/traccia.py su una copia pulita con DEBUG = False.
+    Dà (cartella, scaduto, punti | None); i file in cartella/.sim sono dati non fidati."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=temp) as tmp:
+        cartella = Path(tmp) / "t"
+        _prepara(prova, codice, cartella, True)
+        shutil.copy(percorsi.RADICE / "simulatore" / "strumenti" / "traccia.py", cartella / "_sim_strumento.py")
+        (cartella / ".sim").mkdir()
+        (cartella / ".sim" / "richiesta.json").write_text(json.dumps(richiesta), encoding="utf-8")
+        scaduto = esegui(cartella, [PYTHON, "-B", "_sim_strumento.py"], attesa)[2]
+        yield cartella, scaduto, (_leggi_csv(cartella) or {}).get(richiesta["test"])
+
+
+def _solo(prova, codice, esercizio, cartella, ferma, temp) -> dict:
+    """Solo i test di un esercizio, uno per processo. Stessa forma di _corsa."""
+    nomi = [n for n in nomi_test(percorsi.sorgente(prova["id"]) / "grade.py") if esercizio_di(n) == esercizio]
+    if cartella:
+        copia_pulita(prova, cartella, codice)
+    with ThreadPoolExecutor(4) as pool:
+        corse = list(pool.map(lambda n: _test_singolo(prova, codice, True, n, ferma, temp), nomi))
+    test = [t for t, _ in corse]
+    bloccato = False
+    if test and all(t["stato"] == "timeout" for t in test):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=temp) as tmp:
+            _prepara(prova, codice, Path(tmp) / "t", True)
+            bloccato = esegui(Path(tmp) / "t", [PYTHON, "-B", "-c", "import program"], ATTESA_TEST_SINGOLO, ferma)[2]
+    return {"test": test, "totale": round(sum(t["punti"] for t in test), 6), "ricostruito": False,
+            "output": "".join(o for _, o in corse), "scaduto": any(t["stato"] == "timeout" for t in test),
+            "import_bloccato": bloccato}
+
+
 def dati_compilati(codice: str) -> bool:
     valori = dict(re.findall(r"(?m)^(nome|cognome|matricola|name|surname|student_id)[ \t]*=[ \t]*(.+?)[ \t]*(?:#.*)?$", codice))
     for alias in ANAGRAFICA:
@@ -420,7 +455,7 @@ def dati_compilati(codice: str) -> bool:
     return True
 
 
-def _errore(codice, r) -> tuple[str, dict | None]:
+def _errore(codice, r, anagrafici=True) -> tuple[str, dict | None]:
     """Tipo di esito e spiegazione."""
     try:
         compile(codice.removeprefix("\ufeff"), "program.py", "exec", dont_inherit=True)
@@ -428,7 +463,7 @@ def _errore(codice, r) -> tuple[str, dict | None]:
         return "errore_import", {"tipo": type(e).__name__, "messaggio": e.msg, "riga": e.lineno}
     except ValueError as e:
         return "errore_import", {"tipo": "ValueError", "messaggio": str(e), "riga": None}
-    compilati = dati_compilati(codice)
+    compilati = not anagrafici or dati_compilati(codice)
     out = r["output"]
     ultima = re.findall(r"^(\w+(?:Error|Exception|Exit|Interrupt|Warning))\b:?[ \t]*(.*)", out, re.M)
     righe = re.findall(r'File "[^"]*program\.py", line (\d+)', out)
@@ -468,17 +503,20 @@ def _punti_massimi(prova_id) -> dict:
         return {}
 
 
-def valuta(prova: dict, codice: str | None, cartella=None, attesa: float | None = None, ferma=None) -> dict:
-    """Lancia grade.py originale su una copia pulita. `cartella` (non esistente) conserva la copia."""
+def valuta(prova: dict, codice: str | None, cartella=None, attesa: float | None = None, ferma=None,
+           solo: str | None = None, temp=None) -> dict:
+    """Lancia grade.py originale su una copia pulita. `cartella` (non esistente) conserva la copia.
+    Con `solo` esegue i test di quell'esercizio; `temp` è dove creare le copie."""
     inizio = time.monotonic()
     if codice is None:
         codice = testo_vuoto(prova)
     attesa = attesa or max(15, 5 * prova.get("secondi_soluzione", 0))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        r = _corsa(prova, codice, Path(cartella or Path(tmp) / "prova"), False, attesa, ferma)
+        r = _solo(prova, codice, solo, cartella, ferma, temp) if solo else \
+            _corsa(prova, codice, Path(cartella or Path(tmp) / "prova"), False, attesa, ferma)
         severo, severi, non_ricorsivi = None, {}, []
-        tipo, errore = _errore(codice, r)
-        if prova.get("debug_acceso"):
+        tipo, errore = _errore(codice, r, anagrafici=not solo)
+        if prova.get("debug_acceso") and not solo:
             s = _severa(prova, codice, Path(tmp) / "severo", attesa, ferma, r)
             severo = s["totale"]
             punti = lambda corsa, e: sum(t["punti"] for t in corsa["test"] if t["esercizio"] == e)
@@ -496,9 +534,14 @@ def valuta(prova: dict, codice: str | None, cartella=None, attesa: float | None 
     esercizi = [{"id": i, "punti": round(sum(t["punti"] for t in r["test"] if t["esercizio"] == i), 6),
                  "massimo": esercizi_max.get(i, 0), "punti_severi": severi.get(i)} for i in ids]
     output, troncato = tronca(r["output"])
+    massimo = prova.get("massimo", 0)
+    superato = r["totale"] >= prova.get("soglia", 18) - 1e-6 and dati_compilati(codice)
+    if solo:
+        massimo = esercizi_max.get(solo, 0)
+        superato = r["totale"] >= massimo - 1e-6
+        esercizi = [e for e in esercizi if e["id"] == solo]
     return {
-        "tipo": tipo, "totale": r["totale"], "massimo": prova.get("massimo", 0),
-        "superato": r["totale"] >= prova.get("soglia", 18) - 1e-6 and dati_compilati(codice),
+        "tipo": tipo, "totale": r["totale"], "massimo": massimo, "superato": superato,
         "ricostruito": r["ricostruito"], "totale_severo": severo, "non_ricorsivi": non_ricorsivi,
         "durata_ms": round((time.monotonic() - inizio) * 1000), "errore": errore,
         "esercizi": esercizi, "test": r["test"], "output": output, "output_troncato": troncato,
