@@ -156,3 +156,12 @@ def test_riga_dell_errore(cat, soluzione):
     assert all(t["riga"] is None for t in e["test"] if t["esercizio"] != "func2")
     e = valuta(cat, base + "\ndef func2(*a):\n    return -1\n")  # sbagliato ma senza eccezioni
     assert all(t["riga"] is None for t in e["test"])
+
+
+def test_ciclo_e_voto_severo(cat, soluzione):
+    """Con DEBUG acceso e un test bloccato il voto severo resta giusto e non raddoppia l'attesa."""
+    prova = "2025-2026__2026-07-22"
+    e = runner.valuta(cat[prova], soluzione(prova) + "\ndef func1(*a):\n    while True:\n        pass\n")
+    perso = sum(t["massimo"] for t in e["test"] if t["esercizio"] == "func1")
+    assert e["tipo"] == "timeout" and e["totale"] == e["totale_severo"] == 32 - perso
+    assert e["durata_ms"] < 40_000

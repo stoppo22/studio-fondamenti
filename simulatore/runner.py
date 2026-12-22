@@ -356,6 +356,22 @@ def _test_singolo(prova, codice, severo, nome, ferma=None):
                           _leggi_righe(cartella)), output
 
 
+def _singoli(prova, codice, severo, nomi, ferma) -> list[dict]:
+    with ThreadPoolExecutor(4) as pool:
+        return [t for t, _ in pool.map(lambda n: _test_singolo(prova, codice, severo, n, ferma), nomi)]
+
+
+def _severa(prova, codice, cartella, attesa, ferma, r) -> dict:
+    """La stessa corsa con DEBUG = False. I test già bloccati non si aspettano una seconda volta."""
+    if all(t["stato"] == "non_eseguito" for t in r["test"]):
+        return r
+    if not r["ricostruito"]:
+        return _corsa(prova, codice, cartella, True, attesa, ferma)
+    fermi = [t for t in r["test"] if t["stato"] == "timeout"]
+    test = fermi + _singoli(prova, codice, True, [t["nome"] for t in r["test"] if t["stato"] != "timeout"], ferma)
+    return {"test": test, "totale": round(sum(t["punti"] for t in test), 6)}
+
+
 def _corsa(prova, codice, cartella, severo, attesa, ferma=None) -> dict:
     _prepara(prova, codice, cartella, severo)
     nomi = nomi_test(Path(cartella) / "grade.py")
@@ -373,9 +389,7 @@ def _corsa(prova, codice, cartella, severo, attesa, ferma=None) -> dict:
             test = [_risultato(n, "non_eseguito") for n in nomi]
         else:
             ricostruito = True
-            with ThreadPoolExecutor(4) as pool:
-                singoli = list(pool.map(lambda n: _test_singolo(prova, codice, severo, n, ferma), nomi))
-            test = [r for r, _ in singoli]
+            test = _singoli(prova, codice, severo, nomi, ferma)
         totale = sum(t["punti"] for t in test)
     else:
         dove = _leggi_righe(cartella)
@@ -465,8 +479,7 @@ def valuta(prova: dict, codice: str | None, cartella=None, attesa: float | None 
         severo, non_ricorsivi = None, []
         tipo, errore = _errore(codice, r)
         if prova.get("debug_acceso"):
-            s = r if all(t["stato"] == "non_eseguito" for t in r["test"]) else \
-                _corsa(prova, codice, Path(tmp) / "severo", True, attesa, ferma)
+            s = _severa(prova, codice, Path(tmp) / "severo", attesa, ferma, r)
             severo = s["totale"]
             punti = lambda corsa, e: sum(t["punti"] for t in corsa["test"] if t["esercizio"] == e)
             non_ricorsivi = [e for e in dict.fromkeys(t["esercizio"] for t in r["test"])
