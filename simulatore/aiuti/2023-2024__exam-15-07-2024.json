@@ -1,0 +1,80 @@
+{
+ "func1": {
+  "domanda": "Nella stringa 'tappEto' quante vocali conti? E fra le due tuple (3, 2) e (7, 3), quale va prima nel risultato?",
+  "idea": "Calcola per ogni stringa la coppia lunghezza e vocali, poi ordina le coppie. Il criterio principale è il secondo numero, dall'alto, e solo a parità il primo, dal basso: l'ordine delle due posizioni è invertito rispetto alla tupla.",
+  "schema": [
+   "Per ogni stringa di L conta le vocali sulla versione minuscola.",
+   "Forma la tupla con lunghezza e numero di vocali.",
+   "Ordina per vocali decrescenti e poi per lunghezza crescente.",
+   "Restituisci tutte le tuple, anche quelle uguali fra loro."
+  ]
+ },
+ "func2": {
+  "domanda": "Se la lista di una chiave ha una sola parola, com'è fatta la sua tupla? E che cosa vuol dire che il risultato è un insieme?",
+  "idea": "Prima e ultima parola in ordine alfabetico sono il minimo e il massimo della lista: non serve ordinarla tutta. Ogni chiave genera una tupla di tre elementi da aggiungere all'insieme.",
+  "schema": [
+   "Parti da un insieme vuoto.",
+   "Per ogni chiave di D trova la parola che viene prima e quella che viene ultima.",
+   "Aggiungi all'insieme la terna chiave, prima, ultima.",
+   "Restituisci l'insieme."
+  ]
+ },
+ "func3": {
+  "domanda": "'gatto' sta in entrambe le liste: può essere una chiave, o comparire dentro un valore? E una chiave senza parole di uguale lunghezza?",
+  "idea": "Togli in partenza ciò che è comune: chiavi e valori escono da due differenze fra insiemi di verso opposto. Poi per ogni chiave filtri i candidati di L2 sulla lunghezza.",
+  "schema": [
+   "Calcola le stringhe solo di L1 e quelle solo di L2.",
+   "Per ogni stringa del primo gruppo crea il suo insieme.",
+   "Mettici le stringhe del secondo gruppo con la stessa lunghezza.",
+   "Tieni la chiave anche se l'insieme è vuoto.",
+   "Consegna le chiavi con i rispettivi insiemi."
+  ]
+ },
+ "func4": {
+  "domanda": "Il secondo numero restituito nell'esempio è 156: spazi e a capo sono caratteri letti? Il primo numero conta le parole diverse o tutte?",
+  "idea": "Dal testo intero ricavi subito il totale dei caratteri e la lista completa delle parole, che dà il primo numero. Per il file servono invece le parole uniche, raggruppate per iniziale minuscola: ordinando le iniziali ordini le righe.",
+  "schema": [
+   "Leggi tutto il file in una volta e conta i caratteri.",
+   "Spezza il testo in parole e contale, ripetizioni comprese.",
+   "Elimina i doppioni e raggruppa per prima lettera resa minuscola.",
+   "Ordina ogni gruppo al contrario.",
+   "Scrivi i gruppi per iniziale crescente, una riga ciascuno, parole separate da spazio.",
+   "Restituisci la coppia numero di parole e numero di caratteri."
+  ]
+ },
+ "func5": {
+  "domanda": "Ruotando in senso orario, dove finisce il pixel in basso a sinistra di un quadretto? E se leggi dalla stessa immagine che stai modificando, cosa succede?",
+  "idea": "Leggi dall'originale e scrivi su una copia. Il testo esclude solo i quadretti che sbordano, ma il risultato atteso dal grader non ruota nemmeno quelli che toccano esattamente il bordo destro o quello inferiore.",
+  "schema": [
+   "Carica l'immagine e fanne una copia indipendente, riga per riga.",
+   "Scorri gli angoli dei quadretti di S in S.",
+   "Ruota solo se il quadretto finisce strettamente prima del bordo, in entrambe le direzioni.",
+   "Nella copia, la riga r e colonna c del quadretto prende il pixel originale di riga S meno uno meno c e colonna r.",
+   "Conta i quadretti ruotati e salva in output_png.",
+   "Restituisci il conteggio; un quadretto a filo del bordo resta com'è."
+  ]
+ },
+ "ex1": {
+  "domanda": "Nell'esempio compare 'acba', che contiene due volte la a. Che cosa vieta allora la frase sui caratteri doppi?",
+  "idea": "Il divieto riguarda due lettere uguali una accanto all'altra, non la ripetizione in generale. Scegli la prima lettera, costruisci anagrammi più corti con le lettere rimaste e scarta quelli che iniziano con la stessa.",
+  "schema": [
+   "Se l supera la lunghezza della stringa non c'è nessun anagramma.",
+   "Se l vale uno, l'insieme è quello dei caratteri disponibili.",
+   "Per ogni posizione prendi quel carattere e togli dalla stringa solo quella posizione.",
+   "Richiama la funzione sul resto con l diminuito di uno.",
+   "Aggiungi il carattere davanti a ogni risultato che non comincia con lui.",
+   "Sono vietate solo le doppie adiacenti: lettere uguali non vicine vanno bene."
+  ]
+ },
+ "ex2": {
+  "domanda": "Nell'esempio il valore restituito è 4: stai contando i rami o i nodi lungo il percorso più lungo? Quanto vale allora un albero di una sola foglia?",
+  "idea": "Un nodo sistema i propri figli, scambiando i nodi interi e non i loro valori, poi chiede a ciascuno la sua altezza. Qui l'altezza conta i livelli: il vuoto vale zero e ogni nodo aggiunge uno.",
+  "schema": [
+   "Un albero assente ha altezza zero.",
+   "Se ci sono entrambi i figli e il sinistro ha valore maggiore, scambiali di posto.",
+   "Richiama la funzione sui due figli.",
+   "Restituisci uno più la maggiore delle due altezze.",
+   "Con un solo figlio non si sposta nulla."
+  ]
+ }
+}

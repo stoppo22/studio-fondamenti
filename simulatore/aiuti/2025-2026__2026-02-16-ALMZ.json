@@ -1,0 +1,84 @@
+{
+ "func1": {
+  "domanda": "Ogni F vale comunque qualcosa: quella preceduta da UUDD vale 50 in tutto, o 50 oltre ai 10? Con \"UUUDDF\" la combo scatta?",
+  "idea": "Una F potenziata è lo stesso che trovare il pezzo di cinque caratteri UUDDF. Conta quante F ci sono in totale e quante di queste chiudono quel pezzo: il punteggio si calcola dai due numeri, senza scorrere a mano.",
+  "schema": [
+   "Conta tutte le F della stringa.",
+   "Conta quante volte compare la sequenza completa, F finale compresa, con count.",
+   "Assegna a tutte le F il valore normale.",
+   "Aggiungi per ogni combo solo la differenza tra il valore potenziato e quello normale.",
+   "Restituisci la coppia punteggio e numero di combo, in quest'ordine."
+  ]
+ },
+ "func2": {
+  "domanda": "Quattro 7 contano come due coppie, come un tris più una carta, o come niente? E l'ordine delle carte in hand cambia qualcosa?",
+  "idea": "Prima ricavi quante volte compare ogni valore, poi dimentichi i valori e guardi soltanto le frequenze: quante sono uguali a due e quante uguali a tre. Il confronto esatto esclude da solo i poker.",
+  "schema": [
+   "Per ogni valore distinto di hand calcola quante volte compare.",
+   "Tieni solo quei conteggi.",
+   "Conta quanti conteggi valgono esattamente due.",
+   "Conta quanti valgono esattamente tre.",
+   "Restituisci i due numeri, prima le coppie."
+  ]
+ },
+ "func3": {
+  "domanda": "In \"3+2d18-1d6\" il segno meno si applica al termine 1d6 intero. Per avere il massimo di ciascun termine, serve davvero immaginare i singoli lanci?",
+  "idea": "Spezza l'espressione in termini tenendo ogni segno con il termine che lo segue. Il valore massimo di un termine XdY è il prodotto dei due numeri, anche quando poi il termine va sottratto.",
+  "schema": [
+   "Scorri la stringa accumulando i caratteri del termine in corso.",
+   "Quando incontri un più o un meno, somma il termine concluso col segno che avevi memorizzato.",
+   "Poi memorizza il nuovo segno e ricomincia un termine vuoto.",
+   "Per valutare un termine: se contiene la d dividilo lì e moltiplica, altrimenti convertilo in intero.",
+   "Il primo termine ha segno più.",
+   "Dopo il ciclo somma anche l'ultimo termine."
+  ]
+ },
+ "func4": {
+  "domanda": "Prova \"CUT -2\" su [1, 2, 3, 4, 5]: quale mazzo ottieni? Ti servono due regole diverse per k positivo e negativo, o il taglio delle liste di Python le unifica?",
+  "idea": "Costruisci il mazzo una volta e applica i comandi uno alla volta nell'ordine del file. Tagliare significa scambiare di posto i due pezzi in cui il punto k divide la lista, e con gli indici negativi vale la stessa operazione.",
+  "schema": [
+   "Crea la lista delle carte da 1 a deck_size.",
+   "Leggi il file saltando le righe vuote.",
+   "Dividi ogni riga in nome del comando e numeri, convertendo i numeri in interi.",
+   "CUT: metti il pezzo dalla posizione k in poi davanti al pezzo che la precede.",
+   "REVERSE: capovolgi il mazzo.",
+   "SWAP: scambia fra loro le due posizioni indicate.",
+   "Alla fine restituisci solo le prime top_n carte."
+  ]
+ },
+ "func5": {
+  "domanda": "Se prima trasformi tutti i c1 in c2 e solo dopo tutti i c2 in c1, che fine fanno i pixel che erano c1 all'inizio?",
+  "idea": "Decidi il destino di ogni pixel guardando il suo colore originale, una volta sola, con due casi che si escludono a vicenda. Nello stesso passaggio conti quanti erano di un colore e quanti dell'altro.",
+  "schema": [
+   "Carica l'immagine da path_in.",
+   "Azzera i due conteggi.",
+   "Per ogni posizione: se il pixel è c1, contalo e scrivi c2.",
+   "Altrimenti, se è c2, contalo e scrivi c1.",
+   "Salva in path_out, anche se non hai cambiato niente.",
+   "Restituisci la coppia dei conteggi, prima quello di c1."
+  ]
+ },
+ "ex1": {
+  "domanda": "Con rolls [1, 3] e target 4, 1+3 e 3+1 sono un solo modo. Quanto vale il conteggio quando target arriva esattamente a zero?",
+  "idea": "Fissa il primo valore di rolls e dividi i modi in due gruppi che non si sovrappongono: quelli che lo usano almeno un'altra volta e quelli che non lo usano più. L'ordine non può più generare doppioni.",
+  "schema": [
+   "Se target è zero hai trovato un modo: vale uno.",
+   "Se target è negativo o non restano valori, vale zero.",
+   "Conta i modi che usano il primo valore: stessa lista, target diminuito di quel valore.",
+   "Conta i modi che non lo usano: lista senza il primo, stesso target.",
+   "Restituisci la somma dei due conteggi.",
+   "La ricorsione è controllata: chi richiama se stessa deve essere ex1 o una funzione esterna a ex1."
+  ]
+ },
+ "ex2": {
+  "domanda": "Un nodo con un solo figlio è una foglia? Se i valori sono negativi, cosa succede se lasci che il lato mancante valga zero e fermi lì il percorso?",
+  "idea": "La somma migliore che parte da un nodo è il suo valore più la migliore fra le somme dei figli che esistono. Solo un nodo senza figli chiude un percorso, quindi un figlio mancante non deve entrare nel confronto.",
+  "schema": [
+   "Se la radice è None, restituisci zero.",
+   "Se il nodo non ha figli, restituisci il suo valore.",
+   "Raccogli i risultati richiamando la funzione solo sui figli presenti.",
+   "Restituisci il valore del nodo più il massimo di quei risultati.",
+   "I valori dei nodi possono essere negativi, quindi non partire da zero nel cercare il massimo."
+  ]
+ }
+}

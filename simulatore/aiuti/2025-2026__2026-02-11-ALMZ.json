@@ -1,0 +1,86 @@
+{
+ "func1": {
+  "domanda": "In \"aaab\" quando scopri che il blocco delle a è finito? E chi scrive l'ultimo blocco, dopo il quale non arriva nessun carattere diverso?",
+  "idea": "Tieni il carattere del blocco in corso e quante volte l'hai visto. Il blocco si scrive solo quando ne comincia un altro, quindi l'ultimo va scritto a parte dopo la fine della stringa.",
+  "schema": [
+   "Se s è vuota, restituisci la stringa vuota.",
+   "Inizia il primo blocco con il primo carattere e conteggio uno.",
+   "Per ogni carattere successivo: se è uguale aumenta il conteggio.",
+   "Se è diverso, scrivi carattere e conteggio del blocco chiuso e aprine uno nuovo.",
+   "Finita la stringa, scrivi anche il blocco rimasto aperto.",
+   "Lo spazio è un carattere come gli altri e il conteggio va scritto anche quando vale 1."
+  ]
+ },
+ "func2": {
+  "domanda": "Il 2 compare due volte in a e tre in b: quante copie escono? Usare soltanto gli insiemi dei valori comuni cosa perderebbe?",
+  "idea": "Per ogni valore che sta in entrambe le liste il numero di copie è il minore fra le due frequenze. Gli insiemi ti dicono quali valori considerare, il conteggio ti dice quante volte metterli.",
+  "schema": [
+   "Trova i valori presenti sia in a sia in b.",
+   "Per ciascuno conta quante volte compare in a e quante in b.",
+   "Aggiungi al risultato quel valore tante volte quanto è il conteggio più piccolo.",
+   "Restituisci la lista; l'ordine è libero."
+  ]
+ },
+ "func3": {
+  "domanda": "Con i token \"2\", \"7\", \"-\" il risultato è 5 oppure meno 5? E il token \"-3\" è un operatore o un numero, se guardi solo il primo carattere?",
+  "idea": "Riconosci gli operatori confrontando il token intero con i quattro simboli: tutto il resto è un numero, anche se comincia col segno. Quando togli dallo stack, il primo valore che esce è quello di destra.",
+  "schema": [
+   "Parti con uno stack vuoto.",
+   "Se il token non è un operatore, convertilo in intero e fai push.",
+   "Se è un operatore, fai pop del secondo operando e poi del primo.",
+   "Calcola primo operatore secondo, usando la divisione intera per la doppia barra.",
+   "Rimetti il risultato sullo stack.",
+   "Alla fine resta un solo valore: è la risposta.",
+   "Nell'esempio svolto del testo i token scritti non sono quelli poi usati: fidati delle regole, non di quella lista."
+  ]
+ },
+ "func4": {
+  "domanda": "Cosa succede se provi a spezzare sulla virgola una riga vuota, o fatta di soli spazi? E una quantità negativa o il carattere di a capo ti danno problemi nella conversione?",
+  "idea": "Tratta il file riga per riga: prima scarti quelle che dopo strip non contengono nulla, poi spezzi le altre in nome e quantità. Un dizionario accumula le somme partendo da zero per i nomi nuovi.",
+  "schema": [
+   "Apri il file e prepara un dizionario vuoto.",
+   "Salta le righe vuote o di soli spazi.",
+   "Dividi ogni riga rimasta sulla virgola.",
+   "Converti la seconda parte in intero e ripulisci il nome dagli spazi ai bordi.",
+   "Somma la quantità a quella già presente per quel nome, o a zero.",
+   "Il dizionario finito è il risultato."
+  ]
+ },
+ "func5": {
+  "domanda": "Se l'immagine è tutta nera non c'è nessun conteggio di cui prendere il massimo: cosa restituisci? E fra due colori pari, quale è il minore fra (9, 200, 200) e (10, 0, 0)?",
+  "idea": "Conta in un dizionario ogni colore diverso dal nero. Poi scegli con un confronto a due livelli: prima il conteggio più alto e, a parità, la tupla più piccola, che Python confronta componente per componente.",
+  "schema": [
+   "Apri il PNG con images.load.",
+   "Scorri tutti i pixel e conta quelli non neri, colore per colore.",
+   "Se il dizionario è rimasto vuoto, restituisci il nero con conteggio zero.",
+   "Trova il conteggio massimo.",
+   "Fra i colori che lo raggiungono prendi il minore.",
+   "Restituisci la coppia formata dal colore e dal suo conteggio."
+  ]
+ },
+ "ex1": {
+  "domanda": "La stringa \")(\" ha tante aperte quante chiuse ma non è bilanciata. Cosa devi controllare mentre leggi da sinistra, e non solo alla fine?",
+  "idea": "Leggi un carattere alla volta portandoti dietro quante parentesi sono ancora aperte. Davanti a un asterisco prova le tre letture con tre chiamate sul resto: ne basta una che riesca. La chiamata riceve quindi il pezzo di stringa e il conto.",
+  "schema": [
+   "Usa una funzione ricorsiva che riceve la stringa rimasta e il numero di aperte non chiuse.",
+   "Se il conto è sceso sotto zero, quella strada è fallita.",
+   "Se la stringa è finita, la strada riesce solo se il conto è a zero.",
+   "Una tonda aperta fa salire il conto, una chiusa lo fa scendere, poi prosegui sul resto.",
+   "Per l'asterisco prova: conto più uno, conto meno uno, conto invariato.",
+   "ex1 avvia la ricerca con conto zero.",
+   "La funzione ricorsiva va definita accanto a ex1, non dentro, altrimenti il grader non la vede."
+  ]
+ },
+ "ex2": {
+  "domanda": "Quando sei su un nodo, come fai a sapere se il suo livello è dispari? La radice vale 10 e non va sommata: e i suoi figli?",
+  "idea": "Il livello viaggia verso il basso come secondo argomento, che cresce di uno a ogni discesa. Le somme risalgono: ogni nodo restituisce il totale dei due sottoalberi, più il proprio valore soltanto se si trova a un livello dispari.",
+  "schema": [
+   "Se il nodo è None, il suo contributo è zero.",
+   "Chiedi la somma al figlio sinistro passando il livello aumentato di uno.",
+   "Chiedila allo stesso modo al figlio destro.",
+   "Se il livello attuale è dispari, aggiungi il valore del nodo.",
+   "Il valore della radice è la risposta.",
+   "Richiama anche sui figli None, così la ricorsione si vede pure su un albero di un nodo."
+  ]
+ }
+}

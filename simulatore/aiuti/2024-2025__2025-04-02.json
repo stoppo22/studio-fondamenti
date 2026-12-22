@@ -1,0 +1,76 @@
+{
+ "func1": {
+  "domanda": "Fra 'Paperino' e 'Paperone', lunghe uguali, quale esce per prima in ordine alfabetico inverso? E se una delle due liste è vuota, cosa resta?",
+  "idea": "Cerchi la differenza simmetrica, che gli insiemi danno direttamente. L'ordine ha due versi opposti: conviene ordinare prima in ordine alfabetico inverso e poi per lunghezza, sfruttando il fatto che sorted conserva l'ordine dei pari.",
+  "schema": [
+   "Ricava le stringhe che stanno in una sola delle due liste.",
+   "Ordinale in ordine alfabetico rovesciato.",
+   "Riordina il risultato per lunghezza crescente, senza toccare l'ordine fra stringhe lunghe uguali.",
+   "Restituisci la lista finale."
+  ]
+ },
+ "func2": {
+  "domanda": "Nell'esempio il conteggio comprende lo spazio e l'a capo. Cosa succede se leggi il file una riga alla volta e ripulisci ogni riga?",
+  "idea": "Ogni carattere conta, invisibili compresi, quindi leggi il testo intero così com'è e non togliere nulla. Poi basta una passata che aumenta il conteggio del carattere incontrato.",
+  "schema": [
+   "Apri il file con la codifica utf-8 e leggilo tutto insieme.",
+   "Parti da un dizionario di conteggi vuoto.",
+   "Per ogni carattere del testo aumenta di uno la sua voce, creandola se manca.",
+   "Restituisci il dizionario, che per un file vuoto resta vuoto."
+  ]
+ },
+ "func3": {
+  "domanda": "Se assegni a a_list una lista nuova dentro la funzione, chi ha chiamato la vede cambiata? E se tutti gli elementi sono uguali, cosa rimane?",
+  "idea": "Calcola massimo e minimo prima di togliere qualsiasi cosa, perché durante le rimozioni cambierebbero. La modifica deve avvenire sullo stesso oggetto ricevuto, non su un nome locale nuovo.",
+  "schema": [
+   "Ricorda la lunghezza iniziale.",
+   "Trova il valore massimo e quello minimo.",
+   "Sostituisci l'intero contenuto di a_list, mantenendo la stessa lista, con i soli elementi diversi da quei due.",
+   "Restituisci di quanto si è accorciata."
+  ]
+ },
+ "func4": {
+  "domanda": "Nell'esempio 'baT' viene prima di 'bat' oppure dopo? E 'Condor' sta nella stessa riga di 'cat' nonostante la maiuscola: cosa significa per come raggruppi?",
+  "idea": "Elimina subito i doppioni esatti con un insieme, poi raggruppa usando l'iniziale minuscola. Dentro il gruppo la chiave di ordinamento ha tre livelli: lunghezza, parola in minuscolo, parola originale.",
+  "schema": [
+   "Leggi tutte le parole del file, separate da qualsiasi spazio bianco.",
+   "Tienine una copia sola: maiuscole diverse restano parole diverse.",
+   "Raggruppale per prima lettera resa minuscola.",
+   "Ordina ogni gruppo per lunghezza, poi senza badare alle maiuscole, poi tenendone conto.",
+   "Scrivi i gruppi dall'ultima lettera alla prima, uno per riga, parole separate da spazio.",
+   "Restituisci il numero di righe, non di parole."
+  ]
+ },
+ "func5": {
+  "domanda": "Qui vanno ricolorati i segmenti più corti. Le righe senza bianco hanno lunghezza zero: cosa succede se le fai partecipare alla ricerca del minimo?",
+  "idea": "La lunghezza di un segmento è il numero di pixel bianchi della sua riga. Raccogli le lunghezze solo delle righe che ne hanno almeno uno, prendi la più piccola e ricolora tutte le righe che la raggiungono.",
+  "schema": [
+   "Carica imagefile.",
+   "Per ogni riga conta i pixel bianchi e ricorda solo i conteggi positivi.",
+   "Determina il conteggio minimo fra quelli ricordati.",
+   "Nelle righe che hanno quel conteggio dai il nuovo color ai pixel bianchi.",
+   "Salva in output_imagefile e restituisci il numero di righe cambiate."
+  ]
+ },
+ "ex1": {
+  "domanda": "Nell'esempio con \".png\" il valore di A/B è 22: quali file hai sommato? E A, che ha i file .png solo più in basso, deve comparire?",
+  "idea": "Per ogni cartella servono due informazioni sui soli file diretti: la somma delle dimensioni di tutti e se almeno uno finisce con ext. Le sottocartelle non entrano nella somma, aggiungono solo le proprie voci al dizionario.",
+  "schema": [
+   "Elenca il contenuto della cartella e componi i percorsi con la barra.",
+   "Per una sottocartella richiama la funzione e unisci il suo dizionario.",
+   "Per un file somma la sua dimensione e annota se il nome termina con ext.",
+   "Solo se almeno un file aveva quell'estensione, registra la cartella con la somma.",
+   "Restituisci il dizionario; os.walk non è permesso."
+  ]
+ },
+ "ex2": {
+  "domanda": "La radice dell'esempio di sinistra vale 5: nel totale entra col più o col meno? E i suoi due figli?",
+  "idea": "Il segno si inverte a ogni livello. Puoi evitare di portarti dietro il livello: il risultato di un nodo è meno il suo valore, meno quanto restituiscono i figli, perché per loro i segni erano calcolati al contrario.",
+  "schema": [
+   "Un nodo assente vale zero.",
+   "Ripeti lo stesso calcolo su entrambi i rami.",
+   "Parti dal valore del nodo col segno cambiato.",
+   "Sottrai i due risultati ricevuti e restituisci."
+  ]
+ }
+}

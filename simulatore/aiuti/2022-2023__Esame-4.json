@@ -1,0 +1,76 @@
+{
+ "func1": {
+  "domanda": "La parola va cercata come elemento intero della lista o anche dentro una stringa più lunga? E cosa accade se cancelli chiavi mentre percorri il dizionario?",
+  "idea": "Basta chiedere se la lista contiene la parola. Per non modificare il dizionario mentre lo scorri, raccogli prima le chiavi colpevoli, oppure percorri una copia, e poi cancella dall'originale.",
+  "schema": [
+   "Elenca le chiavi la cui lista contiene word.",
+   "Elimina dal dizionario ciascuna di queste chiavi.",
+   "Restituisci quante ne hai eliminate."
+  ]
+ },
+ "func2": {
+  "domanda": "In 'welcome' la e compare due volte: quante nel risultato? Che cosa devi fare prima e che cosa dopo, togliere i doppioni o ordinare?",
+  "idea": "Un insieme elimina le ripetizioni ma non conserva un ordine. Quindi prima riduci ai caratteri distinti, poi li ordini al contrario e li ricomponi in una stringa.",
+  "schema": [
+   "Prendi i caratteri distinti di a_string.",
+   "Ordinali in ordine alfabetico inverso.",
+   "Uniscili senza separatori.",
+   "Restituisci la nuova stringa."
+  ]
+ },
+ "func3": {
+  "domanda": "La terza parola della prima lista con quale della seconda va unita, se le liste ne hanno cinque? Ti serve un indice o c'è un modo di accoppiarle?",
+  "idea": "Se capovolgi la seconda lista le coppie diventano quelle di uguale posizione. Poi ordini le concatenazioni prima per lunghezza e poi per alfabeto.",
+  "schema": [
+   "Considera string_list2 dalla fine all'inizio.",
+   "Accoppia le due liste posizione per posizione e unisci ogni coppia.",
+   "Ordina per numero di caratteri, a parità alfabeticamente.",
+   "Restituisci la nuova lista."
+  ]
+ },
+ "func4": {
+  "domanda": "Nell'esempio 'Dog' e 'dog' escono entrambe: i doppioni si tolgono? E cosa c'è fra 'Cat' e 'bird' al posto dello spazio?",
+  "idea": "Riporta tutti i separatori allo spazio e spezza una volta sola. Non si elimina nulla e non si cambia la scrittura: le maiuscole contano solo dentro la chiave di ordinamento, che ha tre livelli.",
+  "schema": [
+   "Leggi il file.",
+   "Sostituisci virgole, punti e virgola e punti con spazi, poi spezza.",
+   "Ordina per lunghezza, poi per parola minuscola, poi per parola originale.",
+   "Scrivi le parole su una riga separate da uno spazio, con l'a capo finale.",
+   "Restituisci quante parole hai scritto."
+  ]
+ },
+ "func5": {
+  "domanda": "Fra x uguale a 5 e x uguale a 45 quanti pixel ci sono, estremi compresi? Due punti bianchi sulla stessa riga bastano per un rettangolo?",
+  "idea": "Ogni riga con due bianchi dà un lato orizzontale, cioè una coppia di colonne. Due righe con la stessa coppia chiudono un rettangolo; il limite di due punti per colonna garantisce che la coppia non si ripeta altre volte.",
+  "schema": [
+   "Per ogni riga raccogli le colonne dei pixel bianchi.",
+   "Se sono due, cerca se la stessa coppia di colonne è già comparsa.",
+   "Se no, memorizza la coppia con la sua riga.",
+   "Se sì, l'area è larghezza per altezza, contando entrambi gli estremi.",
+   "Restituisci le aree in ordine crescente."
+  ]
+ },
+ "ex1": {
+  "domanda": "Nel valore va il percorso del file o solo il suo nome? Cosa succede con un file di un solo carattere, o completamente vuoto?",
+  "idea": "Ogni chiamata controlla i propri file e unisce i dizionari delle sottocartelle. La voce della cartella nasce solo al primo file che ha primo e ultimo carattere uguali.",
+  "schema": [
+   "Scorri il contenuto della cartella componendo i percorsi con la barra.",
+   "Sulle sottocartelle richiama la funzione e aggiungi il suo dizionario.",
+   "Per ogni file .txt leggi il testo.",
+   "Se non è vuoto e inizia e finisce con lo stesso carattere, aggiungi il nome all'insieme della cartella.",
+   "Inserisci la voce solo se l'insieme non è vuoto.",
+   "Restituisci il dizionario, senza os.walk."
+  ]
+ },
+ "ex2": {
+  "domanda": "Nell'albero di sinistra il nodo C sta al livello 1 e ha due figli: in che ordine si leggono F, C ed E?",
+  "idea": "Ogni chiamata restituisce la stringa del proprio sottoalbero e sa a che livello si trova. Il livello pari o dispari decide solo come incollare i tre pezzi: sinistra nodo destra, oppure al contrario.",
+  "schema": [
+   "Un albero assente dà la stringa vuota.",
+   "Richiama la funzione sui due figli con livello aumentato di uno.",
+   "Se il livello è pari, unisci sinistra, valore, destra.",
+   "Se è dispari, unisci destra, valore, sinistra.",
+   "La radice parte dal livello zero."
+  ]
+ }
+}

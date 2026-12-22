@@ -1,0 +1,82 @@
+{
+ "func1": {
+  "domanda": "Due coppie hanno entrambe somiglianza 1.0: ('banana', 'green') e ('apple', 'red'). Quale va restituita? Quante coppie in tutto devi valutare con due liste di 3 e 4 parole?",
+  "idea": "Prova ogni parola della prima lista con ogni parola della seconda e calcola la somiglianza con la funzione di supporto. La scelta è un minimo su tre criteri: somiglianza cambiata di segno, poi la prima parola, poi la seconda.",
+  "schema": [
+   "Scorri le tuple della prima lista e, dentro, quelle della seconda.",
+   "Per ogni coppia calcola cosine_similarity sui due vettori.",
+   "Forma la terna parola della prima, parola della seconda, punteggio.",
+   "Confronta le terne: punteggio più alto, poi parole in ordine alfabetico.",
+   "Restituisci la terna migliore."
+  ]
+ },
+ "func2": {
+  "domanda": "La media complessiva si fa su tutte le frasi o solo su quelle positive? E una frase con punteggio esattamente zero può entrare fra le migliori?",
+  "idea": "Calcola un punteggio per frase sommando i valori delle parole trovate nel lessico e arrotondalo. Da quell'elenco ricavi due cose distinte: la media di tutti e la classifica dei soli positivi. A parità il testo vuole la frase lessicograficamente maggiore; il grader non ha casi di parità.",
+  "schema": [
+   "Per ogni frase ottieni le parole con tokenize_alphabetic.",
+   "Somma i punteggi presenti in sentiment_lexicon e arrotonda a due decimali.",
+   "Accumula il totale di tutte le frasi per la media, arrotondata anch'essa.",
+   "Conserva come tuple punteggio e frase solo quelle sopra zero.",
+   "Ordina le tuple dal valore più alto, a parità dalla frase maggiore, e tieni le prime top_k_sentences.",
+   "Componi il dizionario con le tre chiavi richieste, contando tutte le frasi."
+  ]
+ },
+ "func3": {
+  "domanda": "Se la parola vietata è \"java\", la frase con \"JavaScript\" va rimossa? E cosa succede se togli elementi da sentence_list mentre la stai scorrendo?",
+  "idea": "Confronta parole intere, non sottostringhe: l'insieme delle parole di una frase va intersecato con quello delle vietate in minuscolo. Scegli prima le frasi da tenere e poi sostituisci il contenuto della lista originale.",
+  "schema": [
+   "Rendi minuscole tutte le forbidden_words.",
+   "Per ogni frase ricava l'insieme delle sue parole con tokenize_alphabetic.",
+   "Tieni le frasi il cui insieme non ha elementi in comune con le vietate.",
+   "Calcola quante ne hai scartate.",
+   "Rimpiazza il contenuto di sentence_list con le frasi tenute, senza creare un'altra lista per il chiamante.",
+   "Restituisci quel numero."
+  ]
+ },
+ "func4": {
+  "domanda": "Nell'esempio 'fox' e 'quick' compaiono due volte ciascuna: perché con n uguale a 2 resta fox? E se n supera il numero di parole diverse?",
+  "idea": "Conta le parole in un dizionario e poi ordina le coppie con due criteri in versi opposti. Cambiare segno al conteggio li rende entrambi crescenti, e il taglio delle prime n non dà errori se sono meno.",
+  "schema": [
+   "Estrai le parole dal testo con tokenize_alphabetic, già in minuscolo.",
+   "Conta le occorrenze di ciascuna.",
+   "Ordina le coppie per conteggio decrescente e poi per parola.",
+   "Restituisci le prime n coppie come tuple."
+  ]
+ },
+ "func5": {
+  "domanda": "\"apple\" e \"apPLe\" finiscono sotto la stessa chiave: nel valore ne resta una o due? E com'è fatta la chiave di \"Banana\"?",
+  "idea": "La chiave ignora le maiuscole, i valori no. Costruisci per ogni parola la sua forma canonica e aggiungi la parola originale all'insieme di quella chiave, che scarta da solo le ripetizioni identiche.",
+  "schema": [
+   "Parti da un dizionario di insiemi.",
+   "Per ogni parola porta in minuscolo e metti le lettere in ordine, riunendole in una stringa.",
+   "Se la chiave manca, creale un insieme vuoto.",
+   "Aggiungi la parola così com'era.",
+   "Restituisci tutti i gruppi, anche quelli con una parola sola."
+  ]
+ },
+ "ex1": {
+  "domanda": "Nell'albero dell'esempio ci sono due nodi con valore 4 e uno solo con 9: quale percorso scegli per il 4? E se il valore cercato è anche sopra un'altra sua occorrenza?",
+  "idea": "Fai restituire a una funzione di aiuto il percorso migliore dal nodo in giù, lista vuota se non c'è. Il migliore è il più lungo; esaminando prima il sinistro, a parità di lunghezza resta lui.",
+  "schema": [
+   "Scrivi fuori da ex1 una funzione che riceve un nodo e il valore cercato.",
+   "Su un nodo assente torna la lista vuota.",
+   "Richiamala a sinistra e a destra e tieni la risposta più lunga, preferendo la sinistra a parità.",
+   "Se quella risposta non è vuota, mettile davanti il valore del nodo.",
+   "Se è vuota ma il nodo è quello cercato, la risposta è il solo suo valore.",
+   "In ex1 copia il percorso dentro result, senza restituire nulla."
+  ]
+ },
+ "ex2": {
+  "domanda": "Cosa succede al riempimento se replacement_color è uguale al colore di partenza? Come fai a sapere di essere già passato da un pixel?",
+  "idea": "Il colore c va letto prima di cambiare qualcosa. Ogni chiamata si ferma se è fuori dall'immagine o se il pixel non è di colore c; altrimenti lo ricolora subito, e questo impedisce di tornarci, poi prosegue sui quattro vicini.",
+  "schema": [
+   "Carica l'immagine e leggi il colore del pixel di partenza, ricordando che si indica prima la riga.",
+   "Scrivi fuori da ex2 la funzione ricorsiva di riempimento.",
+   "Fermati se le coordinate sono fuori o il colore non è c.",
+   "Colora il pixel e richiama la funzione su sinistra, destra, sopra e sotto.",
+   "Se il nuovo colore è uguale a c, non riempire: andresti avanti all'infinito.",
+   "Salva in out_fpath."
+  ]
+ }
+}

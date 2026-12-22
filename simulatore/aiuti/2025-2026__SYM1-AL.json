@@ -1,0 +1,70 @@
+{
+ "func1": {
+  "domanda": "Cosa succede se cancelli una chiave da un dizionario mentre lo stai ancora scorrendo? E se due parole della stessa lista contengono word, quante chiavi hai rimosso?",
+  "idea": "Scorri una copia delle coppie chiave e lista, ottenuta con list, e cancella dal dizionario originale. Per ogni chiave basta trovare una sola stringa che contiene word, poi passi alla chiave successiva.",
+  "schema": [
+   "Azzera il contatore delle chiavi rimosse.",
+   "Scorri una copia degli elementi di a_dict.",
+   "Per ogni chiave controlla se qualche stringa della sua lista contiene word.",
+   "Se sì, cancella la chiave da a_dict e conta uno, una volta sola.",
+   "Restituisci il contatore; il grader controlla anche il dizionario rimasto."
+  ]
+ },
+ "func2": {
+  "domanda": "Con K uguale a 0, quale elemento è a distanza 0 dalla fine? E per la coppia, viene prima quello contato dall'inizio o dalla fine?",
+  "idea": "Ordina ogni lista al contrario con sorted una volta sola, poi prendi due posizioni speculari. Contando dalla fine con gli indici negativi ricorda che l'ultimo elemento ha indice meno uno, quindi serve uno scarto di uno.",
+  "schema": [
+   "Parti dalla lista W vuota.",
+   "Per ogni chiave K di D, nell'ordine del dizionario, prendi la sua lista.",
+   "Ordinala in ordine alfabetico inverso senza perdere i duplicati.",
+   "Prendi l'elemento che ha K elementi prima di sé e quello che ne ha K dopo di sé.",
+   "Aggiungi a W la coppia in quest'ordine.",
+   "Restituisci W."
+  ]
+ },
+ "func3": {
+  "domanda": "Un test passa come strList qualcosa che si può scorrere una volta sola. Il tuo programma la legge due volte?",
+  "idea": "Ordina direttamente le stringhe con sorted, usando lunghezza cambiata di segno e poi la stringa stessa, e solo dopo trasforma ciascuna nella somma dei suoi codici. Così strList viene consumata una volta.",
+  "schema": [
+   "Metti in fila le stringhe per lunghezza calante, poi alfabeticamente.",
+   "Percorri la lista ordinata.",
+   "Per ogni stringa somma i codici di tutti i suoi caratteri con ord.",
+   "Raccogli le somme nello stesso ordine e restituiscile.",
+   "Nell'ordine alfabetico di Python le maiuscole vengono prima, ed è quello che vuole il grader."
+  ]
+ },
+ "func4": {
+  "domanda": "Nell'esempio \"hop\" sta dentro \"shop\": perché in uscita c'è \"shop\" e non \"hop\"? In quale direzione devi cercare, e da quante liste partono le ricerche?",
+  "idea": "Viene presa la stringa che contiene, non quella contenuta. La stessa ricerca va fatta due volte scambiando i ruoli delle liste, poi si ordina tutto insieme con un'unica regola.",
+  "schema": [
+   "Tieni ogni stringa della prima lista che contiene almeno una stringa della seconda.",
+   "Aggiungi quelle della seconda che contengono almeno una stringa della prima.",
+   "Ogni stringa va presa una volta per la sua lista, anche se ne contiene più d'una.",
+   "Ordina il totale per lunghezza decrescente e, a parità, in ordine alfabetico.",
+   "Restituisci la lista ordinata."
+  ]
+ },
+ "func5": {
+  "domanda": "Per scegliere i tre punti più lontani ti serve la radice quadrata? E il baricentro va calcolato su tutti i punti o solo su quei tre?",
+  "idea": "Ordina i punti per distanza dall'origine, dal più lontano, con sorted e una chiave calcolata sul singolo punto. Il baricentro è la media separata delle x e delle y dei primi tre.",
+  "schema": [
+   "Calcola per ogni punto la distanza dal centro, o il suo quadrato.",
+   "Ordina i punti per quella quantità, decrescente.",
+   "Prendi i primi tre.",
+   "Fai la media delle loro x e quella delle loro y.",
+   "Arrotonda ciascuna media a tre decimali con round.",
+   "Restituisci una tupla, non una lista."
+  ]
+ },
+ "func6": {
+  "domanda": "La chiave è la lettera C: il valore conta le parole che iniziano senza C o quelle che non la contengono in nessun punto? E una parola ripetuta conta una volta o ogni volta?",
+  "idea": "Porta tutto il testo in maiuscolo, così il problema delle differenze sparisce. Le chiavi sono le sole iniziali; per ciascuna conti, su tutte le parole ripetizioni comprese, quelle in cui la lettera non compare.",
+  "schema": [
+   "Converti il testo in maiuscolo e dividilo in parole.",
+   "Raccogli l'insieme delle lettere iniziali.",
+   "Per ogni iniziale parti da zero.",
+   "Scorri tutte le parole e aggiungi uno quando la lettera non è presente nella parola.",
+   "Restituisci il dizionario dalle iniziali ai conteggi."
+  ]
+ }
+}

@@ -1,0 +1,86 @@
+{
+ "func1": {
+  "domanda": "Fra -2 e 1 quale è il numero minore \"ignorando il segno\"? Quale dei due finisce nella lista, e con che segno?",
+  "idea": "Il confronto si fa sui valori assoluti, ottenibili con abs, ma quello che conservi è il numero originale. Accoppiando le due liste con zip ti fermi da solo alla lunghezza della più corta.",
+  "schema": [
+   "Parti da una lista vuota.",
+   "Percorri insieme L1 e L2, posizione per posizione.",
+   "Confronta le grandezze dei due numeri senza segno.",
+   "Aggiungi il numero originale che ha la grandezza minore.",
+   "Il testo non dice cosa fare a parità di grandezza; scegline uno.",
+   "Restituisci la lista nuova."
+  ]
+ },
+ "func2": {
+  "domanda": "Quante consonanti hanno \"yak\" e \"AI\"? Se controlli solo le vocali minuscole, cosa conti di troppo in \"AI\"?",
+  "idea": "Le stringhe contengono solo lettere, quindi le consonanti sono tutte le lettere che non sono vocali, maiuscole comprese. Il dizionario va da quel numero a un insieme, che nasce la prima volta che il numero compare.",
+  "schema": [
+   "Prepara il dizionario dei gruppi, all'inizio senza chiavi.",
+   "Per ogni parola conta le lettere la cui versione minuscola non è tra le cinque vocali.",
+   "La y conta come consonante.",
+   "Se il numero non è ancora una chiave, associagli un insieme vuoto.",
+   "Aggiungi la parola originale a quell'insieme.",
+   "Restituisci il dizionario; esiste anche la chiave zero."
+  ]
+ },
+ "func3": {
+  "domanda": "Se E1 compare in due righe con due costi diversi, puoi moltiplicare alla fine la sua quantità totale per un solo costo? E cosa deve tornare la funzione?",
+  "idea": "Il grader vuole soltanto il ricavo totale, non una coppia come farebbe pensare il testo. Tieni per ogni prodotto due accumuli, pezzi e guadagno, aggiornando il guadagno riga per riga con il costo di quella riga.",
+  "schema": [
+   "Leggi il file e dividi ogni riga sui due punti.",
+   "Converti il costo in numero con la virgola e la quantità in intero.",
+   "Somma la quantità e il ricavo della riga ai totali di quel prodotto.",
+   "Scrivi nel report una riga per prodotto, in ordine alfabetico, con i tre campi separati da due punti.",
+   "Lascia il guadagno come numero con la virgola, per esempio 11.0, senza formattarlo.",
+   "Restituisci solo il ricavo totale: il testo chiede anche un conteggio, ma il grader non lo vuole."
+  ]
+ },
+ "func4": {
+  "domanda": "Le parole del file possono essere separate da spazi, tabulazioni o a capo: ti serve gestirli uno per uno? Fra 4ever e 40er, stessa lunghezza, chi va prima e perché?",
+  "idea": "Leggi tutto il contenuto e spezzalo con split senza argomenti. Raggruppa per primo carattere, poi ordina ogni gruppo con una chiave a tre componenti, cambiando di segno le due che vanno dalla più grande alla più piccola.",
+  "schema": [
+   "Leggi il file intero e ricava la lista delle stringhe.",
+   "Mettile in un dizionario: chiave il primo carattere, valore la lista del gruppo.",
+   "Ordina ogni gruppo per lunghezza decrescente, poi per quante cifre contiene (di più prima), poi alfabeticamente.",
+   "Scrivi i gruppi in ordine di chiave, una riga ciascuno, stringhe separate da uno spazio.",
+   "Restituisci quante stringhe hai letto in tutto, ripetizioni comprese."
+  ]
+ },
+ "func5": {
+  "domanda": "Se minr vale 0 o meno, anche il nero ha il Red maggiore o uguale: va contato? E un pixel in un angolo, quanti vicini devi guardare?",
+  "idea": "Costruisci l'uscita partendo da tutto nero e leggendo sempre e solo l'immagine originale. Un pixel passa se non è nero, ha il rosso almeno pari a minr e nessuno dei vicini che esistono davvero è colorato.",
+  "schema": [
+   "Carica l'immagine e prepara una copia tutta nera delle stesse dimensioni.",
+   "Per ogni pixel non nero con Red sufficiente controlla sopra, sotto, sinistra e destra.",
+   "Ignora i vicini fuori dall'immagine, facendo attenzione agli indici negativi che Python accetta.",
+   "Se tutti i vicini esistenti sono neri, copia il pixel e aumenta il contatore.",
+   "Salva la nuova immagine in outputfile_png.",
+   "Restituisci il contatore. Le diagonali non contano."
+  ]
+ },
+ "ex1": {
+  "domanda": "Un nodo di valore -30 a profondità 3 ha peso maggiore o minore di uno di valore -30 a profondità 2? La radice a che profondità sta?",
+  "idea": "La profondità scende come argomento di una funzione di aiuto, i minimi e massimi risalgono. Ogni nodo parte dal proprio peso come minimo e massimo insieme, poi lo confronta con le coppie dei figli che esistono.",
+  "schema": [
+   "Scrivi fuori da ex1 una funzione che riceve un nodo e la sua profondità.",
+   "Calcola il peso del nodo: valore per profondità.",
+   "Per ogni figlio presente richiamala con profondità aumentata di uno.",
+   "Aggiorna il minimo con i minimi ricevuti e il massimo con i massimi.",
+   "Restituisci la coppia minimo e massimo.",
+   "ex1 parte dalla radice con profondità uno e arrotonda i due numeri con round a due decimali.",
+   "Non definire la funzione ricorsiva all'interno di ex1: il grader fallisce."
+  ]
+ },
+ "ex2": {
+  "domanda": "Nella lista ci sono tre tipi di elementi: cosa fai di ciascuno? E cosa restituisce la funzione su una lista che contiene solo numeri?",
+  "idea": "Il risultato di una lista è l'unione, nell'ordine, dei contributi dei suoi elementi: una stringa vale se stessa intera, una sottolista vale la stringa che la funzione ricava da lei, un intero non vale niente.",
+  "schema": [
+   "Parti dalla stringa vuota.",
+   "Scorri gli elementi da sinistra a destra.",
+   "Se è una stringa, accodala tutta.",
+   "Se è una lista, accoda quello che restituisce la funzione su di essa.",
+   "Ignora gli interi e restituisci la stringa.",
+   "La parte ricorsiva non deve essere una funzione interna."
+  ]
+ }
+}

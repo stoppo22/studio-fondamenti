@@ -1,0 +1,74 @@
+{
+ "func1": {
+  "domanda": "Per arrivare da una chiave di D1 a un valore di D3 quanti passaggi servono? E fra due stringhe della stessa lunghezza, quale va prima in ordine alfabetico decrescente?",
+  "idea": "Segui la catena: il valore di D1 è una chiave di D2, il cui valore è una chiave di D3. La concatenazione si fa solo se entrambi i passaggi esistono. L'ordine ha due chiavi che vanno in versi opposti.",
+  "schema": [
+   "Esamina una per una le voci del primo dizionario.",
+   "Se il valore è una chiave di D2, prendi il numero associato.",
+   "Se quel numero è una chiave di D3, unisci la chiave di D1 con la stringa trovata.",
+   "Ordina per lunghezza crescente e, a parità, in ordine alfabetico inverso.",
+   "Consegna le stringhe così ordinate.",
+   "Se usi un solo ordinamento rovesciato, cambia il segno alla lunghezza."
+  ]
+ },
+ "func2": {
+  "domanda": "In L1 il numero 2 compare due volte: questo lo toglie dagli elementi che appaiono in una sola lista? Cosa conta, le occorrenze o le liste?",
+  "idea": "Trasforma ogni lista in insieme, così le ripetizioni interne spariscono. Poi per ogni elemento conta in quanti dei tre insiemi si trova: uno solo lo manda in S1, tutti e tre in S2.",
+  "schema": [
+   "Costruisci i tre insiemi.",
+   "Forma l'insieme di tutti gli elementi.",
+   "Per ciascuno conta a quanti dei tre appartiene.",
+   "Metti in S1 quelli con conteggio uno e in S2 quelli con conteggio tre.",
+   "Restituisci la coppia dei due insiemi, in quest'ordine."
+  ]
+ },
+ "func3": {
+  "domanda": "Alla riga 0 l'unico numero è -96: quali elementi originali somma? E alla riga 2, quanti vengono copiati e quanti sommati?",
+  "idea": "La riga numero i conserva i suoi primi i valori e schiaccia tutto il resto in un solo numero. Calcolata quella somma, la riga nuova è pronta, e intanto accumuli le somme per il risultato.",
+  "schema": [
+   "Trasforma ogni riga del file in una lista di interi.",
+   "Per ogni riga, contando da zero, separa i primi elementi, tanti quanto il numero della riga, dal resto.",
+   "Somma il resto e mettilo in coda ai primi.",
+   "Aggiungi quella somma al totale.",
+   "Scrivi le righe nuove in output_filename, numeri separati da uno spazio.",
+   "Restituisci il totale delle ultime colonne."
+  ]
+ },
+ "func4": {
+  "domanda": "Disegna le due figure: quale pixel di un fiocco e quale di un albero ti permette di riconoscerli guardando solo i suoi vicini? Quanto deve essere lontano dai bordi?",
+  "idea": "Scegli un pixel di riferimento per ciascuna figura, il centro del fiocco e la punta dell'albero, e verifica che tutti gli altri pixel della sagoma abbiano il suo stesso colore. Così ogni figura viene contata una volta.",
+  "schema": [
+   "Carica l'immagine e considera solo i pixel non neri.",
+   "Fiocco: i quattro vicini in diagonale hanno il colore del pixel.",
+   "Albero: sotto la punta ci sono una riga di tre, una di cinque e un pixel centrale, tutti dello stesso colore.",
+   "Prima di guardare i vicini controlla che la sagoma stia dentro l'immagine.",
+   "Restituisci la coppia, fiocchi prima e alberi poi.",
+   "Il testo parla di croce, ma il disegno è a forma di X: segui il disegno."
+  ]
+ },
+ "ex1": {
+  "domanda": "La lista parole nell'esempio dei test contiene 'ski' due volte: quanto deve valere il conteggio di un file che la contiene? E un file che la ripete dieci volte?",
+  "idea": "Il dizionario parte con ogni parola a zero, e le sue chiavi sono già senza doppioni. Ogni file .txt aggiunge al più uno per chiave; il risultato di una sottocartella si somma voce per voce a quello corrente.",
+  "schema": [
+   "Crea il dizionario con le parole come chiavi, tutte a zero.",
+   "Per ogni nome trovato nella directory costruisci il percorso completo con /.",
+   "Se è una cartella, richiama la funzione e somma i suoi conteggi ai tuoi.",
+   "Se è un file che finisce con .txt, leggine le parole intere separate da spazi.",
+   "Per ogni chiave del dizionario presente fra quelle parole aggiungi uno.",
+   "Consegna i conteggi per parola.",
+   "os.walk è vietato e la funzione ricorsiva deve stare al livello esterno."
+  ]
+ },
+ "ex2": {
+  "domanda": "Se scambi i figli di una foglia, è uno scambio da contare? E un nodo con un solo figlio a livello dispari?",
+  "idea": "La visita porta con sé il livello e ogni chiamata restituisce quanti scambi sono avvenuti sotto di lei. Al nodo corrente sommi i due conteggi e, se il livello è dispari e c'è almeno un figlio, scambi e aggiungi uno.",
+  "schema": [
+   "Scrivi fuori da ex2 una funzione che riceve nodo e livello, a partire da zero.",
+   "Se il nodo è None o è una foglia, restituisci zero.",
+   "Richiamala sui due figli con livello aumentato di uno.",
+   "Se il livello è dispari, scambia sinistra e destra.",
+   "Restituisci la somma dei conteggi, più uno se hai scambiato.",
+   "Il testo non parla delle foglie, ma il grader non conta il loro scambio."
+  ]
+ }
+}

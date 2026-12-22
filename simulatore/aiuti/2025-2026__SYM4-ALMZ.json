@@ -1,0 +1,50 @@
+{
+ "ex1": {
+  "domanda": "La formula guarda indietro di due termini: quanti casi base ti servono? Calcola a mano i termini numero 2 e 3 con P uguale a 1 e Q uguale a -1.",
+  "idea": "La definizione è già ricorsiva: i due valori per N uguale a zero e uno fermano le chiamate, e ogni altro termine si ottiene dai due precedenti. P e Q non cambiano e vanno ripassati tali e quali.",
+  "schema": [
+   "Se N è zero, restituisci zero.",
+   "Se N è uno, restituisci uno.",
+   "Richiama la funzione per il termine precedente e per quello ancora prima.",
+   "Moltiplica il primo per P e il secondo per Q, poi sottrai il secondo dal primo.",
+   "Il testo nomina ex1 con il solo N, ma la firma da usare ha tre argomenti: N, P, Q."
+  ]
+ },
+ "ex2": {
+  "domanda": "Un nodo lontano dalla radice può avere la differenza più grande. Se la funzione restituisce solo il massimo delle differenze, da dove prendi la somma di un sottoalbero?",
+  "idea": "A ogni nodo servono due informazioni dai figli: la somma del sottoalbero e la migliore differenza trovata finora. Una funzione di aiuto le restituisce insieme, in coppia, con una sola visita.",
+  "schema": [
+   "Scrivi fuori da ex2 una funzione che per un nodo restituisce somma e massima differenza.",
+   "Per None entrambe valgono zero.",
+   "Chiedi la coppia al figlio sinistro e al destro.",
+   "La differenza del nodo è il valore assoluto fra le due somme dei figli.",
+   "Restituisci la somma dei figli più il valore del nodo, e il massimo fra le tre differenze.",
+   "ex2 restituisce solo la differenza."
+  ]
+ },
+ "ex3": {
+  "domanda": "Una cartella senza file adatti ma con sottocartelle piene deve comparire? E con K uguale a 20, un conteggio di esattamente 20 entra?",
+  "idea": "Il conteggio di una cartella è fatto dei suoi file adatti più i conteggi delle sottocartelle. La stessa visita ricorsiva che calcola il numero può annotare nel dizionario ogni cartella che supera K.",
+  "schema": [
+   "Scrivi fuori da ex3 una funzione che visita una cartella e restituisce il numero di file adatti.",
+   "Elenca il contenuto e costruisci i percorsi unendo cartella e nome con la barra.",
+   "Per ogni sottocartella richiama la funzione e somma il risultato.",
+   "Per ogni file controlla se l'estensione, senza il punto, è in extensions.",
+   "Se il totale è strettamente maggiore di K, registra la cartella nel dizionario.",
+   "Anche la cartella di partenza può comparire, scritta come ti è stata passata.",
+   "La ricorsione deve essere tua e top-level: usare solo os.walk non basta."
+  ]
+ },
+ "ex4": {
+  "domanda": "Visitando l'albero scendi prima tutto a sinistra: quando arrivi per la prima volta a una nuova profondità, la lista ha già una casella per lei?",
+  "idea": "Porta con te, scendendo, la profondità del nodo e una lista condivisa delle somme. La prima volta che tocchi un livello allunghi la lista, poi aggiungi il valore nella posizione corrispondente.",
+  "schema": [
+   "Scrivi fuori da ex4 una funzione che riceve nodo, profondità e lista.",
+   "Se il nodo è None non fare nulla.",
+   "Se la lista è lunga quanto la profondità, aggiungi una casella a zero.",
+   "Somma il valore del nodo alla casella della sua profondità.",
+   "Richiamala sui due figli con profondità aumentata di uno.",
+   "ex4 parte con lista vuota e profondità zero, poi la restituisce."
+  ]
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "func1": {
+  "domanda": "Calcola a mano il punteggio di un pokemon con tre valori uguali a 10. E cosa esce se la lista ne ha solo due?",
+  "idea": "Le due regole di ordine vanno in versi opposti: punteggio dall'alto, nome dalla A. Se per ogni pokemon costruisci una coppia in cui il punteggio è cambiato di segno, un solo ordinamento crescente con sorted le rispetta entrambe.",
+  "schema": [
+   "Decidi, per un singolo pokemon, come calcoli il Power Score dai tre valori.",
+   "Descrivi per ogni pokemon una coppia: prima il punteggio cambiato di segno, poi il nome.",
+   "Ordina i pokemon secondo quella coppia, in ordine crescente.",
+   "Tieni al massimo i primi tre della classifica.",
+   "Consegna solo i nomi, non i dizionari interi."
+  ]
+ },
+ "func2": {
+  "domanda": "In \"all'OrCoNe\" la parola bandita compare dentro una parola più lunga e non va censurata. Dove comincia e dove finisce una parola, se c'è di mezzo un apostrofo?",
+  "idea": "Non cercare le parole bandite dentro il testo. Fai il contrario: ricava dal testo le parole, cioè le sequenze di sole lettere, conservando ogni altro carattere al suo posto, e decidi parola per parola se censurarla.",
+  "schema": [
+   "Porta in minuscolo tutte le parole bandite.",
+   "Scorri il testo un carattere alla volta, accumulando le lettere di fila.",
+   "Quando trovi una non lettera, chiudi la parola in corso: confrontala in minuscolo e scrivi asterischi o l'originale.",
+   "Subito dopo scrivi la non lettera così com'è.",
+   "Alla fine del testo chiudi anche l'ultima parola rimasta aperta.",
+   "Nota: l'output dell'esempio ha un doppio spazio che nel testo di partenza non c'è; tu non aggiungere spazi."
+  ]
+ },
+ "func3": {
+  "domanda": "Il dizionario è annidato: cosa succede se l'attaccante non ha nessuna voce, o se ce l'ha ma manca il difensore? E se nessuna coppia è presente, quanto vale il risultato?",
+  "idea": "Ogni tipo attaccante va incrociato con ogni tipo difensore. Parti dal valore neutro del prodotto e moltiplica solo quando la coppia esiste davvero nei due livelli di type_chart, così le assenze si gestiscono da sole.",
+  "schema": [
+   "Parti dal moltiplicatore neutro.",
+   "Per ogni tipo dell'attaccante, considera ogni tipo del difensore.",
+   "Controlla che l'attaccante sia una chiave di type_chart e che il difensore sia una chiave al suo interno.",
+   "Se entrambe ci sono, moltiplica per il coefficiente; altrimenti non fare nulla.",
+   "Consegna il prodotto accumulato."
+  ]
+ },
+ "func4": {
+  "domanda": "Disegna una matrice di 2 righe e 3 colonne e una di 3 righe e 1 colonna: dopo il primo giro, quante celle restano? Il tuo metodo rischia di leggerne una due volte?",
+  "idea": "Sai in anticipo quante celle devi leggere: tutte. Puoi camminare in una direzione e svoltare a destra solo quando il passo successivo uscirebbe dalla matrice o finirebbe su una cella già visitata, ricordando quali hai già preso.",
+  "schema": [
+   "Calcola quante righe, quante colonne e quante celle in tutto ci sono.",
+   "Parti dalla prima cella, diretto verso destra.",
+   "Ripeti tante volte quante sono le celle: prendi il valore e segna la cella come visitata.",
+   "Guarda la cella davanti: se è fuori o già visitata, passa alla direzione seguente (destra, giù, sinistra, su, poi da capo).",
+   "Avanza di un passo nella direzione attuale.",
+   "Controlla che funzioni anche quando la matrice non è quadrata."
+  ]
+ },
+ "func5": {
+  "domanda": "Di tutti i pixel di un rettangolo colorato, quale ti permette di riconoscerlo una volta sola? Cosa ha di particolare quello che gli sta sopra e quello che gli sta a sinistra, anche al bordo dell'immagine?",
+  "idea": "I rettangoli sono pieni e non si toccano, quindi ognuno ha un solo angolo in alto a sinistra: un pixel del colore cercato senza quel colore né sopra né a sinistra. Da lì basta contare verso destra la larghezza e verso il basso l'altezza.",
+  "schema": [
+   "Carica l'immagine con images.load e ricava le sue dimensioni.",
+   "Scorri tutti i pixel e riconosci gli angoli in alto a sinistra del target_color.",
+   "Da ogni angolo conta i pixel colorati verso destra, poi verso il basso, senza uscire dall'immagine.",
+   "Confronta le aree: vince la maggiore, poi la y minore, poi la x minore.",
+   "Se non hai trovato nessun angolo, restituisci la quaterna di zeri."
+  ]
+ },
+ "ex1": {
+  "domanda": "Se il primo elemento di arr fa parte del sottoinsieme, quanti elementi ti restano da scegliere e con quale somma? E se invece non ne fa parte?",
+  "idea": "Ogni elemento ha due sorti: preso o scartato. In entrambi i casi richiami la funzione sul resto della lista, aggiornando n e s solo quando lo prendi. Basta che una delle due strade riesca.",
+  "schema": [
+   "Se non devi più scegliere nulla, la risposta dipende solo da quanto vale la somma ancora da raggiungere.",
+   "Altrimenti, se la lista è finita, quella strada è fallita.",
+   "Prova a prendere il primo elemento: cerca sul resto con un elemento in meno e la somma diminuita.",
+   "Prova a scartarlo: cerca sul resto con gli stessi n e s.",
+   "Rispondi vero se almeno una delle due riesce.",
+   "Il grader controlla la ricorsione: la funzione che richiama se stessa sia ex1 o una definita fuori da ex1, non al suo interno."
+  ]
+ },
+ "ex2": {
+  "domanda": "Nell'esempio 'theme' contiene una stringa e non un dizionario, e la sua chiave viene trovata. Quali oggetti attraversi, e quale di questi aumenta la profondità?",
+  "idea": "Testo e grader si contraddicono: per il grader ogni chiave trovata aggiunge un livello, anche se il suo valore non è un dizionario (l'esempio gli darebbe 4). Ogni chiamata vale un livello e aggiunge quello che trova scendendo con le chiavi rimaste.",
+  "schema": [
+   "Se quello che hai in mano non è un dizionario, vale un solo livello e ti fermi.",
+   "Se non restano chiavi da cercare, anche qui vale un livello.",
+   "Se la prima chiave della catena manca, vale un livello.",
+   "Altrimenti il risultato è uno più quello che ottieni sul valore di quella chiave con le chiavi successive.",
+   "Segui il grader, non l'esempio; la ricorsione è controllata, quindi niente cicli al suo posto."
+  ]
+ }
+}

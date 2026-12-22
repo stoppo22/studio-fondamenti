@@ -1,0 +1,78 @@
+{
+ "func1": {
+  "domanda": "Nell'esempio 'aa' e 'cc' hanno entrambe valore 1: quante stringhe ne derivano? E 'ddd', che vale 3, che fine fa?",
+  "idea": "Si parte dalle voci di D1 e si usa il loro valore come chiave da cercare in D2. Ogni chiave di D1 con riscontro dà la propria stringa, anche se il valore è condiviso con altre.",
+  "schema": [
+   "Scorri le coppie di D1.",
+   "Se il valore compare fra le chiavi di D2, attacca alla chiave di D1 la stringa trovata.",
+   "Raccogli le stringhe in una lista.",
+   "Ordina per lunghezza decrescente e, a parità, in ordine alfabetico."
+  ]
+ },
+ "func2": {
+  "domanda": "Con [3, -3, 6] che valore ha il terzo elemento dopo la modifica? Ti serve risommare ogni volta dall'inizio?",
+  "idea": "La somma fino a una posizione è quella della posizione precedente, già scritta nella lista, più l'elemento attuale. Basta un passaggio da sinistra a destra che aggiorni la lista stessa.",
+  "schema": [
+   "Parti dalla seconda posizione.",
+   "Aggiungi a ogni elemento quello che lo precede, ormai aggiornato.",
+   "Lavora dentro l'elenco ricevuto, senza crearne uno nuovo.",
+   "Restituisci l'ultimo valore."
+  ]
+ },
+ "func3": {
+  "domanda": "Ogni stringa è sottostringa di sé stessa: conta? E nell'esempio 'be' è contenuta in altre parole, perché non compare?",
+  "idea": "Per ciascuna parola controlli due cose: che sia abbastanza lunga e che stia dentro almeno una parola diversa da lei. Essendo un insieme, diversa significa semplicemente un altro elemento.",
+  "schema": [
+   "Scorri le parole di words lunghe almeno l.",
+   "Cerca fra le altre parole una che la contenga.",
+   "Se la trovi, mettila nel nuovo insieme.",
+   "Restituisci il nuovo insieme."
+  ]
+ },
+ "func4": {
+  "domanda": "Se nel file la stessa parola valida compare due volte, l'elenco la riporta una o due volte? Il testo chiede di toglierla?",
+  "idea": "Il filtro ha due condizioni da rispettare insieme: lunghezza minima e almeno un carattere in comune con chars. L'elenco ottenuto serve sia come risultato sia, unito con spazi, come contenuto del file.",
+  "schema": [
+   "Leggi file_in e spezzalo in parole.",
+   "Tieni quelle lunghe almeno length che hanno uno dei caratteri di chars.",
+   "Non eliminare le ripetizioni.",
+   "Ordina per lunghezza decrescente, poi alfabeticamente.",
+   "Scrivi in file_out le parole separate da uno spazio.",
+   "Restituisci l'elenco."
+  ]
+ },
+ "func5": {
+  "domanda": "Due tratti di colore diverso che si toccano sulla stessa riga sono una linea o due? E una linea che arriva fino al bordo destro, quando la registri?",
+  "idea": "Una linea è una sequenza di pixel uguali e non neri in una riga. Scorri ogni riga raccogliendo inizio, lunghezza e colore di ogni sequenza, poi ridisegna su uno sfondo nero soltanto quelle della misura giusta.",
+  "schema": [
+   "Per ogni riga avanza da un inizio finché il colore resta identico.",
+   "Se quel colore non è nero, hai trovato una linea: conta tutte le linee.",
+   "Se la lunghezza sta fra m ed M, estremi compresi, ricopiala in un'immagine nera delle stesse dimensioni.",
+   "Altrimenti contala fra le scartate.",
+   "Riparti dal primo pixel dopo la sequenza, fino in fondo alla riga.",
+   "Salva in output_png e restituisci il numero delle scartate."
+  ]
+ },
+ "ex1": {
+  "domanda": "Per costruire un palindromo lungo 5, quante lettere scegli liberamente? Che cosa ottieni togliendo la prima e l'ultima?",
+  "idea": "Togliendo i due estremi resta un palindromo più corto di due. La chiamata restituisce tutti quelli lunghi l meno due e tu li racchiudi fra due copie dello stesso carattere; servono due punti d'arresto per pari e dispari.",
+  "schema": [
+   "Con l uguale a zero l'insieme contiene solo la stringa vuota.",
+   "Con l uguale a uno contiene i singoli caratteri di chars.",
+   "Altrimenti richiama la funzione con l diminuito di due.",
+   "Per ogni carattere e ogni palindromo ricevuto, metti il carattere all'inizio e alla fine.",
+   "Restituisci l'insieme di tutte le combinazioni."
+  ]
+ },
+ "ex2": {
+  "domanda": "Nell'esempio 8 al livello 4 e 16 al livello 2 danno entrambi 32. Quale vince? E se tutti i valori fossero negativi?",
+  "idea": "Porta il livello giù come argomento e riporta su il candidato migliore del sottoalbero. Si confrontano le coppie per prodotto e, a parità, per livello più basso: un sottoalbero vuoto non deve proporre nulla.",
+  "schema": [
+   "La funzione riceve nodo e livello, con la radice al livello uno.",
+   "Il candidato iniziale è la coppia valore e livello del nodo.",
+   "Richiama sui figli presenti col livello successivo.",
+   "Fra i candidati tieni il prodotto più alto, a parità il livello minore.",
+   "Restituisci la coppia valore e livello, non il prodotto."
+  ]
+ }
+}

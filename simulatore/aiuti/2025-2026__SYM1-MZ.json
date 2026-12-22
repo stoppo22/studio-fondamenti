@@ -1,0 +1,66 @@
+{
+ "func1": {
+  "domanda": "Con word uguale a \"a\", quali sono il primo e l'ultimo carattere? E se togli elementi da una lista mentre la stai scorrendo, riesci a vederli tutti?",
+  "idea": "Ricava una volta sola i due caratteri di riferimento in minuscolo. Per ogni lista scorri una copia e togli dall'originale le stringhe i cui estremi, in minuscolo, coincidono, contando ogni rimozione.",
+  "schema": [
+   "Prendi primo e ultimo carattere di word, minuscoli.",
+   "Per ogni lista del dizionario scorri una sua copia.",
+   "Confronta il primo e l'ultimo carattere della stringa, senza badare alle maiuscole, con quelli di word.",
+   "Se coincidono entrambi, rimuovi quella stringa dalla lista originale e conta uno.",
+   "Restituisci il totale; le chiavi restano anche se la lista si svuota."
+  ]
+ },
+ "func2": {
+  "domanda": "Una stringa lunga 2 sotto la chiave 2 entra in W? E fra \"de\" e \"c\", o fra \"z\" e \"a\", quale viene prima?",
+  "idea": "La chiave serve solo a filtrare le stringhe della sua lista. L'ordine richiesto è decrescente sia per lunghezza sia in alfabeto, quindi puoi ordinare in modo crescente su entrambi e rovesciare tutto.",
+  "schema": [
+   "Raccogli, per ogni chiave K, le stringhe della sua lista più corte di K.",
+   "Mettile tutte nella stessa lista, conservando i doppioni.",
+   "Ordina con una chiave fatta di lunghezza e stringa.",
+   "Chiedi a sorted l'ordine rovesciato.",
+   "Restituisci la lista, vuota se il dizionario è vuoto."
+  ]
+ },
+ "func3": {
+  "domanda": "In \"RYTHM\" e \"pythagORAS\" quante vocali conti? La y è una vocale per questo testo?",
+  "idea": "Ogni stringa diventa un numero: le sue vocali, contate dopo averla portata in minuscolo. Delle stringhe poi non ti serve più nulla, devi ordinare solo i numeri.",
+  "schema": [
+   "Per ogni stringa di strList passa alla versione minuscola.",
+   "Conta i caratteri che sono tra a, e, i, o, u.",
+   "Raccogli i conteggi, anche quelli pari a zero.",
+   "Ordina i conteggi dal più grande al più piccolo e restituiscili."
+  ]
+ },
+ "func4": {
+  "domanda": "Per l'ordine contano i caratteri diversi, non la lunghezza: quanti ne hanno \"aab\", \"abb\" ed \"elichopter\"?",
+  "idea": "Prima togli dalla prima lista tutto ciò che compare nella seconda, poi ordina quello che resta. Il numero di caratteri diversi di una stringa è la grandezza dell'insieme dei suoi caratteri.",
+  "schema": [
+   "Tieni le stringhe di string_list1 che non stanno in string_list2.",
+   "Il confronto è sulla stringa intera, non sulle sottostringhe.",
+   "Ordina per numero di caratteri distinti, crescente.",
+   "A parità ordina in ordine alfabetico.",
+   "Consegna le stringhe ordinate."
+  ]
+ },
+ "func5": {
+  "domanda": "Il punto mediano dei tre scelti è per forza uno dei tre? Prendi i punti (1, 9), (9, 8) e (5, 7) e calcola separatamente le due mediane.",
+  "idea": "Ordina per y decrescente: sorted mantiene l'ordine di comparsa fra i punti con la stessa y. Poi dei tre scelti ordina le x per conto loro e le y per conto loro, e prendi il valore di mezzo di ciascuna.",
+  "schema": [
+   "Ordina i punti per y, dalla più grande, senza cambiare l'ordine dei pari.",
+   "Tieni i primi tre.",
+   "Metti le tre x in ordine e prendi quella centrale.",
+   "Fai lo stesso con le tre y.",
+   "Restituisci la tupla delle due mediane, passate a round con tre decimali."
+  ]
+ },
+ "func6": {
+  "domanda": "Nel testo ci sono anche punteggiatura e maiuscole. Se conti soltanto le consonanti dell'elenco, devi preoccuparti di togliere il resto? E una consonante assente va nel dizionario?",
+  "idea": "Rovescia il punto di vista: invece di esaminare le parole, parti dalle consonanti elencate e chiedi quante volte ciascuna compare in tutto il testo reso minuscolo. Parole e punteggiatura diventano irrilevanti.",
+  "schema": [
+   "Porta l'intero testo in minuscolo.",
+   "Per ogni consonante dell'elenco conta le sue occorrenze con count.",
+   "Inseriscila nel dizionario solo se il conteggio è maggiore di zero.",
+   "Consegna le consonanti contate."
+  ]
+ }
+}

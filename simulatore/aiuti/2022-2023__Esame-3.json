@@ -1,0 +1,79 @@
+{
+ "func1": {
+  "domanda": "Per la chiave 0 e la lista ['a', 'b', 'a'] quale lettera esce? La chiave scelta serve a trovare la lista o anche la posizione dentro di essa?",
+  "idea": "La chiave ha due ruoli: identifica la lista e dice quale posizione prendere dopo averla ordinata al contrario. I doppioni restano e occupano il loro posto.",
+  "schema": [
+   "Scorri le coppie di D nell'ordine in cui si presentano.",
+   "Ordina la lista in senso alfabetico inverso senza togliere ripetizioni.",
+   "Prendi l'elemento alla posizione data dalla chiave, contando da zero.",
+   "Accodalo a W e alla fine restituisci W."
+  ]
+ },
+ "func2": {
+  "domanda": "Nell'esempio il 2 compare all'inizio e quasi in fondo: quale delle due copie sopravvive? E perché il risultato è [2, 3, 5] proprio in quest'ordine?",
+  "idea": "Un numero resta se è in list_rm ed è la sua prima comparsa. Costruisci l'elenco dei sopravvissuti scorrendo dall'inizio, poi riversalo nella lista originale, che deve essere proprio quella modificata.",
+  "schema": [
+   "Parti da una raccolta vuota.",
+   "Scorri list_all dall'inizio.",
+   "Aggiungi il numero se è in list_rm e non lo hai ancora raccolto.",
+   "Sostituisci il contenuto di list_all con la raccolta.",
+   "Non restituire nulla."
+  ]
+ },
+ "func3": {
+  "domanda": "I numeri del risultato sono in ordine crescente? Nell'esempio 959 viene per primo: che cosa decide la sua posizione?",
+  "idea": "L'ordine è quello alfabetico delle parole, non quello delle somme. Ordina prima le stringhe e calcola la somma di ciascuna in quell'ordine.",
+  "schema": [
+   "Metti in ordine alfabetico le stringhe di strList.",
+   "Per ciascuna somma i codici dei suoi caratteri con ord.",
+   "Raccogli le somme nello stesso ordine.",
+   "Restituisci la lista di interi."
+  ]
+ },
+ "func4": {
+  "domanda": "Da che valore deve partire un prodotto perché non si annulli? Come ottieni i numeri di una colonna se M è fatta di righe?",
+  "idea": "Sono due accumuli indipendenti: per ogni riga moltiplichi la sua somma, per ogni indice di colonna raccogli i numeri da tutte le righe e moltiplichi la loro somma. Alla fine aggiungi i due prodotti.",
+  "schema": [
+   "Metti a uno i due prodotti.",
+   "Per ogni riga, moltiplica il primo per la somma della riga.",
+   "Per ogni posizione di colonna, somma l'elemento di tutte le righe.",
+   "Moltiplica il secondo per quella somma.",
+   "Restituisci la somma dei due prodotti."
+  ]
+ },
+ "func5": {
+  "domanda": "Il baricentro si calcola su tutti i punti o solo su alcuni? Conviene arrotondare le distanze prima di confrontarle?",
+  "idea": "Ordina i punti per distanza dall'origine e tieni i primi tre. La media si fa separatamente sulle ascisse e sulle ordinate, e l'arrotondamento arriva solo sul risultato.",
+  "schema": [
+   "Ordina points secondo la distanza dal centro; basta anche il quadrato.",
+   "Prendi i tre più vicini.",
+   "Somma le loro ascisse e dividi per tre.",
+   "Fai lo stesso con le ordinate.",
+   "Restituisci la tupla dei due valori arrotondati a tre decimali."
+  ]
+ },
+ "ex1": {
+  "domanda": "Quando arrivi per la prima volta a una profondità, la lista result ha già la casella corrispondente? Come te ne accorgi?",
+  "idea": "Una visita che porta con sé la profondità basta: ogni nodo aggiunge il suo valore alla casella di quel livello. Se la lista è ancora corta, il nodo apre la casella nuova.",
+  "schema": [
+   "Usa una funzione ricorsiva con nodo, lista e profondità.",
+   "Su un nodo assente torna indietro subito.",
+   "Se la lista è lunga quanto la profondità, aggiungi il valore in coda.",
+   "Altrimenti sommalo alla casella di quella profondità.",
+   "Visita i due figli un livello più in basso.",
+   "Non restituire niente: conta solo result."
+  ]
+ },
+ "ex2": {
+  "domanda": "Se 'gatto' compare dentro 'gattone', va contato? E una parola di words che non si trova in nessun file, sparisce dal risultato?",
+  "idea": "Prepara subito un contatore a zero per ogni parola richiesta e passalo a tutta la visita. Nei file confronti parole intere, ottenute spezzando sugli spazi bianchi.",
+  "schema": [
+   "Crea il dizionario dei conteggi con tutte le parole a zero.",
+   "Scrivi una funzione ricorsiva che visiti una cartella e riceva il dizionario.",
+   "Sulle sottocartelle richiamala; per ogni file .txt spezza il contenuto in parole.",
+   "Somma quante volte compare ciascuna parola cercata.",
+   "Trasforma il dizionario in coppie ordinate per conteggio decrescente, poi per parola.",
+   "Restituisci la lista di tuple."
+  ]
+ }
+}

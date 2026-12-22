@@ -1,0 +1,76 @@
+{
+ "func1": {
+  "domanda": "Una stringa presente in tutte e due le liste finisce nel risultato? E una ripetuta due volte nella prima e assente nella seconda, quante volte compare?",
+  "idea": "Fai due passate simmetriche: dalla prima lista prendi ciò che manca nella seconda, poi il contrario. Unite, le due raccolte si ordinano al contrario.",
+  "schema": [
+   "Raccogli gli elementi di string_list1 assenti da string_list2.",
+   "Aggiungi quelli di string_list2 assenti da string_list1.",
+   "Ordina il tutto in ordine lessicografico inverso.",
+   "Restituisci una lista nuova, lasciando intatte le due ricevute."
+  ]
+ },
+ "func2": {
+  "domanda": "Nell'esempio il dizionario ha anche lo spazio e l'a capo: che cosa perdi se leggi il file una riga alla volta ripulendola?",
+  "idea": "Ogni carattere conta, compresi quelli invisibili. Leggi il contenuto tutto insieme senza modificarlo e aggiorna un contatore per ciascun carattere incontrato.",
+  "schema": [
+   "Apri il file con codifica utf-8.",
+   "Leggi l'intero testo senza togliere nulla.",
+   "Per ogni carattere aumenta di uno la sua voce nel dizionario.",
+   "Restituisci il dizionario."
+  ]
+ },
+ "func3": {
+  "domanda": "Nell'esempio il 12 compare due volte: quanti se ne vanno? Se togli prima il massimo e poi ricalcoli il minimo, o tutti uguali, che succede?",
+  "idea": "Calcola massimo e minimo una volta, sulla lista com'è all'inizio. Poi decidi quali valori tenere e rimpiazza il contenuto della stessa lista.",
+  "schema": [
+   "Salva la lunghezza iniziale.",
+   "Trova il valore più grande e quello più piccolo.",
+   "Sostituisci il contenuto di a_list con i valori diversi da entrambi.",
+   "Restituisci la differenza fra le due lunghezze."
+  ]
+ },
+ "func4": {
+  "domanda": "Nell'esempio 'bat' e 'baT' compaiono entrambe: sono due parole diverse per i doppioni? Quale delle due precede, e perché?",
+  "idea": "I doppioni si eliminano solo quando le parole sono identiche, maiuscole comprese. Raggruppa per iniziale minuscola e dai a ogni gruppo un criterio a tre livelli: lunghezza, forma minuscola, forma originale.",
+  "schema": [
+   "Leggi il file e spezzalo in parole sugli spazi bianchi.",
+   "Togli le ripetizioni esatte.",
+   "Distribuisci le parole per lettera iniziale, ignorando le maiuscole.",
+   "Ordina ogni gruppo per lunghezza, poi alfabeto senza maiuscole, poi alfabeto normale.",
+   "Scrivi i gruppi in ordine di iniziale, una riga ciascuno.",
+   "Restituisci quante righe hai scritto."
+  ]
+ },
+ "func5": {
+  "domanda": "Possono esserci più righe con un segmento della stessa lunghezza massima. Quanti ne colori, e quale numero restituisci?",
+  "idea": "Siccome ogni riga ha al più un segmento, la sua lunghezza è il numero di pixel bianchi della riga. Un primo passaggio trova il massimo, un secondo ricolora le righe che lo raggiungono.",
+  "schema": [
+   "Carica l'immagine.",
+   "Conta i pixel bianchi di ogni riga e trova il valore più alto.",
+   "Nelle righe con quel numero di bianchi cambia i pixel bianchi in color.",
+   "Conta le righe ricolorate.",
+   "Salva in output_imagefile e restituisci il conteggio."
+  ]
+ },
+ "ex1": {
+  "domanda": "La cartella A contiene un .txt e la sottocartella B un .png: con estensione .png quali chiavi escono? La somma di B si riversa su A?",
+  "idea": "Ogni cartella somma soltanto i file che contiene direttamente. Le sottocartelle danno voci proprie, che unisci al dizionario senza aggiungerne le dimensioni a quella del padre.",
+  "schema": [
+   "Elenca i nomi nella cartella e componi i percorsi con la barra.",
+   "Sulle sottocartelle richiama la funzione e unisci il dizionario restituito.",
+   "Per i file che finiscono con ext, somma il numero di caratteri o byte.",
+   "Se la cartella ne aveva almeno uno, aggiungi la sua voce con il totale.",
+   "Alla fine consegna le voci raccolte in tutto il ramo."
+  ]
+ },
+ "ex2": {
+  "domanda": "Il segno di un nodo dipende dal suo valore o dalla sua profondità? Come cambia il segno fra un nodo e i suoi figli?",
+  "idea": "Il risultato di un albero è il valore della radice meno il risultato dei due sottoalberi: il meno inverte da solo i segni a ogni livello, senza dover passare la profondità.",
+  "schema": [
+   "Un albero assente vale zero.",
+   "Richiama la funzione sul figlio sinistro e sul destro.",
+   "Dal valore del nodo sottrai i due risultati.",
+   "Restituisci quello che ottieni."
+  ]
+ }
+}

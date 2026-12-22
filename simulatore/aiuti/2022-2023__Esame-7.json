@@ -1,0 +1,78 @@
+{
+ "func1": {
+  "domanda": "Per la chiave 1 dell'esempio, perché 'a' non compare nel risultato anche se è ripetuta in una lista? E le chiavi 2 e 5 dove finiscono?",
+  "idea": "Ti servono due operazioni fra insiemi: le chiavi presenti in entrambi i dizionari e, per ciascuna, gli elementi che stanno in una lista ma non nell'altra. L'ordine lo ricostruisci dopo con due criteri.",
+  "schema": [
+   "Individua le chiavi comuni a diz1 e diz2.",
+   "Per ognuna, trasforma le due liste in insiemi.",
+   "Tieni ciò che appartiene a uno solo dei due.",
+   "Ordina per lunghezza decrescente, a parità alfabeticamente.",
+   "Associa la lista ottenuta alla chiave e restituisci il dizionario."
+  ]
+ },
+ "func2": {
+  "domanda": "Il valore della chiave 'c' conta le parole che iniziano per c o quelle che la contengono? Una lettera mai iniziale diventa una chiave?",
+  "idea": "Sono due passi distinti: le chiavi vengono dalle sole iniziali, mentre i conteggi guardano tutta la parola. Una parola che contiene due volte la stessa lettera vale comunque uno.",
+  "schema": [
+   "Porta il testo in minuscolo e spezzalo in parole.",
+   "Raccogli le lettere iniziali, senza ripetizioni.",
+   "Per ciascuna conta quante parole la contengono in qualsiasi posizione.",
+   "Consegna le coppie iniziale e conteggio."
+  ]
+ },
+ "func3": {
+  "domanda": "Quante cifre ha +322.7? Il segno e il punto contano? E quale viene prima fra -141 e +322.7, che hanno cifre in numero diverso?",
+  "idea": "Tieni i numeri come testo, perché in uscita vanno riscritti identici. La chiave di ordinamento ha due parti ricavate da quel testo: quante cifre contiene, dall'alto, e il valore numerico, dal basso.",
+  "schema": [
+   "Carica il testo di textfile_in e separa i numeri.",
+   "Per ogni pezzo conta soltanto i caratteri che sono cifre.",
+   "Ordina per numero di cifre decrescente, a parità per valore crescente.",
+   "Scrivi i testi originali separati da virgola e spazio.",
+   "Restituisci quanti numeri hai letto."
+  ]
+ },
+ "func4": {
+  "domanda": "Nella matrice dell'esempio quale numero finisce in alto a sinistra? Se l'originale è 3 per 4, quante righe ha il risultato?",
+  "idea": "La riflessione sulla diagonale secondaria equivale a trasporre leggendo al contrario sia le righe sia le colonne. La nuova riga numero zero è l'ultima colonna originale, percorsa dal basso.",
+  "schema": [
+   "Leggi il file e costruisci la matrice di interi.",
+   "Scorri le colonne originali dall'ultima alla prima.",
+   "Per ciascuna forma una riga prendendo gli elementi dal basso verso l'alto.",
+   "Restituisci la lista delle nuove righe."
+  ]
+ },
+ "func5": {
+  "domanda": "Una diagonale che parte fuori dall'immagine può rientrarci? Che cosa succede se usi un indice negativo in una lista senza controllarlo?",
+  "idea": "Disegna un pixel alla volta: a ogni passo l'ascissa cresce di uno e l'ordinata cresce o cala secondo il tipo. Colori solo i punti dentro l'immagine, controllando tutti e quattro i limiti, senza interrompere il percorso.",
+  "schema": [
+   "Crea l'immagine nera larga width e alta height.",
+   "Leggi ogni riga: tipo, colore, punto di partenza e lunghezza.",
+   "Per i da zero a L meno uno, sposta x di i e y di più i o meno i.",
+   "Colora solo se il punto cade dentro l'immagine.",
+   "Conta le figure dei due tipi, anche quelle del tutto fuori.",
+   "Salva in png_output e restituisci prima il conteggio delle ascendenti, poi delle discendenti."
+  ]
+ },
+ "ex1": {
+  "domanda": "La somma da restituire usa i valori vecchi o quelli aggiornati? E un nodo più profondo della lunghezza di valori entra nel totale?",
+  "idea": "Ogni nodo si aggiorna in base alla propria profondità e poi chiede a ciascun figlio la somma del suo sottoalbero. Il totale è il nuovo valore più quelle somme.",
+  "schema": [
+   "Scrivi all'inizio della riga una funzione con nodo, valori e profondità.",
+   "Se la profondità è un indice valido di valori, aggiungi quel numero al nodo.",
+   "Parti dal valore aggiornato del nodo.",
+   "Per ogni figlio aggiungi il risultato della chiamata un livello più in basso.",
+   "ex1 avvia dalla radice con profondità zero e restituisce il totale."
+  ]
+ },
+ "ex2": {
+  "domanda": "Se nella lista c'è 'cat' e un file contiene 'catalogo' o 'cat.', conta? In caso di uguali occorrenze, chi viene prima?",
+  "idea": "Un solo dizionario di contatori accompagna la visita di tutto l'albero, così non devi fondere risultati parziali. Le parole sono i pezzi separati da spazi bianchi, confrontati per intero.",
+  "schema": [
+   "Metti a zero il contatore di ogni parola di words.",
+   "La funzione ricorsiva elenca la cartella e scende nelle sottocartelle.",
+   "Per ogni file .txt spezza il testo e somma le occorrenze di ciascuna parola cercata.",
+   "Alla fine della visita ordina le coppie per conteggio decrescente, poi per parola.",
+   "Restituisci la lista, comprese le parole a zero."
+  ]
+ }
+}

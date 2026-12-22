@@ -1,0 +1,81 @@
+{
+ "func1": {
+  "domanda": "Quanti 1 ha il numero zero? E prima di contare, in che forma ti conviene avere n: come numero o come qualcosa da cui leggere le singole cifre?",
+  "idea": "La rappresentazione binaria si può ottenere con bin, che restituisce una stringa. Il suo prefisso non contiene cifre uguali a uno, quindi contare gli 1 sull'intera stringa con count dà già la risposta.",
+  "schema": [
+   "Ottieni la scrittura binaria di n come stringa.",
+   "Conta il carattere 1.",
+   "In alternativa: finché n è maggiore di zero, somma il resto per due e dimezza.",
+   "Controlla che con zero esca zero."
+  ]
+ },
+ "func2": {
+  "domanda": "Il tag di chiusura [/color] non dice il colore, ma in uscita deve ripetere il codice. Con quattro blocchi di colori diversi, come sai quale chiusura appartiene a quale apertura?",
+  "idea": "La chiusura giusta è la prima che compare dopo quell'apertura. Per ogni colore del dizionario trova l'apertura, poi da quel punto in avanti sostituisci la prima chiusura e l'apertura stessa, finché ce ne sono.",
+  "schema": [
+   "Per ogni nome di colore in colors componi il suo tag di apertura.",
+   "Finché quel tag si trova nel messaggio, annota la posizione.",
+   "Dividi il messaggio in ciò che sta prima e ciò che parte da lì.",
+   "Nella seconda parte sostituisci solo la prima chiusura e solo la prima apertura, con il codice tra parentesi angolari.",
+   "Ricomponi il messaggio e ripeti.",
+   "Niente libreria re: bastano find e replace."
+  ]
+ },
+ "func3": {
+  "domanda": "Se la ricetta chiede 'pelle' e nell'inventario non esiste, cosa succede se vai a leggerne la quantità? E se ne hai esattamente quanto serve?",
+  "idea": "Comanda la ricetta, non l'inventario: controlli solo i materiali richiesti. Basta un materiale assente o scarso per rispondere falso, e solo dopo averli visti tutti puoi rispondere vero.",
+  "schema": [
+   "Scorri i materiali della ricetta.",
+   "Se il materiale non è nell'inventario, rispondi falso.",
+   "Se la quantità disponibile è minore di quella richiesta, rispondi falso.",
+   "Finiti i materiali senza problemi, rispondi vero."
+  ]
+ },
+ "func4": {
+  "domanda": "Se nella lista un 'mul' viene prima di un 'add' della stessa statistica, applicarli nell'ordine in cui li trovi dà il risultato richiesto? Prova con base 100, moltiplica per 2 e somma 10.",
+  "idea": "Fai due passate sull'equipment: nella prima applichi soltanto le somme, nella seconda soltanto i prodotti. Ogni oggetto dice da solo quale voce di base_stats modificare.",
+  "schema": [
+   "Parti dalle statistiche di base, meglio se da una copia.",
+   "Scorri l'equipment e applica solo gli oggetti di tipo add alla statistica indicata.",
+   "Scorri di nuovo e applica solo quelli di tipo mul.",
+   "Restituisci il dizionario aggiornato.",
+   "I test usano anche statistiche diverse da quelle dell'esempio, per esempio hp: non scrivere i nomi fissi nel programma."
+  ]
+ },
+ "func5": {
+  "domanda": "Nelle immagini la y cresce verso il basso. Un pixel che sta un passo a destra del baricentro, dopo una rotazione oraria di 90 gradi, dove finisce? E quello che sta un passo sotto?",
+  "idea": "Lavora con gli spostamenti rispetto al baricentro. La rotazione oraria porta lo spostamento orizzontale a diventare verticale e quello verticale a diventare orizzontale col segno cambiato. Scrivi su un'immagine nera nuova, mai su quella che stai leggendo.",
+  "schema": [
+   "Carica l'immagine e somma le coordinate di tutti i pixel non neri, contandoli.",
+   "Il baricentro è la coppia delle medie, ciascuna passata a round.",
+   "Crea un'immagine nera delle stesse dimensioni, con righe indipendenti fra loro.",
+   "Per ogni pixel colorato calcola lo spostamento dal baricentro.",
+   "La nuova x è il baricentro meno lo spostamento verticale, la nuova y il baricentro più quello orizzontale.",
+   "Copia il colore solo se la nuova posizione è dentro l'immagine.",
+   "Salva in path_out e restituisci il baricentro come coppia, x prima di y."
+  ]
+ },
+ "ex1": {
+  "domanda": "Un albero in cui la radice ha due sottoalberi alti uguali è per forza bilanciato? Disegna due lunghe catene, una a sinistra e una a destra.",
+  "idea": "La condizione vale per ogni nodo, non solo per la radice. Ti servono due domande ricorsive: quanto è alto un sottoalbero e se i due figli sono a loro volta bilanciati.",
+  "schema": [
+   "Scrivi a parte una funzione che dà l'altezza: zero per None, altrimenti uno più la maggiore fra le altezze dei figli.",
+   "In ex1, un albero vuoto è bilanciato.",
+   "Calcola la differenza fra le altezze dei due sottoalberi, senza segno.",
+   "Se supera uno, rispondi falso.",
+   "Altrimenti rispondi vero solo se entrambi i figli superano lo stesso controllo.",
+   "La funzione di aiuto va fuori da ex1, così il grader riconosce la ricorsione."
+  ]
+ },
+ "ex2": {
+  "domanda": "Quando prendi un elemento di data non sai ancora se è un numero o una lista. Cosa devi chiedergli prima di controllare se è pari?",
+  "idea": "Ogni elemento è di due soli tipi. Se è una lista, il suo contributo è la somma dei pari che contiene, cioè lo stesso problema in piccolo; se è un intero, contribuisce se stesso oppure zero.",
+  "schema": [
+   "Parti da un totale nullo.",
+   "Per ogni elemento controlla se è una lista con isinstance.",
+   "Se lo è, aggiungi il risultato della funzione su quella lista.",
+   "Se è un intero pari, aggiungilo.",
+   "Restituisci il totale, che per una lista vuota resta zero."
+  ]
+ }
+}

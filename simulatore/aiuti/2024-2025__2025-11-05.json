@@ -1,0 +1,82 @@
+{
+ "func1": {
+  "domanda": "Con word uguale a 'saponette' quali due lettere cerchi, e devono essere attaccate? 'fanta' contiene una s o una e: viene tolta?",
+  "idea": "Componi una volta sola la coppia di lettere e chiedi a ogni parola se la contiene come pezzo unito. La lista va modificata sul posto, quindi decidi prima cosa tenere e poi rimpiazzane il contenuto.",
+  "schema": [
+   "Unisci la prima e l'ultima lettera di word.",
+   "Seleziona le parole di string_list che non contengono quella coppia.",
+   "Calcola quante ne restano fuori.",
+   "Sovrascrivi il contenuto di string_list con le parole selezionate.",
+   "Restituisci il numero delle rimosse."
+  ]
+ },
+ "func2": {
+  "domanda": "Nel file viene prima il numero e poi la matricola. Quale dei due diventa la chiave, e cosa resta attaccato in coda alla matricola quando leggi una riga?",
+  "idea": "Per fare la media servono tutti i numeri di una matricola, o almeno la loro somma e quanti sono. Raccogli prima ogni valore sotto la sua chiave e calcola le medie solo alla fine del file.",
+  "schema": [
+   "Leggi il file riga per riga, togliendo spazi e a capo ai bordi.",
+   "Dividi ogni riga sulla virgola in numero e matricola.",
+   "Accoda il numero alla lista di quella matricola.",
+   "Alla fine sostituisci ogni lista con la sua media.",
+   "Restituisci il dizionario: chiavi di testo e valori con la virgola."
+  ]
+ },
+ "func3": {
+  "domanda": "Fra 'pluto' e 'PLATO', lunghe uguali, quale va prima in ordine alfabetico inverso senza badare alle maiuscole? E gli a capo contano nel totale dei caratteri?",
+  "idea": "La lunghezza cresce mentre l'ordine alfabetico è rovesciato. Puoi ordinare al contrario con una chiave che ha la lunghezza cambiata di segno, poi la parola minuscola, poi la parola stessa.",
+  "schema": [
+   "Ordina listA con lunghezza crescente e, a parità, alfabeto rovesciato ignorando le maiuscole, poi tenendone conto.",
+   "Apri il file in scrittura.",
+   "Scrivi una stringa per riga.",
+   "Somma le lunghezze delle stringhe, senza a capo.",
+   "Il totale calcolato è il valore di ritorno."
+  ]
+ },
+ "func4": {
+  "domanda": "Nell'esempio 'purtroppo' ha un solo spazio prima dell'asterisco e 'al' molti spazi a sinistra. Che cosa hanno in comune tutte le righe?",
+  "idea": "Prima ripulisci il testo sostituendo con spazi tutto ciò che non è una lettera, poi conta le parole in minuscolo. L'allineamento a destra dipende dalla parola più lunga, quindi va misurata prima di comporre le righe.",
+  "schema": [
+   "Cambia in spazio ogni carattere che non è una lettera.",
+   "Spezza in parole, portale in minuscolo e contale.",
+   "Trova la lunghezza della parola più lunga.",
+   "Percorri le parole in ordine alfabetico inverso.",
+   "Per ognuna componi spazi di riempimento, parola, uno spazio, tanti asterischi quante le occorrenze e l'a capo.",
+   "Restituisci un'unica stringa, senza stamparla."
+  ]
+ },
+ "func5": {
+  "domanda": "Nell'esempio le due righe diventano tre: fc, eb, da. Quale lettera originale finisce in alto a sinistra, e quante righe ha il risultato?",
+  "idea": "Le due trasformazioni insieme sono una sola regola: le colonne originali, dall'ultima alla prima, diventano le righe, e ciascuna si legge dal basso verso l'alto. Verificalo sul disegno prima di scrivere.",
+  "schema": [
+   "Misura righe e colonne di img.",
+   "Per ogni colonna, partendo da quella di destra, crea una riga nuova.",
+   "Riempila con i pixel di quella colonna dal basso in alto.",
+   "Salva la nuova immagine in output_file_name.",
+   "Restituisci altezza e larghezza del risultato, cioè le dimensioni originali scambiate."
+  ]
+ },
+ "ex1": {
+  "domanda": "L'ordine alfabetico inverso riguarda i nomi dei file o i numeri al loro interno? E una cartella senza .txt ma con sottocartelle che ne hanno?",
+  "idea": "Ogni chiamata si occupa della propria cartella e riceve dalle sottocartelle dizionari già pronti. La voce della cartella corrente si aggiunge solo se ha trovato almeno un file di testo proprio.",
+  "schema": [
+   "Elenca il contenuto della cartella, unendo i percorsi con la barra.",
+   "Per ogni sottocartella richiama la funzione e unisci il dizionario ottenuto.",
+   "Raccogli i nomi dei file .txt e ordinali al contrario.",
+   "Per ciascuno, nell'ordine, leggi i numeri e trasforma ognuno in carattere con chr.",
+   "Se c'era almeno un file, associa al percorso della cartella la stringa completa.",
+   "Restituisci il dizionario; la funzione ricorsiva sta fuori da ex2 e os.walk è vietato."
+  ]
+ },
+ "ex2": {
+  "domanda": "Con nums [5, 0, 5] e tre operatori, quanti numeri compaiono al massimo in un'espressione? E se ci fosse un solo operatore?",
+  "idea": "Un'espressione è un numero, un operatore e un'espressione fatta con quello che avanza. Ci si ferma quando non si può più allungare: rimane un solo numero oppure nessun operatore.",
+  "schema": [
+   "Se non ci sono operatori o resta un numero solo, restituisci l'insieme dei numeri come testo.",
+   "Scegli un numero e togline una sola copia da una copia della lista.",
+   "Scegli un operatore e togline una sola copia allo stesso modo.",
+   "Richiama la funzione su ciò che rimane.",
+   "Unisci numero, operatore e ciascuna espressione ricevuta.",
+   "Raccogli tutto in un insieme, che elimina i doppioni."
+  ]
+ }
+}

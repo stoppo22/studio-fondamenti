@@ -1,0 +1,51 @@
+{
+ "func1": {
+  "domanda": "Disegna una stellina su carta: quanti pixel colorati ha, e quale di loro la individua senza ambiguità? Un pixel sul bordo dell'immagine può essere quel pixel?",
+  "idea": "Ogni stellina ha un solo centro: un pixel colorato che ha ai quattro angoli intorno lo stesso suo colore. Contare i centri, colore per colore, equivale a contare le stelline, e le braccia non vengono contate due volte.",
+  "schema": [
+   "Carica l'immagine e prepara un dizionario vuoto.",
+   "Scorri i pixel interni, lasciando fuori la prima e l'ultima riga e colonna.",
+   "Salta quelli neri.",
+   "Controlla che i quattro vicini in diagonale abbiano lo stesso colore del pixel.",
+   "Se è così, aumenta di uno il conteggio di quel colore.",
+   "Alla fine consegna i conteggi delle stelline."
+  ]
+ },
+ "func2": {
+  "domanda": "Una diagonale che parte da x uguale a -30 è tutta da scartare? E andando in alto a destra, quale delle due coordinate diminuisce?",
+  "idea": "Disegna un pixel alla volta per L passi, muovendoti in diagonale, e scrivi solo quando il punto cade dentro l'immagine. Così lo sbordare si risolve da sé, anche quando il punto di partenza è fuori.",
+  "schema": [
+   "Crea un'immagine nera larga width e alta height, con righe indipendenti.",
+   "Leggi il file riga per riga: tipo, tre componenti di colore, x, y, L, saltando le righe vuote.",
+   "Per ogni figura fai L passi partendo dal punto dato.",
+   "A ogni passo colora il pixel solo se entrambe le coordinate sono nei limiti.",
+   "La x cresce sempre; la y cresce per DOWN e cala per UP.",
+   "Salva l'immagine con images.save.",
+   "Restituisci i conteggi con UP per primo e DOWN per secondo."
+  ]
+ },
+ "func3": {
+  "domanda": "Se più segmenti hanno la lunghezza massima, quanti ne colori? E per sapere qual è il massimo, ti basta aver visto le prime righe?",
+  "idea": "Ogni riga ha al massimo un segmento, quindi la sua lunghezza è il numero di pixel bianchi della riga. Prima misuri tutte le righe e trovi il massimo, poi ripassi solo su quelle che lo raggiungono.",
+  "schema": [
+   "Leggi il png di ingresso.",
+   "Per ogni riga conta i pixel bianchi.",
+   "Trova il conteggio più alto.",
+   "Nelle righe con quel conteggio sostituisci i pixel bianchi con color, lasciando il resto.",
+   "Scrivi il disegno nel file di uscita.",
+   "Restituisci quante righe hai ricolorato."
+  ]
+ },
+ "func4": {
+  "domanda": "Due rettangoli si sovrappongono del tutto: i pixel coperti vanno contati una volta o due? E quelli di un rettangolo che esce a sinistra, con x negativa?",
+  "idea": "Disegni e conti nello stesso momento: ogni volta che scrivi un pixel dentro l'immagine aggiungi uno, senza chiederti se era già colorato. Le posizioni fuori dai limiti si saltano.",
+  "schema": [
+   "Crea l'immagine larga L e alta A, tutta del colore di sfondo, con righe indipendenti.",
+   "Leggi ogni riga del file come sette interi, saltando le righe vuote.",
+   "Per ogni rettangolo scorri tutte le sue colonne e righe a partire da x e y.",
+   "Se la posizione è nell'immagine, colorala e aumenta il contatore.",
+   "Salva l'immagine in imagefile_out.",
+   "Restituisci la somma totale."
+  ]
+ }
+}

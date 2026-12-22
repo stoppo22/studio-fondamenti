@@ -1,0 +1,82 @@
+{
+ "func1": {
+  "domanda": "Con la chiave 2 e le lettere s, u, e quale carattere salta? E se la chiave è 3 e le lettere sono solo due?",
+  "idea": "Ogni voce di D produce esattamente una stringa: unisci i caratteri che non stanno nella posizione indicata. Il testo promette chiavi positive, ma un test del grader ne usa una negativa e la legge come posizione contata dalla fine.",
+  "schema": [
+   "Per ogni coppia chiave e lista di D, parti dalla chiave come posizione da saltare.",
+   "Se la chiave è negativa, sommale la lunghezza della lista per ottenere la posizione contata dalla fine.",
+   "Unisci in una stringa i caratteri in tutte le altre posizioni.",
+   "Ordina le stringhe in senso alfabetico inverso.",
+   "Una posizione fuori dalla lista non toglie nulla; le chiavi negative esistono nel grader anche se il testo le esclude."
+  ]
+ },
+ "func2": {
+  "domanda": "In [4, [], [3,4], []] quante liste vuote vedi? Un numero uguale a zero sarebbe una lista vuota?",
+  "idea": "Guardi un solo livello: per ogni lista di L esamini i suoi elementi diretti e conti quelli che sono liste senza niente dentro. Chiedere se un elemento è uguale alla lista vuota evita di scambiare lo zero per vuoto.",
+  "schema": [
+   "Prepara la lista dei conteggi.",
+   "Per ogni lista P di L parti da zero.",
+   "Controlla ogni elemento diretto di P e conta quelli uguali a una lista vuota.",
+   "Accoda il conteggio e, finita L, restituisci."
+  ]
+ },
+ "func3": {
+  "domanda": "Gli spazi intorno alle virgole contano nella lunghezza di una parola? Con m uguale a 3 e M uguale a 4, 'Zoe' e 'keVin' entrano?",
+  "idea": "Prima ripulisci i pezzi, poi misuri: la lunghezza vale sulla parola senza spazi. Il filtro include entrambi gli estremi e l'ordine si fa sulle versioni minuscole.",
+  "schema": [
+   "Dividi S in pezzi sulle virgole.",
+   "Elimina gli spazi ai bordi di ciascuno.",
+   "Tieni quelli con lunghezza fra m ed M, estremi compresi.",
+   "Ordinali ignorando le maiuscole, lasciando invariata la scrittura."
+  ]
+ },
+ "func4": {
+  "domanda": "Nella parola 'PAO' quante sono le lettere con la frequenza massima, e in quante righe del file finisce? E 'GE' e 'ge' sono la stessa parola?",
+  "idea": "Per ogni parola conta le lettere sulla versione minuscola e prendi tutte quelle che raggiungono il massimo: la parola originale va sotto ciascuna. Ogni gruppo si ordina con due chiavi, parola minuscola e poi parola com'è.",
+  "schema": [
+   "Leggi il file e separa le parole su spazi bianchi, virgole e punti e virgola.",
+   "Per ciascuna trova il conteggio massimo fra le sue lettere, senza badare alle maiuscole.",
+   "Aggiungi la parola al gruppo di ogni lettera che ha quel conteggio, una volta per lettera.",
+   "Scrivi i gruppi in ordine di lettera, con due punti, spazio e le parole separate da spazio.",
+   "Metti l'a capo anche dopo l'ultima riga.",
+   "Restituisci il numero di parole lette, ripetizioni comprese."
+  ]
+ },
+ "func5": {
+  "domanda": "Quale colore occupa più pixel in una riga quasi vuota? Se tutta una riga è di un solo colore, quanti pixel cambiano?",
+  "idea": "Lavora riga per riga e considera in gara solo i colori non neri, altrimenti lo sfondo vincerebbe sempre; è quello che si aspetta il grader, anche se il testo non lo dice. A parità vince la tupla più piccola.",
+  "schema": [
+   "Apri l'immagine indicata da file_in.",
+   "In ogni riga conta i pixel di ciascun colore diverso dal nero.",
+   "Se la riga non ne ha, lasciala com'è.",
+   "Scegli il colore con più pixel e, fra i pari, quello con le componenti più basse.",
+   "Rendi neri gli altri pixel colorati, contandoli.",
+   "Salva in file_out e restituisci il totale.",
+   "Il nero non vince mai e i pixel già neri non si contano."
+  ]
+ },
+ "ex1": {
+  "domanda": "Nell'albero di sinistra un percorso che si ferma al nodo 4 non vale. Se i valori possono essere negativi, puoi smettere di scendere quando superi n?",
+  "idea": "Un percorso è valido solo se finisce in una foglia con somma giusta. Passa giù quanto manca per arrivare a n: ogni chiamata restituisce la lista dei pezzi di percorso validi, ai quali il padre aggiunge il proprio valore davanti.",
+  "schema": [
+   "Se il nodo è assente, nessun percorso.",
+   "Sottrai il valore del nodo da quanto manca.",
+   "In una foglia: se non manca più nulla c'è un percorso fatto del solo suo valore, altrimenti nessuno.",
+   "Negli altri nodi richiama sui due figli e unisci le liste ricevute.",
+   "Metti il valore del nodo in testa a ciascun percorso.",
+   "Restituisci i percorsi in ordine crescente."
+  ]
+ },
+ "ex2": {
+  "domanda": "Nell'esempio compare 'dbb' ma non 'aaa': quante volte si può usare uno stesso elemento di L? E una stringa di L lunga già 3 può uscire da sola?",
+  "idea": "Scegli una stringa, toglila da quelle disponibili e costruisci il resto della lunghezza mancante. Per imporre almeno due pezzi basta scartare in partenza le stringhe lunghe quanto k o di più.",
+  "schema": [
+   "Tieni solo le stringhe di L più corte di k.",
+   "Scrivi una funzione ricorsiva con stringhe disponibili e lunghezza che manca.",
+   "Se non manca niente, c'è una sola soluzione: la stringa vuota.",
+   "Per ogni stringa disponibile non più lunga di quanto manca, richiama la funzione senza quella posizione.",
+   "Metti la stringa scelta davanti a ogni risultato e raccogli tutto in un insieme.",
+   "Il testo non lo dice, ma ogni elemento di L si usa al massimo una volta."
+  ]
+ }
+}

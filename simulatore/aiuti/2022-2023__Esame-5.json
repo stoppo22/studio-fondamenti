@@ -1,0 +1,79 @@
+{
+ "func1": {
+  "domanda": "Una parola presente due volte in list_a e in list_b ma assente in list_c entra nel risultato? E una ripetuta in tutte e tre quante volte appare?",
+  "idea": "Stai chiedendo la parte comune a tre gruppi senza doppioni: è l'intersezione di tre insiemi. L'ordine si ristabilisce alla fine.",
+  "schema": [
+   "Trasforma le tre liste in insiemi.",
+   "Calcola ciò che sta contemporaneamente in tutti e tre.",
+   "Metti il risultato in una lista ordinata alfabeticamente.",
+   "Restituiscila."
+  ]
+ },
+ "func2": {
+  "domanda": "'paperino' sta solo in d2: deve comparire? E per 'gastone', quali numeri vengono per primi?",
+  "idea": "Le chiavi del nuovo dizionario sono quelle condivise. Per ciascuna attacchi la seconda lista in coda alla prima, ottenendo una lista nuova che non altera d1.",
+  "schema": [
+   "Parti da un dizionario vuoto.",
+   "Scorri le chiavi di d1.",
+   "Se la chiave è anche in d2, associale la lista di d1 seguita da quella di d2.",
+   "Restituisci il nuovo dizionario."
+  ]
+ },
+ "func3": {
+  "domanda": "La maiuscola o minuscola di chi decide, e le lettere di chi compaiono? Se la guida è uno spazio o una cifra, che cosa resta?",
+  "idea": "Cammini sulle due stringhe insieme: il carattere della prima dice solo il formato, quello della seconda dice la lettera. Il grader mette le stringhe dalla più lunga alla più corta, contro l'ordine dell'esempio, e ha coppie di lunghezza diversa, da fermare alla più corta.",
+  "schema": [
+   "Accoppia le stringhe delle due liste per posizione.",
+   "Per ogni coppia di caratteri: guida maiuscola dà maiuscolo, minuscola dà minuscolo.",
+   "Se la guida non è né l'una né l'altra, lascia il carattere di string_list2.",
+   "Fermati alla fine della più corta: nei test le lunghezze non sempre coincidono.",
+   "Ordina per lunghezza decrescente e, a parità, alfabeticamente.",
+   "Nei risultati attesi 'cE' viene per ultima, al contrario di quanto scrive l'esempio."
+  ]
+ },
+ "func4": {
+  "domanda": "La seconda riga del file comincia con uno spazio e ha spazi irregolari: che cosa resta di ogni numero dopo aver diviso sulle virgole?",
+  "idea": "La conversione in intero ignora da sola gli spazi ai lati. Dai numeri puliti ricomponi la riga nel formato voluto, che è quello con cui Python scrive una lista, e intanto conti gli elementi.",
+  "schema": [
+   "Leggi input_file riga per riga.",
+   "Dividi la riga sulle virgole e converti ogni pezzo in intero.",
+   "Scrivi in output_file la lista ottenuta, seguita dall'a capo.",
+   "Aggiungi al totale il numero di elementi della riga.",
+   "Restituisci il totale."
+  ]
+ },
+ "func5": {
+  "domanda": "Se un segmento è lungo un solo pixel, quanto valgono inizio e fine? Le righe senza bianco vanno nella lista?",
+  "idea": "Con al più un segmento per riga, bastano la prima e l'ultima posizione bianca. Scorrendo le righe dall'alto la lista risulta già ordinata.",
+  "schema": [
+   "Apri il file png.",
+   "Per ogni riga, con il suo numero, raccogli le colonne dei pixel bianchi.",
+   "Se ce n'è almeno una, registra riga, prima colonna e ultima colonna.",
+   "Ignora le righe tutte nere.",
+   "Restituisci la lista delle tuple."
+  ]
+ },
+ "ex1": {
+  "domanda": "La lunghezza di una riga include gli spazi e l'a capo? Due file con la stessa lunghezza massima in che ordine finiscono?",
+  "idea": "Prima raccogli, poi ordina: la ricorsione visita le cartelle e annota per ogni file di testo la riga più lunga; l'ordinamento si fa una sola volta, sull'elenco completo.",
+  "schema": [
+   "Scrivi una funzione ricorsiva che restituisca le coppie di una cartella e di quelle interne.",
+   "Sulle sottocartelle richiamala e accoda il risultato.",
+   "Di ogni file .txt dividi il testo in righe senza a capo e prendi la lunghezza maggiore.",
+   "Aggiungi la coppia percorso e lunghezza.",
+   "In ex1 ordina per lunghezza e, a parità, per percorso."
+  ]
+ },
+ "ex2": {
+  "domanda": "Visitando l'albero un ramo alla volta incontri D prima di C: come fai a mettere comunque C insieme agli altri del suo livello?",
+  "idea": "Non serve visitare per livelli. Tieni un contenitore per ciascuna profondità e aggiungi ogni valore al proprio: visitando prima a sinistra l'ordine dentro il livello è giusto.",
+  "schema": [
+   "Prepara una lista di stringhe, una per livello, inizialmente vuota.",
+   "La funzione ricorsiva riceve nodo, lista e livello.",
+   "Se il livello è nuovo, aggiungi una stringa vuota.",
+   "Attacca il valore del nodo alla stringa del suo livello.",
+   "Visita il figlio sinistro e poi il destro, un livello sotto.",
+   "Unisci le stringhe con il trattino."
+  ]
+ }
+}

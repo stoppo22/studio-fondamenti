@@ -1,0 +1,80 @@
+{
+ "func1": {
+  "domanda": "Nel testo ci sono spazi, virgole e apostrofi. Occupano una posizione anche se non diventano chiavi? Qual è la posizione della seconda parola?",
+  "idea": "Le posizioni si contano su tutto il testo, compresi i caratteri che poi scarti. Scorri il testo con l'indice e il carattere insieme e, solo se è una lettera, accoda l'indice alla lista di quella lettera.",
+  "schema": [
+   "Prepara un dizionario vuoto.",
+   "Percorri il testo tenendo il conto della posizione, da zero.",
+   "Salta i caratteri che non sono lettere, senza fermare il conto.",
+   "Se la lettera è nuova, assegnale una lista vuota.",
+   "Accoda la posizione alla lista della lettera, così l'ordine crescente viene da sé."
+  ]
+ },
+ "func2": {
+  "domanda": "In D1 un intero può ripetersi nella stessa lista, e può non esistere in D2. Quante volte compare il suo valore? E una chiave i cui numeri mancano tutti?",
+  "idea": "Per ogni chiave traduci la sua lista di interi in stringhe, tenendo solo quelli presenti in D2 e conservando le ripetizioni. La chiave entra nel risultato soltanto se la traduzione non è vuota.",
+  "schema": [
+   "Per ogni chiave di D1 traduci gli interi che esistono in D2.",
+   "Mantieni un valore per ogni occorrenza, doppioni compresi.",
+   "Se non hai raccolto niente, non creare la chiave.",
+   "Ordina le stringhe: prima le più lunghe, a parità in ordine alfabetico.",
+   "Consegna il dizionario appena costruito."
+  ]
+ },
+ "func3": {
+  "domanda": "Nella parola \"elefante\" la e compare tre volte: conta una o tre? E con k uguale a 3, una parola che ne ha esattamente 3 entra?",
+  "idea": "Si contano le occorrenze, non le lettere diverse: ogni carattere della parola che sta in S vale uno. Calcoli il numero una volta e lo usi sia per decidere se tenere la parola sia come valore.",
+  "schema": [
+   "Scorri le parole della lista.",
+   "Per ciascuna conta i caratteri che appartengono a S.",
+   "Se il conteggio è almeno k, registra la parola con quel numero.",
+   "La funzione rende il dizionario completato."
+  ]
+ },
+ "func4": {
+  "domanda": "Se una parola compare due volte nella stessa riga, quante coppie genera quella riga? Nell'esempio, la prima riga del file ha numero 0 o 1?",
+  "idea": "La soglia K riguarda le righe, non le apparizioni totali. Costruisci per ogni parola un insieme di coppie, una per riga in cui appare: così il numero di righe è la grandezza dell'insieme e il totale è la somma dei secondi elementi. Il risultato contiene insiemi, anche se la firma parla di liste.",
+  "schema": [
+   "Leggi il file riga per riga, contando le righe da zero.",
+   "Per ogni parola diversa della riga conta quante volte vi compare e aggiungi la coppia riga e conteggio.",
+   "Elimina le parole che hanno meno di K coppie.",
+   "Scrivi in path_out, in ordine alfabetico, parola, numero di righe e totale delle apparizioni.",
+   "Restituisci il dizionario di insiemi, non di liste."
+  ]
+ },
+ "func5": {
+  "domanda": "Disegna un rombo 2x2 e uno 3x3 uno accanto all'altro: di che colore è il pixel centrale del primo, e quali sono i suoi quattro vicini? Il rombo grande può ingannarti?",
+  "idea": "Il rombo più piccolo si riconosce dal suo centro: un pixel nero con sopra, sotto, a sinistra e a destra lo stesso colore non nero. Cerca i centri leggendo l'immagine e raccogli posizioni e colori.",
+  "schema": [
+   "Carica l'immagine da path_png_in.",
+   "Scorri i pixel escludendo il bordo esterno.",
+   "Un centro è nero e i suoi quattro vicini ortogonali hanno un identico colore diverso dal nero.",
+   "Annota la posizione come coppia x e y nell'insieme di quel colore.",
+   "Dipingi il centro con quel colore.",
+   "Salva in path_png_out e restituisci il dizionario."
+  ]
+ },
+ "ex1": {
+  "domanda": "Il nodo 7 dell'esempio è il primo figlio di 3: quale posizione N usi, la sua o quella di suo padre? E la radice per cosa viene moltiplicata?",
+  "idea": "Il peso di un nodo dipende dalla sua posizione fra i fratelli e dalla profondità, due cose che solo chi lo richiama conosce. Passale come argomenti: ogni chiamata aggiorna il proprio valore e poi numera da zero i suoi figli.",
+  "schema": [
+   "Scrivi una funzione che riceve nodo, posizione fra i fratelli e profondità.",
+   "Moltiplica il valore per la profondità e per il peso di quella posizione.",
+   "Numera i figli da zero e richiamala su ciascuno con profondità aumentata di uno.",
+   "Parti dai figli della radice con profondità uno: la radice resta com'è.",
+   "Restituisci lo stesso albero, modificato."
+  ]
+ },
+ "ex2": {
+  "domanda": "Una sottocartella finisce nel risultato come chiave propria: i suoi file vanno contati anche nella cartella madre? Che chiave ha la cartella di partenza?",
+  "idea": "Ogni cartella conta solo i file che contiene direttamente. La chiamata su una sottocartella restituisce già un dizionario di cartelle, che devi soltanto unire al tuo, senza sommare niente.",
+  "schema": [
+   "Crea il dizionario con la chiave path associata a un conteggio vuoto.",
+   "Elenca il contenuto della cartella.",
+   "Componi il percorso di ogni elemento con la barra.",
+   "Se è una cartella, richiama la funzione e unisci il dizionario che torna.",
+   "Se è un file, aumenta il conteggio dell'estensione, cioè il pezzo dopo l'ultimo punto, per path.",
+   "Restituisci il dizionario; os.walk è proibito."
+  ]
+ }
+}

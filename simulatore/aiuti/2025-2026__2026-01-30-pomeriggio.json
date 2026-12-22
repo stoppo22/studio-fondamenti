@@ -1,0 +1,81 @@
+{
+ "func1": {
+  "domanda": "Segui a mano \"(((\" e \")(\": in nessuna delle due una parentesi viene chiusa dal tipo sbagliato. Perché allora non sono bilanciate, e in che momento te ne accorgi?",
+  "idea": "La parentesi che si deve chiudere per prima è sempre l'ultima aperta, quindi ti serve una pila. A ogni chiusura controlli solo la cima; due fallimenti diversi sono la pila vuota quando serve e la pila non vuota alla fine.",
+  "schema": [
+   "Associa a ogni parentesi di un tipo quella che le corrisponde.",
+   "Scorri la stringa carattere per carattere.",
+   "Se è un'apertura, mettila sulla pila.",
+   "Se è una chiusura e la pila è vuota, la risposta è falso.",
+   "Se la cima della pila non è dello stesso tipo, è falso; altrimenti toglila.",
+   "A fine stringa è bilanciata solo se la pila è rimasta vuota."
+  ]
+ },
+ "func2": {
+  "domanda": "Uno studente con media esattamente 28 entra o no? E uno con 28.1? Cosa deve finire nella lista: il dizionario o qualcos'altro?",
+  "idea": "Il testo chiede una sola list comprehension: in un'unica espressione dici cosa raccogliere, da dove e con quale condizione. Ciò che raccogli è il valore sotto la chiave \"nome\", la condizione guarda quello sotto \"media\".",
+  "schema": [
+   "Scorri i dizionari di studenti dentro la comprehension.",
+   "Tieni solo quelli la cui media supera strettamente 28.",
+   "Di ciascuno raccogli il nome.",
+   "Restituisci direttamente la lista ottenuta, nell'ordine di partenza."
+  ]
+ },
+ "func3": {
+  "domanda": "Due righe che a video sembrano uguali possono differire per un carattere che non vedi: quale, e in quale riga del file può mancare?",
+  "idea": "Cammina sui due file in parallelo, una riga da ciascuno, tenendo il conto delle righe a partire da uno. Ripulisci ogni riga dal carattere di a capo prima di confrontarla e di inserirla nel messaggio.",
+  "schema": [
+   "Apri entrambi i file.",
+   "Accoppia le righe nello stesso posto; se un file è più lungo, le righe in eccesso non si confrontano.",
+   "Togli l'a capo dalle due righe di ogni coppia.",
+   "Quando sono diverse, aggiungi il messaggio con il numero della riga, contato da 1.",
+   "Restituisci la lista dei messaggi; il formato deve coincidere carattere per carattere."
+  ]
+ },
+ "func4": {
+  "domanda": "Per n uguale a 3 scrivi a mano le coppie con somma pari: in che ordine le hai elencate, per x o per y? Il grader confronta la lista compreso l'ordine.",
+  "idea": "Le coppie si generano con due scorrimenti annidati, con x all'esterno e y all'interno: così escono già nell'ordine che il grader si aspetta. Resta solo da filtrare sulla parità della somma.",
+  "schema": [
+   "Per ogni x da 0 a n meno uno.",
+   "Per ogni y nello stesso intervallo.",
+   "Tieni la coppia solo se la somma è pari.",
+   "Ogni elemento della lista è una tupla, con x prima di y."
+  ]
+ },
+ "func5": {
+  "domanda": "Con un'immagine larga 10 e k uguale a 4, quanti blocchi ci stanno in larghezza e quanti pixel ha l'ultimo? Per cosa dividi la somma dei rossi in quel blocco?",
+  "idea": "Individua i blocchi dal loro angolo in alto a sinistra, avanzando di k in k. Dentro un blocco fai due giri: uno raccoglie le somme dei tre canali contando i pixel che esistono davvero, l'altro riscrive quei pixel con la media.",
+  "schema": [
+   "Carica l'immagine e ricava larghezza e altezza.",
+   "Scorri gli angoli dei blocchi di k in k, in orizzontale e in verticale.",
+   "Per ogni blocco considera solo le posizioni che cadono dentro l'immagine e somma separatamente R, G e B.",
+   "Dividi ogni somma per il numero di pixel contati e arrotonda con round.",
+   "Riscrivi tutti i pixel del blocco con quel colore e conta il blocco.",
+   "Salva l'immagine in path_out anche se non è cambiato nulla.",
+   "Restituisci quanti blocchi hai colorato."
+  ]
+ },
+ "ex1": {
+  "domanda": "Con [2, 3] e target 5, le scelte 2, 3 e 3, 2 sono la stessa combinazione? E con candidates [3, 3] e target 6, quante volte deve uscire [3, 3]?",
+  "idea": "Togli subito i valori ripetuti. Poi scegli un numero e risolvi lo stesso problema sul target diminuito, permettendo alla chiamata interna di usare solo quel numero e quelli successivi: ogni combinazione nasce così in un unico ordine.",
+  "schema": [
+   "Se il target è esattamente zero, c'è una sola combinazione: quella vuota.",
+   "Considera ogni valore di candidates una volta sola.",
+   "Per ogni valore che non supera il target, chiama la funzione con il target ridotto e i valori da lui in poi.",
+   "A ogni combinazione ricevuta aggiungi il valore scelto e mettila nell'elenco.",
+   "Se nessun valore è utilizzabile, restituisci un elenco vuoto: quella strada non porta a nulla.",
+   "Il grader boccia i doppioni e controlla che la funzione sia davvero ricorsiva."
+  ]
+ },
+ "ex2": {
+  "domanda": "Il testo chiede la visita post-order: dove va il valore della radice rispetto ai due sottoalberi? Scrivi la stringa per una radice con il solo figlio destro.",
+  "idea": "La stringa di un nodo si compone da tre pezzi: quella del sottoalbero sinistro, quella del destro e solo per ultimo il suo valore. Un figlio mancante vale da solo un cancelletto, ed è il caso base.",
+  "schema": [
+   "Se il nodo è None, restituisci il cancelletto.",
+   "Ottieni la stringa di sinistra richiamando la funzione.",
+   "Fai lo stesso a destra.",
+   "Componi sinistra, destra e valore, separati da virgole senza spazi.",
+   "Scendi anche nei figli None, altrimenti su una foglia sola non risulta ricorsione."
+  ]
+ }
+}

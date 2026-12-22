@@ -1,0 +1,80 @@
+{
+ "func1": {
+  "domanda": "Il bit numero 0 sta a destra, non a sinistra. Per 13, che in binario è 1101, quale bit è il numero 3 e cosa deve uscire per il numero 4 e per il numero 100?",
+  "idea": "Il bit meno significativo di un numero è il resto della sua divisione per due, e dividere per due butta via proprio quel bit. Quando il numero si esaurisce restano solo zeri, quindi un k troppo grande non richiede un controllo a parte.",
+  "schema": [
+   "Butta via i primi k bit di n, dimezzando k volte con la divisione intera.",
+   "Del numero rimasto guarda il resto della divisione per due.",
+   "Restituisci quel resto come intero.",
+   "Se passi invece dalla stringa binaria, ricorda il prefisso iniziale e conta le posizioni da destra."
+  ]
+ },
+ "func2": {
+  "domanda": "Nella lista [5, 8, 5, 8, 3], quali numeri devono uscire? E quando scrivi il risultato, ogni duplicato quante volte compare?",
+  "idea": "Contano solo i numeri che compaiono esattamente due volte. Il testo garantisce che nessuno compare di più, ma nei test del grader qualcuno compare tre volte e va escluso: non basta accorgersi del secondo incontro, devi contare.",
+  "schema": [
+   "Prepara un dizionario dei conteggi, vuoto.",
+   "Per ogni numero di nums aumenta di uno il suo conteggio.",
+   "Raccogli i numeri il cui conteggio finale è due, ciascuno una volta sola.",
+   "Restituisci la lista; l'ordine non viene controllato.",
+   "Non fidarti della garanzia del testo: un numero presente tre volte non va restituito."
+  ]
+ },
+ "func3": {
+  "domanda": "Cosa hanno di identico \"eat\", \"tea\" e \"ate\", che \"tan\" non ha? E se la stessa stringa compare due volte in strs, quante volte deve comparire nel suo gruppo?",
+  "idea": "Serve un'etichetta che sia uguale per tutti gli anagrammi e diversa per gli altri: le lettere rimesse in ordine con sorted. Un dizionario che va dall'etichetta al gruppo risolve tutto in una sola passata.",
+  "schema": [
+   "Comincia da un dizionario senza voci.",
+   "Per ogni stringa costruisci l'etichetta: le sue lettere ordinate, riunite in una sola stringa.",
+   "Se l'etichetta è nuova, crea il suo gruppo vuoto.",
+   "Aggiungi la stringa originale al gruppo, anche se ce n'è già una identica.",
+   "Restituisci la lista dei gruppi, senza le etichette."
+  ]
+ },
+ "func4": {
+  "domanda": "Se una riga è l'ultima del suo file può non avere l'a capo, mentre la riga corrispondente nell'altro file ce l'ha. Sono diverse? E fin dove arrivi se i file hanno lunghezze diverse?",
+  "idea": "Leggi i due file come liste di righe e accoppiale per posizione: zip si ferma da solo sul file più corto. Prima di confrontare, togli il carattere di a capo da entrambe, altrimenti compare nel messaggio e falsa il confronto.",
+  "schema": [
+   "Leggi le righe del primo file e quelle del secondo.",
+   "Accoppia le righe nello stesso posto, fermandoti al file più corto.",
+   "Di ogni coppia togli l'a capo finale.",
+   "Se i due testi differiscono, componi il messaggio con il numero di riga contato da 1.",
+   "Restituisci la lista dei messaggi in ordine di riga.",
+   "Il grader confronta le stringhe carattere per carattere: rispetta spazi, due punti e punto esclamativo del formato."
+  ]
+ },
+ "func5": {
+  "domanda": "Se il colore si trova solo in (10, 10) e (15, 20), perché la larghezza è 6 e non 5? E il punto in alto a sinistra del rettangolo è per forza un pixel di quel colore?",
+  "idea": "Il rettangolo è deciso da quattro numeri indipendenti: la x più piccola, la x più grande, la y più piccola e la y più grande fra i pixel del colore. La forma che quei pixel disegnano non conta.",
+  "schema": [
+   "Carica l'immagine con images.load.",
+   "Scorri tutte le righe e tutti i pixel, annotando le coordinate di quelli uguali a target_color.",
+   "Se non ne hai trovato nessuno, restituisci la quaterna di zeri.",
+   "Trova il minimo e il massimo delle x, poi delle y.",
+   "Larghezza e altezza sono la differenza tra massimo e minimo, più uno."
+  ]
+ },
+ "ex1": {
+  "domanda": "Qui la risposta è rovesciata: vero significa che il sottoinsieme non c'è. Se la ricerca si divide in due strade, per poter dire vero devono fallire tutte e due o ne basta una?",
+  "idea": "Ragiona sul primo elemento: un sottoinsieme valido o lo contiene o non lo contiene. La funzione può dire che non ne esiste nessuno solo quando lo dicono entrambe le chiamate sul resto della lista.",
+  "schema": [
+   "Se n è arrivato a zero, non esiste soluzione solo quando la somma rimasta non è nulla.",
+   "Altrimenti, se arr è vuota, di sicuro non esiste.",
+   "Chiedi la stessa cosa sul resto prendendo il primo elemento, con n calato di uno e s diminuita del suo valore.",
+   "Chiedila anche sul resto scartandolo, con n e s invariati.",
+   "Rispondi vero solo se entrambe le risposte sono vere.",
+   "Il grader controlla la ricorsione: niente funzioni annidate dentro ex1 per richiamare se stesse."
+  ]
+ },
+ "ex2": {
+  "domanda": "Per l'albero fatto di una sola foglia con valore 19, quale stringa deve uscire? Da dove arrivano i due cancelletti?",
+  "idea": "La stringa di un albero è il valore della radice, poi la stringa del sottoalbero sinistro, poi quella del destro, unite da virgole. Il caso di un figlio mancante produce il solo cancelletto, e così non devi mai controllare i figli prima di scendere.",
+  "schema": [
+   "Se il nodo è None, la sua stringa è il cancelletto.",
+   "Altrimenti ottieni la stringa del figlio sinistro.",
+   "Ottieni quella del figlio destro.",
+   "Unisci con virgole, in quest'ordine: valore del nodo scritto come testo, sinistra, destra.",
+   "Richiama la funzione anche sui figli None: il grader controlla la ricorsione anche su un albero di un solo nodo."
+  ]
+ }
+}

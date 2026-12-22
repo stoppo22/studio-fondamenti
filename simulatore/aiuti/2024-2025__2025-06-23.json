@@ -1,0 +1,81 @@
+{
+ "func1": {
+  "domanda": "Con la chiave 3 e la lettera q quale stringa si forma? E fra 'qqq' e 'uu', chi viene prima se l'ordine è alfabetico decrescente?",
+  "idea": "Ogni lettera di ogni lista produce una stringa a sé, quindi il risultato è un'unica lista piatta. La chiave dice solo quante volte ripetere; alla fine conta soltanto l'ordine alfabetico, non la chiave di provenienza.",
+  "schema": [
+   "Parti con una lista vuota.",
+   "Per ogni coppia numero e lista di lettere di D, scorri le lettere.",
+   "Aggiungi la lettera ripetuta tante volte quanto il numero.",
+   "Ordina tutto in senso alfabetico inverso e restituisci."
+  ]
+ },
+ "func2": {
+  "domanda": "Per l'elemento [] il risultato è 0 e per [[]] è 1: che cosa stai contando, le parentesi compresa quella esterna o solo quelle dentro?",
+  "idea": "Ogni lista contiene al massimo un'altra lista, quindi è una catena. Conti quante volte puoi entrare nel primo elemento prima di trovare la lista vuota, e ripeti per ogni posizione di L.",
+  "schema": [
+   "Prepara la lista dei risultati.",
+   "Per ogni elemento P di L azzera un contatore.",
+   "Finché P non è vuota, passa alla lista che contiene e aumenta il contatore.",
+   "Accoda il contatore ai risultati, nello stesso ordine di L.",
+   "Alla fine hai un numero per ogni posizione di L."
+  ]
+ },
+ "func3": {
+  "domanda": "In S ci sono spazi sparsi intorno alle virgole e maiuscole a caso: con 'ALIce' e 'ian', quale lettera controlli e in quale forma resta la parola?",
+  "idea": "Le minuscole servono solo per decidere: per vedere se l'iniziale è una vocale e per ordinare. Le parole in uscita restano scritte come in S, ripulite dagli spazi.",
+  "schema": [
+   "Spezza S sulle virgole.",
+   "Togli gli spazi ai bordi di ogni pezzo e ignora quelli vuoti.",
+   "Tieni i pezzi la cui iniziale, resa minuscola, è una vocale.",
+   "Ordina confrontando le versioni minuscole.",
+   "Restituisci le parole originali."
+  ]
+ },
+ "func4": {
+  "domanda": "Il valore restituito conta anche i doppioni, le righe del file no. Nell'esempio 'wOa' e 'wOA' quante parole sono nell'uno e nell'altro conteggio?",
+  "idea": "Porta tutto in minuscolo subito e riduci i separatori a uno solo. Hai così la lista completa, che ti dà il totale, e il suo insieme, da cui contare le parole diverse per ultima lettera.",
+  "schema": [
+   "Leggi l'intero file in minuscolo.",
+   "Sostituisci virgole e punti e virgola con spazi, poi spezza con split.",
+   "Il totale è la lunghezza di questa lista.",
+   "Sull'insieme delle parole conta quante finiscono con ciascuna lettera.",
+   "Scrivi le lettere dalla z alla a, con due punti, spazio, conteggio e a capo anche sull'ultima.",
+   "Restituisci il totale con i doppioni."
+  ]
+ },
+ "func5": {
+  "domanda": "Come distingui un gruppo 2x2 da un gruppo 1x2 guardando il pixel in alto a sinistra? E nell'ultima riga dell'immagine cosa rischi?",
+  "idea": "Un blocco 2x2 si riconosce dall'angolo in alto a sinistra, confrontandolo con il vicino a destra, quello sotto e quello in diagonale. Siccome non esistono gruppi più grandi, ogni blocco viene trovato una volta sola.",
+  "schema": [
+   "Carica file_in.",
+   "Scorri gli angoli possibili, escludendo l'ultima riga e l'ultima colonna.",
+   "Se il pixel non è nero e gli altri tre del quadratino sono uguali a lui, è un blocco.",
+   "Rendi neri tutti e quattro e conta uno.",
+   "Salva in file_out e restituisci il conteggio."
+  ]
+ },
+ "ex1": {
+  "domanda": "Un albero con la sola radice ha altezza 0: che valore deve allora restituire un figlio che non esiste, perché il conto torni?",
+  "idea": "Il livello scende come argomento e serve a scrivere gli asterischi; l'altezza risale come risultato. Un nodo ha per altezza uno più la maggiore dei figli, se attribuisci al figlio mancante il valore che fa dare zero alle foglie.",
+  "schema": [
+   "Usa una funzione ricorsiva che riceve nodo e livello.",
+   "Per un nodo mancante restituisci meno uno.",
+   "Scrivi nel nodo tanti asterischi quanto il livello.",
+   "Richiamala sui due figli col livello successivo.",
+   "L'altezza del nodo è quella del figlio più alto aumentata di uno.",
+   "ex1 parte dalla radice al livello zero; la ricorsione deve essere definita fuori da ex1."
+  ]
+ },
+ "ex2": {
+  "domanda": "Con L uguale a [['a','a'], ['b']] quante stringhe escono per k uguale a 1? E per k uguale a 0?",
+  "idea": "Le stringhe per L sono un carattere della prima sottolista davanti a ciascuna stringa ottenuta dal resto. Passa alla chiamata quante vocali restano da usare, e raccogli in un insieme per non avere doppioni.",
+  "schema": [
+   "Scrivi la funzione ricorsiva in modo che riceva le sottoliste rimaste e le vocali ancora richieste.",
+   "Finite le sottoliste, c'è la sola stringa vuota se le vocali richieste sono zero, altrimenti nessuna.",
+   "Per ogni carattere della prima sottolista calcola quante vocali resterebbero.",
+   "Richiamala sul resto e metti quel carattere davanti a ogni stringa ricevuta.",
+   "Unisci tutto in un insieme.",
+   "ex2 restituisce l'insieme ordinato in una lista."
+  ]
+ }
+}

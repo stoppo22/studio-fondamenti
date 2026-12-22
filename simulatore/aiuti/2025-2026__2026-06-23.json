@@ -1,0 +1,83 @@
+{
+ "func1": {
+  "domanda": "Due studenti con lo stesso totale: quale viene prima, Zara o Anna? E cosa deve contenere ogni elemento del risultato, il dizionario intero o solo due dati?",
+  "idea": "Prima trasforma ogni dizionario in una tupla con nome e totale, poi ordina le tuple con sorted. La chiave di ordinamento mette il totale cambiato di segno davanti al nome, così un solo ordine crescente vale per entrambe le regole.",
+  "schema": [
+   "Per ogni studente somma i voti di scores e aggiungi il bonus.",
+   "Forma la tupla con il nome e quel totale, in questo ordine.",
+   "Ordina le tuple per totale decrescente e, a parità, per nome crescente.",
+   "Restituisci la lista ordinata di tuple."
+  ]
+ },
+ "func2": {
+  "domanda": "Una stringa ripetuta due volte in lista1 e assente in lista2 quante volte deve uscire? E una presente in entrambe?",
+  "idea": "Conta solo la presenza, non le ripetizioni, quindi ragiona con due insiemi. Ti servono gli elementi che stanno nell'uno o nell'altro ma non in tutti e due, e alla fine li rimetti in ordine.",
+  "schema": [
+   "Trasforma le due liste in insiemi.",
+   "Prendi ciò che è solo nel primo e ciò che è solo nel secondo.",
+   "Riunisci i due gruppi.",
+   "Restituisci una lista in ordine alfabetico, con sorted."
+  ]
+ },
+ "func3": {
+  "domanda": "Una definizione di cinque parole esatte basta? E se per una lettera nessuna parola ha una definizione abbastanza lunga, quella chiave deve comparire con lista vuota?",
+  "idea": "Filtra prima e raggruppa poi: solo le coppie con definizione lunga almeno cinque parole creano chiavi e riempiono liste. Il conteggio delle parole si ottiene spezzando la definizione sugli spazi con split.",
+  "schema": [
+   "Inizia con un dizionario ancora senza chiavi.",
+   "Per ogni coppia conta le parole della definizione e scarta quelle sotto cinque.",
+   "Ricava la chiave: prima lettera della parola, minuscola.",
+   "Se la chiave non c'è, crea una lista vuota; poi aggiungi la parola così com'è.",
+   "Alla fine ordina ogni lista.",
+   "Restituisci il dizionario, senza chiavi per le lettere rimaste a zero."
+  ]
+ },
+ "func4": {
+  "domanda": "In \"Ciao\" la vocale maiuscola va contata, ma nel file di uscita la parola come va scritta? E Xyzzy va scritta anche se non ha vocali?",
+  "idea": "Per contare usa una versione minuscola della parola, per scrivere tieni l'originale. Calcola per ogni parola il numero di vocali, ordina per quel numero dall'alto e poi per parola, e solo dopo apri il file di uscita.",
+  "schema": [
+   "Leggi le parole da input_path, senza i caratteri di a capo.",
+   "Per ciascuna conta le vocali sulla versione minuscola.",
+   "Ordina per numero decrescente e, a parità, per parola.",
+   "Scrivi in output_path una riga per parola: parola, due punti, numero.",
+   "Restituisci quante parole hanno almeno una vocale, non quante vocali in totale.",
+   "Il grader confronta le righe intere: vai a capo dopo ognuna, ultima compresa, senza spazi in più."
+  ]
+ },
+ "func5": {
+  "domanda": "Due rettangoli di colori diversi si incrociano: quale colore resta nel punto di incontro? E se disegni il primo bordo prima di aver misurato tutti i colori, cosa può succedere alle misure?",
+  "idea": "Fai due fasi separate. Nella prima raccogli in un dizionario, per ogni colore, le estremità di riga e colonna leggendo l'immagine intatta; nella seconda disegni i bordi seguendo i colori in ordine crescente, che è il normale ordine delle tuple.",
+  "schema": [
+   "Leggi input_path con images.load.",
+   "Scorri tutti i pixel non neri e per ogni colore aggiorna riga minima e massima, colonna minima e massima.",
+   "Passa i colori in ordine crescente.",
+   "Per ciascuno colora le due righe estreme fra le colonne estreme, e le due colonne estreme fra le righe estreme.",
+   "Salva sempre in output_path, anche quando non ci sono colori.",
+   "Restituisci il numero di colori diversi.",
+   "Estremi compresi: un punto in meno sul bordo basta a far fallire il test."
+  ]
+ },
+ "ex1": {
+  "domanda": "Una foglia poco profonda con valore 100 e una più profonda con valore -5: quale coppia esce? E un nodo con un solo figlio conta come foglia?",
+  "idea": "Chiedi a ogni sottoalbero che esiste la sua coppia profondità e valore. Il padre sceglie la coppia più profonda, a parità quella col valore maggiore, e la sua profondità aumenta di uno salendo. Confrontare le tuple fa proprio questo.",
+  "schema": [
+   "Albero None: restituisci la coppia di due None.",
+   "Nodo senza figli: profondità zero e il suo valore.",
+   "Richiama la funzione soltanto sui figli presenti.",
+   "Fra le coppie ricevute prendi la massima: prima la profondità, poi il valore.",
+   "Restituisci quella coppia con la profondità aumentata di uno.",
+   "Non inventare coppie finte per i figli mancanti: con valori negativi vincerebbero."
+  ]
+ },
+ "ex2": {
+  "domanda": "In [1, [2, [3, 4], 5], 6] il 5 è a profondità dispari, ma il 3 e il 4 vanno tenuti. Se salti del tutto le sottoliste a profondità dispari, cosa perdi?",
+  "idea": "Si scende sempre in ogni sottolista; la parità di profondita decide solo se tenere gli interi che stanno a quel livello. Ciò che torna dalla chiamata interna va unito al risultato nel punto in cui hai incontrato la sottolista.",
+  "schema": [
+   "Parti da una lista nuova vuota.",
+   "Scorri gli elementi nell'ordine.",
+   "Se è una lista, richiama la funzione con profondita aumentata di uno e accoda tutti i suoi risultati.",
+   "Se è un intero e la profondita attuale è pari, aggiungilo.",
+   "L'elenco costruito è ciò che ex2 consegna.",
+   "La lista finale deve essere piatta e la ricorsione deve partire da ex2 o da una funzione esterna a ex2."
+  ]
+ }
+}

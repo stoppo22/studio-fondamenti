@@ -1,0 +1,76 @@
+{
+ "func1": {
+  "domanda": "Con bottom 0 e up 5, i valori 0 e 5 restano o si tolgono? E se riassegni il nome int_list a una nuova lista, il chiamante se ne accorge?",
+  "idea": "Decidi prima quali numeri sopravvivono, poi sovrascrivi il contenuto della stessa lista con quelli. Il numero dei rimossi è la differenza di lunghezza.",
+  "schema": [
+   "Annota quanto è lunga int_list.",
+   "Seleziona i valori compresi fra bottom e up, estremi inclusi, nel loro ordine.",
+   "Rimpiazza il contenuto di int_list con la selezione.",
+   "Restituisci quanti elementi mancano."
+  ]
+ },
+ "func2": {
+  "domanda": "Fra 'GoOd' e 'Bad' quale è minore? Il confronto fra stringhe tratta maiuscole e minuscole allo stesso modo?",
+  "idea": "Lavori solo sulle chiavi comuni. Per ognuna scegli il minore fra i due valori così come sono scritti e abbassa le maiuscole soltanto dopo la scelta.",
+  "schema": [
+   "Trova le chiavi presenti in entrambi i dizionari.",
+   "Per ciascuna confronta i due valori originali e prendi il minore.",
+   "Converti quello scelto in minuscolo.",
+   "Il risultato contiene solo le chiavi condivise."
+  ]
+ },
+ "func3": {
+  "domanda": "Da quale stringa arriva la B maiuscola in 'ABa'? Che posizioni confronti quando una stringa è più lunga dell'altra?",
+  "idea": "Confronti i caratteri di uguale posizione, fino alla fine della più corta, ignorando le maiuscole. Quando coincidono tieni il carattere com'è scritto nella stringa più corta.",
+  "schema": [
+   "Stabilisci quale fra str1 e str2 è la più corta.",
+   "Scorri le due stringhe in parallelo.",
+   "Se le versioni minuscole dei due caratteri sono uguali, aggiungi quello della più corta.",
+   "Restituisci la stringa costruita."
+  ]
+ },
+ "func4": {
+  "domanda": "Il numero restituito nell'esempio è 7: quali parole del file non sono contate, e perché? 'Cat' e 'cat' stanno nella stessa riga?",
+  "idea": "Filtra subito per lunghezza: il resto del lavoro riguarda solo quelle parole, ripetizioni comprese. Se le ordini tutte insieme ignorando le maiuscole, i gruppi per iniziale risultano già contigui e ordinati.",
+  "schema": [
+   "Leggi il file e spezzalo sugli spazi bianchi.",
+   "Tieni le parole lunghe esattamente length.",
+   "Ordinale per forma minuscola e, a parità, per forma originale.",
+   "Distribuiscile in righe secondo l'iniziale minuscola.",
+   "Scrivi una riga per iniziale, parole separate da spazio.",
+   "Restituisci quante parole della lunghezza richiesta hai trovato."
+  ]
+ },
+ "func5": {
+  "domanda": "Un quadrato in x 2 con lato 3 occupa fino a quale colonna? Quanto deve essere larga l'immagine per contenerlo esattamente?",
+  "idea": "Leggi prima tutte le forme, perché le dimensioni dell'immagine dipendono dalla più sporgente a destra e in basso. Un quadrato è un rettangolo con altezza uguale alla larghezza; disegni solo i quattro lati.",
+  "schema": [
+   "Trasforma ogni riga del file in una lista di interi, aggiungendo h uguale a w se manca.",
+   "La larghezza è il massimo di x più w, l'altezza il massimo di y più h.",
+   "Crea un'immagine nera di quelle dimensioni.",
+   "Nell'ordine del file, colora lato superiore e inferiore, poi sinistro e destro, fermandoti all'ultimo pixel interno.",
+   "Salva in output_imagefile.",
+   "Restituisci il numero di forme."
+  ]
+ },
+ "ex1": {
+  "domanda": "Quanti esiti ci sono con 2 dadi a 3 facce, e con 3 dadi? Che relazione c'è fra gli uni e gli altri?",
+  "idea": "Gli esiti di n dadi si ottengono mettendo ogni faccia del primo davanti a ogni esito dei restanti, che la chiamata più piccola ti restituisce. Scorrendo le facce in ordine crescente la lista nasce già ordinata.",
+  "schema": [
+   "Con un solo dado restituisci una tupla di un elemento per ogni faccia.",
+   "Altrimenti richiama la funzione con un dado in meno.",
+   "Per ogni faccia del primo dado e ogni esito ricevuto, componi la tupla più lunga.",
+   "Restituisci la lista."
+  ]
+ },
+ "ex2": {
+  "domanda": "Qui si spostano i sottoalberi o soltanto i numeri scritti nei due figli? Che cosa rimane al di sotto di ciascun figlio dopo lo scambio?",
+  "idea": "Ogni nodo chiede ai figli quanti scambi hanno fatto più in basso, poi controlla i propri due figli. Se servono, scambia solo i loro valori: i rami restano dove sono.",
+  "schema": [
+   "Un nodo assente conta zero scambi.",
+   "Richiama la funzione sui due figli e somma i risultati.",
+   "Se ci sono entrambi e il valore sinistro supera il destro, scambia i due valori e aggiungi uno.",
+   "Riporta al chiamante quanti scambi ci sono stati nel sottoalbero."
+  ]
+ }
+}

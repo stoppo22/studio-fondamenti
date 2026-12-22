@@ -1,0 +1,79 @@
+{
+ "func1": {
+  "domanda": "Se word sta dentro una stringa più lunga, quella va via lo stesso? E cosa succede se cancelli elementi mentre scorri la lista in avanti?",
+  "idea": "Contenere significa anche solo come pezzo. Per modificare la lista ricevuta senza saltare elementi puoi percorrere le posizioni dall'ultima alla prima: ciò che cancelli non sposta quelle ancora da vedere.",
+  "schema": [
+   "Ricorda quanti elementi ha string_list.",
+   "Scorri le posizioni partendo dal fondo.",
+   "Se la stringa in quella posizione contiene word, eliminala.",
+   "Restituisci di quanto si è accorciata la lista."
+  ]
+ },
+ "func2": {
+  "domanda": "Per una matricola ripetuta quale numero resta? E se confronti i numeri come testo, 9 risulta più grande o più piccolo di 27?",
+  "idea": "Converti il numero in intero appena lo leggi. Per ogni matricola conserva solo il più grande visto finora, confrontandolo con quello già presente nel dizionario.",
+  "schema": [
+   "Leggi il file riga per riga ed elimina l'a capo.",
+   "Separa numero e matricola sulla virgola.",
+   "Se la matricola è nuova, o il numero supera quello salvato, scrivilo.",
+   "Restituisci il dizionario con chiavi di testo e valori interi."
+  ]
+ },
+ "func3": {
+  "domanda": "Fra due stringhe lunghe uguali, per esempio 'mela' e 'pera', quale scrivi per prima? Gli a capo entrano nel conteggio finale?",
+  "idea": "Le lunghezze salgono, l'alfabeto scende. Un ordinamento invertito con la lunghezza cambiata di segno ottiene entrambe le cose in una volta.",
+  "schema": [
+   "Ordina listA per lunghezza crescente e, a parità, dalla stringa alfabeticamente maggiore.",
+   "Scrivi nel file una stringa per riga, con l'a capo finale.",
+   "Somma le lunghezze delle stringhe.",
+   "Restituisci la somma."
+  ]
+ },
+ "func4": {
+  "domanda": "In 'l'albero' quante parole escono dopo la pulizia? E quanto è lunga la parte prima del primo asterisco, sulla riga di una parola corta?",
+  "idea": "Trasforma ogni non lettera in spazio, abbassa tutto e conta. Ogni parola va allargata fino alla lunghezza di quella più lunga, poi uno spazio: così gli asterischi partono tutti dalla stessa colonna.",
+  "schema": [
+   "Costruisci il testo in minuscolo con spazi al posto dei caratteri non alfabetici.",
+   "Spezzalo in parole e conta le occorrenze.",
+   "Misura la parola più lunga.",
+   "In ordine alfabetico, completa ogni parola con spazi fino a quella misura.",
+   "Aggiungi uno spazio, gli asterischi e l'a capo.",
+   "Restituisci la stringa intera."
+  ]
+ },
+ "func5": {
+  "domanda": "Ruotando a destra, quale angolo dell'immagine originale arriva in alto a sinistra? Se era larga 4 e alta 2, quante righe ha dopo?",
+  "idea": "Ogni colonna originale diventa una riga della nuova immagine, letta dal basso verso l'alto, e le colonne si prendono da sinistra a destra. Le dimensioni si scambiano.",
+  "schema": [
+   "Misura altezza e larghezza di img.",
+   "Per ogni colonna, da sinistra, crea una riga.",
+   "Mettici i pixel di quella colonna dall'ultima riga alla prima.",
+   "Salva in output_file_name.",
+   "Restituisci la coppia nuova altezza e nuova larghezza."
+  ]
+ },
+ "ex1": {
+  "domanda": "I file di una stessa cartella vanno uniti in che ordine? E in un file con più righe, l'ultimo numero di una riga e il primo della successiva si toccano?",
+  "idea": "Risolvi una cartella alla volta: i file di testo propri formano la sua voce, le sottocartelle restituiscono i loro dizionari che aggiungi al tuo. Spezzare il contenuto sugli spazi bianchi ignora righe e spazi finali.",
+  "schema": [
+   "Esamina ogni nome presente in root, componendo il percorso con la barra.",
+   "Se è una cartella, richiama la funzione e fondi il risultato.",
+   "Se è un file .txt, tienilo da parte.",
+   "Ordina i nomi tenuti e converti in carattere ogni numero, nell'ordine di lettura.",
+   "Registra la voce solo se la cartella aveva file di testo.",
+   "Restituisci il dizionario, senza usare os.walk."
+  ]
+ },
+ "ex2": {
+  "domanda": "Con due soli numeri e due operatori, quante espressioni riesci a elencare? E perché lo stesso operatore può tornare due volte ma un numero no?",
+  "idea": "Un'espressione è un primo numero, un operatore e un'espressione fatta con i numeri rimasti. Il grader vuole solo quelle che usano tutti i numeri, anche se il testo parla di due o più.",
+  "schema": [
+   "Scrivi una funzione ricorsiva esterna a ex2.",
+   "Con un solo numero, l'unica espressione è quel numero come testo.",
+   "Per ogni numero toglilo dall'insieme e richiama la funzione sugli altri.",
+   "Combina il numero con ogni operatore e ogni espressione ricevuta.",
+   "Gli operatori restano sempre tutti disponibili.",
+   "Restituisci un insieme; ogni espressione usa tutti i numeri."
+  ]
+ }
+}

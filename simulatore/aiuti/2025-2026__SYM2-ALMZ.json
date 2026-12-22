@@ -1,0 +1,59 @@
+{
+ "func1": {
+  "domanda": "Una riga con tre parole, o con una sola, che fine fa? E se i due valori di una chiave sono 'cane' nel primo file e 'bue' nel secondo, quale viene scritto per primo?",
+  "idea": "La lettura di un file in dizionario serve due volte, quindi scrivila una volta sola come funzione. Poi tieni soltanto le chiavi comuni ai due dizionari e metti i due valori in ordine alfabetico prima di unirli.",
+  "schema": [
+   "Leggi un file riga per riga e spezza ogni riga con split, che gestisce spazi e tab.",
+   "Tieni la riga solo se ha esattamente due parole: la prima è la chiave, la seconda il valore.",
+   "Costruisci così un dizionario per ciascuno dei due file.",
+   "Per le chiavi presenti in entrambi ordina la coppia di valori e uniscila con il trattino.",
+   "Rendi al chiamante il dizionario delle fusioni."
+  ]
+ },
+ "func2": {
+  "domanda": "Fra un numero e l'altro ci sono virgole e un numero variabile di spazi. Se spezzi la riga solo sulla virgola, gli spazi avanzati disturbano la conversione in intero?",
+  "idea": "Ogni riga diventa una lista di interi, e il modo in cui Python stampa una lista è già il formato richiesto, con parentesi quadre, virgola e spazio. Mentre leggi sommi anche quanti elementi ha ogni riga.",
+  "schema": [
+   "Apri il file in ingresso e scorri le righe.",
+   "Spezza ogni riga sulla virgola e converti ogni pezzo in intero.",
+   "Aggiungi la lunghezza della riga al totale.",
+   "Scrivi nel file di uscita la lista convertita in testo, seguita da un a capo.",
+   "Restituisci il numero totale di elementi, non di righe."
+  ]
+ },
+ "func3": {
+  "domanda": "Basta che una parola contenga uno solo dei caratteri di chars, o servono tutti? E una parola lunga esattamente length entra?",
+  "idea": "Sono due filtri indipendenti, lunghezza e presenza di almeno un carattere, seguiti da un ordinamento con due chiavi. La stessa lista finale va sia restituita sia scritta su file.",
+  "schema": [
+   "Leggi tutto il testo di file_in e ricavane le parole.",
+   "Tieni quelle lunghe almeno length.",
+   "Fra queste, quelle che hanno almeno uno dei caratteri di chars.",
+   "Ordina per lunghezza decrescente e poi alfabeticamente.",
+   "Scrivi le parole in file_out separate da un solo spazio.",
+   "Restituisci la lista; scrivere il file non basta."
+  ]
+ },
+ "func4": {
+  "domanda": "Nell'output compare +322.7 con il suo segno. Se converti subito le stringhe in float, lo ritrovi quando le riscrivi? E quante cifre ha -23.5?",
+  "idea": "Conserva i numeri come le stringhe lette dal file e usa la conversione in float soltanto dentro la chiave di ordinamento. La prima parte della chiave conta le cifre, escludendo segno e punto, cambiata di segno.",
+  "schema": [
+   "Leggi il file e spezzalo sugli spazi, lasciando i pezzi come testo.",
+   "Per ogni pezzo conta i caratteri che sono cifre con isdigit.",
+   "Ordina per numero di cifre decrescente e, a parità, per valore numerico crescente.",
+   "Scrivi i pezzi originali in textfile_out separati da virgola e spazio.",
+   "Il risultato è il numero dei valori presenti nel file."
+  ]
+ },
+ "func5": {
+  "domanda": "Nell'esempio, con una matrice 3 per 4, quante righe ha il risultato? L'elemento in alto a sinistra del risultato da quale angolo dell'originale arriva?",
+  "idea": "La riflessione sulla diagonale secondaria scambia righe e colonne e le percorre entrambe al contrario. La riga numero zero del risultato è l'ultima colonna dell'originale letta dal basso verso l'alto.",
+  "schema": [
+   "Trasforma ogni riga del file in una riga di interi.",
+   "Calcola quante righe e quante colonne ha.",
+   "Per ogni colonna dell'originale, partendo dall'ultima, crea una riga nuova.",
+   "Riempila prendendo da quella colonna gli elementi dal basso verso l'alto.",
+   "Restituisci la lista delle righe nuove.",
+   "Controlla le dimensioni su una matrice non quadrata."
+  ]
+ }
+}
