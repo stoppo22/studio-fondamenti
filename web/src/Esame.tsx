@@ -300,9 +300,10 @@ export default function Esame({ sid }: { sid: string }) {
     setVista({ percorso })
   }
 
-  function vaiARiga(riga: number) {
+  function vaiARiga(riga: number, scelta?: monaco.Range) {
     void apri('program.py').then(() => {
       editor.current!.setPosition({ lineNumber: riga, column: programma.current!.getLineMaxColumn(Math.min(riga, programma.current!.getLineCount())) })
+      if (scelta) editor.current!.setSelection(scelta)
       editor.current!.revealLineInCenter(riga)
       editor.current!.focus()
     })
@@ -312,13 +313,9 @@ export default function Esame({ sid }: { sid: string }) {
     const testo = programma.current?.getValue() ?? ''
     const riga = rigaCorpo(testo, id)
     if (riga) {
-      vaiARiga(riga)
       // `pass` selezionato: scrivendo lo si sostituisce
-      if (soloPass(testo, id)) {
-        const m = programma.current!.findNextMatch('\\bpass\\b', { lineNumber: riga, column: 1 }, true, true, null, false)
-        if (m && m.range.startLineNumber >= riga) setTimeout(() => editor.current?.setSelection(m.range))
-      }
-      return
+      const m = soloPass(testo, id) && programma.current!.findNextMatch('\\bpass\\b', { lineNumber: riga, column: 1 }, true, true, null, false)
+      return vaiARiga(riga, m && m.range.startLineNumber >= riga ? m.range : undefined)
     }
     alFuoco()
     setAvviso(`In program.py non trovo più la funzione ${id}.`)

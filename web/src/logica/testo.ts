@@ -60,6 +60,9 @@ const continua = (prima: string, riga: string) =>
   !/[.!?:;]$/.test(prima) && !PUNTO.test(riga) && !codiceCerto(riga.trim())
   && !/^\s*[\p{L}_]\w*\s*(\([^)]*\))?\s*:\s/u.test(riga)
 
+/** La frase resta in sospeso: virgola, articolo o preposizione a fine riga. */
+const sospesa = (p: string) => /,$|\s(e|o|di|a|da|in|con|per|il|la|lo|i|gli|le|un|una|che|del|della|dei)$/i.test(p)
+
 type Riga = { testo: string; tipo: Tipo; unita: boolean }
 
 function paragrafo(righe: string[]): Riga[] {
@@ -82,7 +85,7 @@ function paragrafo(righe: string[]): Riga[] {
       tipo = 'prosa'
       // si ricompone solo ciò che era andato a capo nel file
       const p = prima.testo.trim()
-      unita = /,$|\s(e|o|di|a|da|in|con|per|il|la|lo|i|gli|le|un|una|che|del|della|dei)$/i.test(p)
+      unita = sospesa(p)
         || p.length >= 45 && !/^\p{Lu}\p{Ll}/u.test(t)
     } else tipo = prosaDaSola(testo) ? 'prosa' : 'codice'
     aperte = tipo === 'codice' ? Math.max(0, aperte + sbilancio(t)) : 0
@@ -106,8 +109,11 @@ function paragrafo(righe: string[]): Riga[] {
     const gruppo = res.slice(i, j)
     const tipo: Tipo = gruppo.some((r) => r.tipo === 'disegno') ? 'disegno' : gruppo.some((r) => r.tipo === 'prosa') ? 'prosa' : 'codice'
     gruppo.forEach((r, k) => {
-      // la riga rientrata sotto un punto ne continua la frase
-      if (tipo === 'prosa' && k && rientroDi(r.testo) > margine && continua(gruppo[k - 1].testo.trim(), r.testo)) r.unita = true
+      // la riga rientrata sotto un punto ne continua la frase, ma dopo una riga corta è di solito una voce a sé
+      if (k && !PUNTO.test(r.testo)) {
+        const p = gruppo[k - 1].testo.trim()
+        r.unita = tipo === 'prosa' && !/\s=\s/.test(r.testo) && continua(p, r.testo) && (sospesa(p) || p.length >= 60 || /^\s*\(/.test(r.testo))
+      }
       r.tipo = tipo
     })
     i = j
@@ -119,7 +125,7 @@ function paragrafo(righe: string[]): Riga[] {
 export function senzaTitolo(testo: string, id: string): string {
   const [, nome, n] = /^([a-z]+)(\d+)$/i.exec(id) ?? []
   if (!nome) return testo
-  const titolo = new RegExp(`^[ \\t]*${nome}[ \\t.]*${n}[ \\t]*[:–-]?[ \\t]*\\(?\\d+([.,]\\d+)?([ \\t]*\\+[ \\t]*\\d+)*[ \\t]*(punti|punto|points|pt)\\b\\)?[ \\t]*[.:;–-]?[ \\t]*`, 'im')
+  const titolo = new RegExp(`^[ \\t]*${nome}[ \\t.]*${n}[ \\t]*[:–—-]?[ \\t]*\\(?\\d+([.,]\\d+)?([ \\t]*\\+[ \\t]*\\d+)*[ \\t]*(punti|punto|points|pt)\\b\\)?[ \\t]*[.:;–—-]?[ \\t]*`, 'im')
   return testo.replace(titolo, '').replace(/^(\s*\n)+/, '')
 }
 

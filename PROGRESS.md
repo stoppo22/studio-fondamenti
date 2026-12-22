@@ -19,14 +19,23 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
 - Motore integrato: 31 test verdi, stesso voto di `grade.py` su 117 coppie prova/soluzione.
   47 prove verificate, 23 nel formato attuale. Si può già studiare con `apri` e `vota`.
 
+- **Fase 1 chiusa (tag `fase-1`).** Interfaccia Prove, Esame, Report; critico passato, 19 difetti trovati e corretti.
+  Verificato: 36 test del motore, 38 dell'interfaccia; 35 file risolti del 2025-26 con lo stesso voto di `grade.py`
+  a mano; due simulazioni complete nel browser (ripresa, server spento, due schede, terminale, ciclo infinito).
+
 ## In corso
-- Interfaccia in `web/`, incarico in `incarichi/fase1-interfaccia.md`, affidata a un builder.
+- Niente.
 
 ## Prossimo passo
-- Verificare l'interfaccia: build, test, simulazione completa nel browser con chiusura e ripresa.
-- Poi critico, correzioni, tag `fase-1`.
+- Fase 2, "capire gli errori": confronto dei risultati, immagini affiancate, passo passo, albero delle chiamate,
+  aiuti in 3 livelli scritti prima, soluzione ufficiale dopo la consegna. Vedi `PLAN.md`.
+- Lavorare in un worktree: lo studente usa `web/dist` e `simulatore/` di questa cartella mentre studia.
 
 ## Note
-- Test in due gruppi paralleli, circa 55 s: `tests/test_fedelta.py tests/test_catalogo.py` e gli altri tre.
-- Da tenere sigillate per gennaio: `2026-07-22`, `2026-06-23`, `2026-04-08-ALMZ`. L'app non le blocca ancora.
-- Limite noto: un processo che chiama `setsid()` sfugge alla chiusura del gruppo.
+- Avvio: `uv run simulatore`. Dopo modifiche a `web/src`: `cd web && npm run build`.
+- Test in tre gruppi paralleli: `test_fedelta`+`test_sessioni`, `test_catalogo`+`test_server`, `test_runner`. `cd web && npx vitest run`.
+- Prove da tenere per le ultime simulazioni: `2026-07-22`, `2026-06-23`, `2026-04-08-ALMZ` (`DA_TENERE` in `web/src/Avvio.tsx`).
+- `dati/` è dello studente: per provare usare `SIMULATORE_DATI` in una cartella temporanea.
+- Limiti noti: un processo che chiama `setsid()` sfugge alla chiusura del gruppo; un ciclo infinito costa circa 25 s alla consegna;
+  in 3 testi (`2025-09-15`, `2025-04-02`, `2026-07-22`, func4) alcune righe di file dati appaiono come prosa.
+- Non provati: VoiceOver, `⌘1-7` in Chrome normale (alternativa sempre attiva: `⌃1-7`).

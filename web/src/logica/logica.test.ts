@@ -139,6 +139,12 @@ describe('testo dell’esercizio per paragrafo', () => {
     expect(tipi('    Il file contiene due righe:\nuno due tre\nquattro')).toEqual(['prosa', 'codice'])
     expect(senzaTitolo('Func 4: 4+3 punti\nResto', 'func4')).toBe('Resto')
   })
+  it('sotto un punto, le voci a sé restano su righe loro', () => {
+    const t = '- quanti: numero di pezzi nella scatola iniziale\n  scatola iniziale = [1, 2, 3]\n- "GIRA k" se k > 0: gira k pezzi\n           se k < 0: li rimette\n- cerca nel testo tutte le parole che cominciano con la stessa\n  lettera'
+    expect(blocchi(t).map((b) => 'testo' in b && b.testo)).toEqual([
+      '- quanti: numero di pezzi nella scatola iniziale', 'scatola iniziale = [1, 2, 3]', '- "GIRA k" se k > 0: gira k pezzi',
+      'se k < 0: li rimette', '- cerca nel testo tutte le parole che cominciano con la stessa lettera'])
+  })
   it('ricompone le frasi andate a capo nel file', () => {
     expect(blocchi('Moltiplica tra loro i coefficienti di ogni tipo contro\nogni tipo del difensore.')).toHaveLength(1)
   })
@@ -146,6 +152,7 @@ describe('testo dell’esercizio per paragrafo', () => {
     expect(senzaTitolo('Func 1: 2 punti\n\nScrivi.', 'func1')).toBe('Scrivi.')
     expect(senzaTitolo(' ex2: 6 punti\nScrivi.', 'ex2')).toBe('Scrivi.')
     expect(senzaTitolo('Ex 1: 7 punti - albero binario', 'ex1')).toBe('albero binario')
+    expect(senzaTitolo('Func 1: 2 punti — Combo', 'func1')).toBe('Combo')
     expect(senzaTitolo('Scrivi func1.', 'func1')).toBe('Scrivi func1.')
   })
 })
