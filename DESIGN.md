@@ -104,7 +104,7 @@ messaggio del grader; i pulsanti delle fasi successive non compaiono finché non
 | Nessuna sessione | "Non hai ancora fatto prove. Comincia dalla prima della lista." |
 | Salvataggio | "Salvato alle 10:24", "Salvataggio…", "Non salvato: riprovo tra 3 s" in `--ko` |
 | Server spento | avviso sotto il regolo; il codice resta nel browser e si salva al ritorno |
-| Esecuzione | "In esecuzione, 4 s" e "Interrompi" |
+| Esecuzione | "In esecuzione, 4 s"; si continua a scrivere, l'esito arriva nella linguetta Test |
 | Timeout | "test_func3_2 non finisce entro 10 s. Gli altri test sono stati rieseguiti uno alla volta." |
 | Errore di sintassi | tipo, riga e collegamento che porta il cursore lì; tutti i test non eseguiti |
 | Dati mancanti | "Compila nome, cognome e matricola: senza, il voto è zero", anche prima di consegnare |
