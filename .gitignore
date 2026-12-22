@@ -1,0 +1,9 @@
+materiale/
+dati/
+.venv/
+node_modules/
+web/dist/
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/
