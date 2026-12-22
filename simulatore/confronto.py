@@ -451,6 +451,11 @@ def _titolo(mio, atteso, chiamate) -> str:
     return "Valore controllato"
 
 
+def _solo_vero(atteso, chiamate) -> bool:
+    """Il grader ha controllato una condizione sua (check(x == y, True)): da sola non dice niente."""
+    return bool(atteso) and atteso["t"] == "bool" and all(c["atteso"] and c["atteso"]["t"] != "bool" for c in chiamate)
+
+
 def _valore_mio(atteso, chiamate):
     for c in chiamate:
         for mio, suo in [(c["risultato"], c["atteso"]), *((m["mio"], m["atteso"]) for m in c["modificati"])]:
@@ -465,13 +470,16 @@ def _parti(p: _Parti, stato, s, e, chiamate):
     for c in miei:
         uguale = ok or c["ok"]
         if c["tipo"] == "valore":
-            p.valore(_titolo(c["mio"], c["atteso"], chiamate), c["mio"], c["atteso"], uguale)
+            if not (uguale and _solo_vero(c["atteso"], chiamate)):
+                p.valore(_titolo(c["mio"], c["atteso"], chiamate), c["mio"], c["atteso"], uguale)
         else:
             p.file({**c, "da_grader": True}, c["mio"], c["atteso"], uguale, p.sim)
     for i, c in enumerate(suoi):
         if i < len(miei) or ok:
             continue
         if c["tipo"] == "valore":
+            if _solo_vero(c["atteso"], chiamate):
+                continue
             mio = _valore_mio(c["atteso"], chiamate)  # il grader si è fermato prima di guardarlo
             p.valore(_titolo(None, c["atteso"], chiamate), mio, c["atteso"], canonico(mio) == canonico(c["atteso"]))
             continue

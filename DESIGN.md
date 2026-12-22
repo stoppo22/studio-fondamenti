@@ -116,7 +116,7 @@ Sotto, un cursore a tutta larghezza con "Passo 41 di 230" e i pulsanti Inizio, I
 Albero delle chiamate: elenco rientrato, una riga per chiamata, `ex1(nodo 5) = 13`; quella attiva ha la barra `--ink`, le future
 non si vedono ancora, quella che ha sollevato l'eccezione è `--ko` col tratteggio. Clic su una chiamata porta al suo primo passo.
 Oltre 200 chiamate i rami già finiti si chiudono da soli.
-Albero dei dati: SVG, nodi con bordo `--linea` ad angoli vivi, archi di 1 px. Nodo corrente: fondo `--ink`, testo `--alto`. Un figlio solo
+Albero dei dati: SVG, nodi con bordo e archi `--tenue` di 1 px, angoli vivi. Nodo corrente: fondo `--ink`, testo `--alto`. Un figlio solo
 resta a sinistra o a destra come nel dato. Nel confronto i nodi diversi hanno fondo `--kof` o `--okf`.
 
 **Soluzione.** Due colonne: "La tua" e "Ufficiale", stesso codice 14/21, scorrono da sole. Sopra, se ci sono, "Altra soluzione 1, 2".

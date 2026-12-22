@@ -7,6 +7,7 @@ import { applica } from './tema'
 import Prove from './Prove'
 import Esame from './Esame'
 import Report from './Report'
+import Analisi from './Analisi'
 
 applica()
 
@@ -17,9 +18,10 @@ function App() {
     addEventListener('popstate', cambia)
     return () => removeEventListener('popstate', cambia)
   }, [])
-  const [, schermata, id] = percorso.split('/')
+  const [, schermata, id, test, linguetta] = percorso.split('/')
   if (schermata === 'esame' && id) return <Esame key={id} sid={id} />
   if (schermata === 'report' && id) return <Report key={id} sid={id} />
+  if (schermata === 'analisi' && id && test) return <Analisi key={id} sid={id} test={test} linguetta={linguetta} />
   return <Prove />
 }
 

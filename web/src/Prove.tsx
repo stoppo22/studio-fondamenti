@@ -39,9 +39,10 @@ export default function Prove() {
 
   const prove = dati?.prove ?? []
   const sessioni = dati?.sessioni ?? []
-  const inCorso = sessioni.find((s) => s.stato === 'in_corso')
+  const inCorso = sessioni.find((s) => s.stato === 'in_corso' && !s.esercizio)
+  const esercizi = sessioni.filter((s) => s.stato === 'in_corso' && s.esercizio)
   const perId = new Map(prove.map((p) => [p.id, p]))
-  const fatte = (id: string) => sessioni.filter((s) => s.prova_id === id && s.stato === 'consegnata')
+  const fatte = (id: string) => sessioni.filter((s) => s.prova_id === id && s.stato === 'consegnata' && !s.esercizio)
   const viste = new Set(sessioni.map((s) => s.prova_id))
 
   const elenco = prove
@@ -60,7 +61,7 @@ export default function Prove() {
     const parti = []
     if (inCorso?.prova_id === p.id) parti.push('in corso')
     else if (mie.length) parti.push(`fatta il ${data(mie[0].consegnata!)}`)
-    else if (viste.has(p.id)) parti.push('abbandonata')
+    else if (sessioni.some((s) => s.prova_id === p.id && !s.esercizio)) parti.push('abbandonata')
     else parti.push(DA_TENERE.includes(p.id) ? 'da tenere per le ultime simulazioni' : 'da fare')
     const gemella = p.simili.find((s) => fatte(s.prova_id).length) ?? p.simili.find((s) => viste.has(s.prova_id))
     if (gemella) parti.push(`ricalca ${nomeProva(gemella.prova_id)}, già ${fatte(gemella.prova_id).length ? 'fatta' : 'vista'}`)
@@ -96,21 +97,28 @@ export default function Prove() {
       {avvio.nodo}
       {inCorso && (
         <section className="in-corso" aria-label="Prova in corso">
-          <p><b>In corso: {nomeProva(inCorso.prova_id)}</b> restano {durata(inCorso.durata_s - inCorso.trascorso_s)}</p>
+          <p><b>In corso: {nomeProva(inCorso.prova_id)}</b> restano {durata(inCorso.durata_s! - inCorso.trascorso_s)}</p>
           <button className="primario" onClick={() => vai(`/esame/${inCorso.id}`)}>Riprendi</button>
           <button onClick={() => setAbbandono(true)}>Abbandona</button>
         </section>
       )}
+      {esercizi.map((s) => (
+        <section key={s.id} className="in-corso" aria-label={`Esercizio in corso: ${s.esercizio}`}>
+          <p><b>Esercizio in corso: {s.esercizio}</b> di {nomeProva(s.prova_id)}, {durata(s.trascorso_s)} trascorse</p>
+          <button onClick={() => vai(`/esame/${s.id}`)}>Riprendi</button>
+        </section>
+      ))}
       {dati && !sessioni.length && <p className="tenue">Non hai ancora fatto prove. Comincia da una qualsiasi, tranne le tre da tenere per le ultime simulazioni.</p>}
       {sessioni.some((s) => s.stato === 'consegnata') && (
         <details className="consegne">
-          <summary>Prove consegnate</summary>
+          <summary>Consegnate</summary>
           <ul>
             {sessioni.filter((s) => s.stato === 'consegnata').map((s) => (
               <li key={s.id}>
                 <button className="link" onClick={() => vai(`/report/${s.id}`)}>
                   {nomeProva(s.prova_id)}, {data(s.consegnata!)}
-                  {s.esito && `, ${numero(votoEsame(s.esito, senzaDati(s.esito, perId.get(s.prova_id)?.soglia ?? 18)))} punti`}
+                  {s.esercizio && `, ${s.esercizio}`}
+                  {s.esito && `, ${numero(s.esercizio ? s.esito.totale : votoEsame(s.esito, senzaDati(s.esito, perId.get(s.prova_id)?.soglia ?? 18)))} punti`}
                 </button>
               </li>
             ))}

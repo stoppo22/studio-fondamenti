@@ -3,8 +3,8 @@ import type { Test } from './api'
 import { numero } from './logica/formato'
 import { scegli, scelta, type Scelta } from './tema'
 
-export function vai(percorso: string) {
-  history.pushState(null, '', percorso)
+export function vai(percorso: string, sostituisci = false) {
+  history[sostituisci ? 'replaceState' : 'pushState'](null, '', percorso)
   dispatchEvent(new PopStateEvent('popstate'))
 }
 

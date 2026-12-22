@@ -1,4 +1,6 @@
 import { useEffect, useReducer, useRef, useState, type KeyboardEvent as TastoReact, type PointerEvent } from 'react'
+import Aiuti from './Aiuti'
+import Confronto from './Confronto'
 import { api, ErroreApi, nomeProva, posta, urlFile, type FileLavoro, type Prova, type Sessione, type SessioneConCodice, type Esito } from './api'
 import { Coda } from './logica/coda'
 import { messiDaParte } from './logica/copie'
@@ -73,7 +75,9 @@ export default function Esame({ sid }: { sid: string }) {
   const editor = useRef<monaco.editor.IStandaloneCodeEditor>(null)
   const programma = useRef<monaco.editor.ITextModel>(null)
   const coda = useRef<Coda>(null)
-  const orologio = useRef({ trascorso: 0, alle: Date.now(), durata: 10800 })
+  // durata null = esercizio: il tempo si conta ma non scade
+  const orologio = useRef<{ trascorso: number; alle: number; durata: number | null }>({ trascorso: 0, alle: Date.now(), durata: 10800 })
+  const soloEsercizio = useRef<string | null>(null)
   const apertoRef = useRef<string | null>(null)
   const ids = useRef<string[]>([])
   const battendo = useRef(false)
@@ -82,13 +86,12 @@ export default function Esame({ sid }: { sid: string }) {
   const vistaRef = useRef('program.py')
   const idScheda = useRef('')
   const interrotto = useRef(false)
+  const [giro, setGiro] = useState(0)
   const statoEditor = useRef<monaco.editor.ICodeEditorViewState | null>(null)
 
-  /** Secondi rimasti: tra un battito e l'altro scorre in locale, al massimo 90 s (oltre, il server non li conta). */
-  const rimasto = () => {
-    const o = orologio.current
-    return o.durata - o.trascorso - Math.min(90, (Date.now() - o.alle) / 1000)
-  }
+  /** Secondi passati: tra un battito e l'altro scorre in locale, al massimo 90 s (oltre, il server non li conta). */
+  const passato = () => orologio.current.trascorso + Math.min(90, (Date.now() - orologio.current.alle) / 1000)
+  const rimasto = () => (orologio.current.durata ?? Infinity) - passato()
   /** Sostituisce solo il pezzo cambiato: cursore e annullamento restano. */
   function sostituisci(testo: string) {
     const m = programma.current!
@@ -120,8 +123,8 @@ export default function Esame({ sid }: { sid: string }) {
     try {
       // prima della consegna automatica l'ultimo testo dev'essere sul server
       if (rimasto() < 10) await Promise.race([coda.current.salva(), dopo(4000)])
-      const r = await posta<{ trascorso_s: number; durata_s: number; stato: Sessione['stato']; versione?: number }>(
-        `/sessioni/${sid}/battito`, { esercizio: apertoRef.current })
+      const r = await posta<{ trascorso_s: number; durata_s: number | null; stato: Sessione['stato']; versione?: number }>(
+        `/sessioni/${sid}/battito`, { esercizio: soloEsercizio.current ?? apertoRef.current })
       orologio.current = { trascorso: r.trascorso_s, durata: r.durata_s, alle: Date.now() }
       collegato(true)
       if (r.stato === 'consegnata') { dimenticaLancio(sid); vai(`/report/${sid}`) }
@@ -159,6 +162,7 @@ export default function Esame({ sid }: { sid: string }) {
         if (!vivo) return
         document.title = nomeProva(prova.id)
         ids.current = prova.esercizi.map((e) => e.id)
+        soloEsercizio.current = sessione.esercizio
         orologio.current = { trascorso: sessione.trascorso_s, durata: sessione.durata_s, alle: Date.now() }
         const c = new Coda({
           invia: (codice, versione) => api(`/sessioni/${sid}/codice`, { metodo: 'PUT', corpo: { codice, versione }, attesa: 10000 })
@@ -236,6 +240,7 @@ export default function Esame({ sid }: { sid: string }) {
     })
     const prima = sessionStorage.getItem(`vista.${sid}`)
     if (prima) ed.restoreViewState(JSON.parse(prima))
+    else if (soloEsercizio.current) vaiAEsercizio(soloEsercizio.current)
     segui()
     ed.focus()
     void batti()
@@ -258,7 +263,9 @@ export default function Esame({ sid }: { sid: string }) {
     editor.current?.updateOptions({ readOnly: bloccato || vista.percorso !== 'program.py', fontSize: corpo, lineHeight: Math.round(corpo * 1.5) })
   }, [bloccato, vista, corpo, dati])
 
-  const esercizio = dati?.prova.esercizi.find((e) => e.id === aperto) ?? dati?.prova.esercizi[0]
+  const solo = dati?.sessione.esercizio ?? null
+  const miei = dati?.prova.esercizi.filter((e) => !solo || e.id === solo) ?? []
+  const esercizio = miei.find((e) => e.id === aperto) ?? miei[0]
 
   const aggiornaFile = () => api<FileLavoro[]>(`/sessioni/${sid}/file`).then(setFile, () => {})
   useEffect(() => { if (dati) void aggiornaFile() }, [esercizio?.id])
@@ -326,6 +333,8 @@ export default function Esame({ sid }: { sid: string }) {
     setInEsecuzione(Date.now())
     setSotto('test')
     apriSotto()
+    // in esercizio sotto ci sta il confronto: serve spazio (non si ricorda, il divisore resta libero)
+    if (soloEsercizio.current) setAltezza((a) => Math.max(a, Math.round(innerHeight * 0.4)))
     setAvviso('')
     setNota('')
     interrotto.current = false
@@ -334,8 +343,9 @@ export default function Esame({ sid }: { sid: string }) {
       const codice = coda.current.testo
       if (interrotto.current) return setNota('Esecuzione interrotta.')
       const esito = await posta<Esito>(`/sessioni/${sid}/esegui`)
-      const nuovo = { esito, nonSvolti: [...nonSvolti(codice, esito.test, ids.current)] }
+      const nuovo = { esito, nonSvolti: [...nonSvolti(codice, esito.test, soloEsercizio.current ? [soloEsercizio.current] : ids.current)] }
       setLancio(nuovo)
+      setGiro((g) => g + 1)
       salvaLancio(sid, nuovo)
       void aggiornaFile()
     } catch (e) {
@@ -369,6 +379,17 @@ export default function Esame({ sid }: { sid: string }) {
     }
   }
 
+  // in un esercizio "Ho finito" non chiede conferma
+  function consegnaChiesta() {
+    if (!soloEsercizio.current) return setConsegna({})
+    if (consegna?.da === undefined) void consegnaOra()
+  }
+
+  async function analizza(test: string) {
+    await coda.current?.salva()
+    vai(`/analisi/${sid}/${test}/passo`)
+  }
+
   function terminale() {
     const dentro = document.activeElement?.closest('.terminale')
     if (dentro) return editor.current?.focus()
@@ -384,7 +405,7 @@ export default function Esame({ sid }: { sid: string }) {
     let azione: (() => void) | undefined
     if (e.metaKey && e.key.toLowerCase() === 's') azione = () => void coda.current?.salva()
     else if (finestra) return
-    else if (e.metaKey && e.key === 'Enter') azione = e.shiftKey ? () => setConsegna({}) : () => void lanciaGrade()
+    else if (e.metaKey && e.key === 'Enter') azione = e.shiftKey ? consegnaChiesta : () => void lanciaGrade()
     else if ((e.metaKey || e.ctrlKey) && cifra) {
       const id = ids.current[Number(cifra) - 1]
       if (id) azione = () => vaiAEsercizio(id)
@@ -416,13 +437,13 @@ export default function Esame({ sid }: { sid: string }) {
   const codice = programma.current?.isDisposed() === false ? programma.current.getValue() : ''
   const esito = lancio?.esito
   const saltati = new Set(lancio?.nonSvolti)
-  const resta = dati ? rimasto() : null
+  const resta = dati && !solo ? rimasto() : null
   const c = coda.current
   const severi = esito && puntiEsame(esito)
   const voto = esito && votoEsame(esito, false)
   const nonEseguiti = !!esito && esito.test.every((t) => t.stato === 'non_eseguito')
   const daParte = dati ? messiDaParte(localStorage, sid, c?.testo ?? '', idScheda.current) : []
-  const segmenti = (dati?.prova.esercizi ?? []).map((e) => {
+  const segmenti = miei.map((e) => {
     const test = esito?.test.filter((t) => t.esercizio === e.id) ?? []
     const eseguito = test.some((t) => t.stato !== 'non_eseguito') && !saltati.has(e.id)
     return { id: e.id, massimo: e.massimo, presi: eseguito ? (severi!.get(e.id) ?? 0) : null }
@@ -448,10 +469,10 @@ export default function Esame({ sid }: { sid: string }) {
   return (
     <div className="schermata">
       <header className="testa">
-        <Regolo esercizi={segmenti} soglia={dati?.prova.soglia ?? 18} aperto={esercizio?.id ?? null} scegli={vaiAEsercizio} tasto="⌃" />
-        <div className={`ora${resta !== null && resta < 300 ? ' ultimi' : resta !== null && resta < 900 ? ' poco' : ''}`} role="timer" aria-label="Tempo rimasto">
-          <b>{resta === null ? '' : durata(Math.ceil(resta))}</b>
-          <span>{!dati ? '' : esito ? `${punti(voto!)} su ${numero(esito.massimo)}, soglia ${numero(dati.prova.soglia)}` : `${punti(dati.prova.massimo)}, soglia ${numero(dati.prova.soglia)}`}</span>
+        <Regolo esercizi={segmenti} soglia={solo ? Infinity : dati?.prova.soglia ?? 18} aperto={esercizio?.id ?? null} scegli={vaiAEsercizio} tasto="⌃" />
+        <div className={`ora${resta !== null && resta < 300 ? ' ultimi' : resta !== null && resta < 900 ? ' poco' : ''}`} role="timer" aria-label={solo ? 'Tempo trascorso' : 'Tempo rimasto'}>
+          <b>{!dati ? '' : solo ? durata(Math.floor(passato())) : durata(Math.ceil(resta!))}</b>
+          <span>{!dati ? '' : solo ? `${esito ? `${numero(voto!)} su ` : ''}${punti(miei[0].massimo)}` : esito ? `${punti(voto!)} su ${numero(esito.massimo)}, soglia ${numero(dati.prova.soglia)}` : `${punti(dati.prova.massimo)}, soglia ${numero(dati.prova.soglia)}`}</span>
         </div>
       </header>
 
@@ -478,13 +499,16 @@ export default function Esame({ sid }: { sid: string }) {
           <button className="link" onClick={() => { setOrfane(false); setMessi(true) }}>Guardalo</button>{' '}
           <button className="link" onClick={() => { setOrfane(false); alFuoco() }}>Chiudi</button></p>
       )}
-      {dati && !datiCompilati(codice) && <p className="avviso">Compila nome, cognome e matricola in program.py: senza, il voto è zero.</p>}
+      {solo && consegna?.da !== undefined && <p className="avviso" role="status">Sto calcolando il voto, {Math.floor((Date.now() - consegna.da) / 1000)} s</p>}
+      {solo && consegna?.errore && <p className="avviso errore" role="alert">{consegna.errore} <button className="link" onClick={() => { setConsegna(null); alFuoco() }}>Chiudi</button></p>}
+      {dati && !solo && !datiCompilati(codice) && <p className="avviso">Compila nome, cognome e matricola in program.py: senza, il voto è zero.</p>}
 
       <main className="corpo">
         {testoVisibile && (
           <>
             <section className="testo" style={{ width: larghezza }} aria-label="Testo dell’esercizio" tabIndex={0}>
               {esercizio ? <Testo key={esercizio.id} esercizio={esercizio} /> : <Attesa />}
+              {solo && <Aiuti sid={sid} esercizio={solo} />}
             </section>
             <Divisore verso="x" nome="Larghezza del testo" valore={larghezza} min={280} max={800}
               cambia={(v) => { setLarghezza(v); localStorage.setItem('larghezzaTesto', String(v)) }} />
@@ -510,7 +534,7 @@ export default function Esame({ sid }: { sid: string }) {
               <span role="status" className={c?.stato === 'errore' || c?.stato === 'conflitto' ? 'errore' : undefined}>{salvataggio}</span>
               {daParte.length > 0 && <button onClick={() => setMessi(true)} aria-label={`Testi messi da parte: ${daParte.length}`}>Messi da parte ({daParte.length})</button>}
               <button className="piccolo" aria-label="Scorciatoie e tema" onClick={() => setAiuto(true)}>?</button>
-              <button className="primario" disabled={!dati} onClick={() => setConsegna({})}>Consegna</button>
+              <button className="primario" disabled={!dati || (!!solo && consegna?.da !== undefined)} onClick={consegnaChiesta}>{solo ? 'Ho finito' : 'Consegna'}</button>
             </span>
           </div>
           <div className="area-editor">
@@ -556,7 +580,9 @@ export default function Esame({ sid }: { sid: string }) {
                 {nota && <p role="status">{nota}</p>}
                 {inEsecuzione !== null && lancio && <p className="tenue">Sotto, l’esito precedente.</p>}
                 {lancio
-                  ? <PannelloTest esito={lancio.esito} ids={[...ids.current].sort((a, b) => Number(b === esercizio?.id) - Number(a === esercizio?.id))} nonSvolti={saltati} vaiAllaRiga={vaiARiga} />
+                  ? <PannelloTest esito={lancio.esito} ids={solo ? [solo] : [...ids.current].sort((a, b) => Number(b === esercizio?.id) - Number(a === esercizio?.id))} nonSvolti={saltati} vaiAllaRiga={vaiARiga}
+                    // il confronto riesegue il test: la chiave lo rifà dopo ogni lancio
+                    {...(solo && { analisi: (t: string) => void analizza(t), sotto: (t: string) => inEsecuzione === null && <Confronto key={`${t}.${giro}`} sid={sid} test={t} /> })} />
                   : inEsecuzione === null && <p className="tenue">Non hai ancora lanciato grade.py.</p>}
               </div>
             )}
@@ -572,7 +598,7 @@ export default function Esame({ sid }: { sid: string }) {
           void apri('program.py').then(() => { sostituisci(testo); setMessi(false); setTimeout(alFuoco, 60) })
         }} />
       )}
-      {consegna && dati && (
+      {consegna && dati && !solo && (
         <Finestra titolo="Consegnare la prova?" chiudi={() => consegna.da === undefined && setConsegna(null)}>
           <dl>
             <dt>Ultima esecuzione</dt>
@@ -597,7 +623,7 @@ export default function Esame({ sid }: { sid: string }) {
         <Finestra titolo="Scorciatoie e impostazioni" chiudi={() => setAiuto(false)}>
           <dl>
             {[['⌘S', 'salva'], ['⌘↵', 'lancia grade.py'], ['⌃1-7', 'vai all’esercizio'], ['⌃`', 'terminale ed editor'],
-              ['⌘B', 'mostra o nascondi il testo'], ['⌘J', 'apre o chiude terminale e test'], ['⌘⇧↵', 'consegna'], ['⌘/', 'commenta'], ['⌘F, ⌥⌘F', 'cerca, sostituisci'],
+              ['⌘B', 'mostra o nascondi il testo'], ['⌘J', 'apre o chiude terminale e test'], ['⌘⇧↵', solo ? 'ho finito' : 'consegna'], ['⌘/', 'commenta'], ['⌘F, ⌥⌘F', 'cerca, sostituisci'],
               ['⌃⇧M', 'nell’editor, Tab rientra oppure esce'], ['?', 'questo elenco']]
               .map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{v}</dd></div>)}
           </dl>

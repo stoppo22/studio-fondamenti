@@ -55,3 +55,12 @@ def test_limiti(finta):
     assert t["fine"] == "eccezione" and len(t["frame"]) > 100
     assert traccia(finta, "func1", "def func1(:\n    pass")["fine"] == "eccezione"
     assert traccia(finta, "func1", "x = 1 / 0\ndef func1(a):\n    pass")["passi"] == []
+
+
+def test_ricorsione_infinita_finisce_con_l_eccezione(finta):
+    t = traccia(finta, "ex1", "def ex1(n):\n    return n + ex1(n)")
+    ultimo, frame = t["passi"][-1], t["frame"][-1]
+    assert t["fine"] == "eccezione" and ultimo["evento"] == "eccezione" and ultimo["frame"] == frame["id"]
+    assert frame["eccezione"].startswith("RecursionError")
+    assert 900 < len(t["frame"]) <= 1000
+    assert not any("repr fallito" in v["testo"] for v in t["valori"])

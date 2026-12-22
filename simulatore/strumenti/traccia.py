@@ -351,7 +351,8 @@ def avvolgi_check(nome, f):
 # ---------------------------------------------------------------- passo passo
 
 class Traccia:
-    def __init__(self):
+    def __init__(self, limite=1000):
+        self.limite, self.livelli = limite, []  # profondità vera di ogni frame di program.py
         self.passi, self.valori, self.frame, self.alberi = [], [], [], []
         self.indice, self.vivi, self.in_uscita = {}, {}, set()
         self.numero = numeratore()
@@ -411,9 +412,10 @@ class Traccia:
             return None
         if f in self.vivi:  # un generatore che riprende
             return self.locale
-        su = f.f_back
+        su, livello = f.f_back, 1
         while su is not None and su not in self.vivi:
-            su = su.f_back
+            su, livello = su.f_back, livello + 1
+        self.livelli.append(livello if su is None else livello + self.livelli[self.vivi[su]])
         fid = self.vivi[f] = len(self.frame)
         args = codice.co_varnames[:codice.co_argcount + codice.co_kwonlyargcount]
         testo = ", ".join(f"{n}={breve(f.f_locals.get(n))}" for n in args)[:300]
@@ -421,6 +423,10 @@ class Traccia:
                            "argomenti": testo, "ritorno": None, "eccezione": None, "da": len(self.passi), "a": None})
         self.peso += len(testo) + 150
         self.passo(f, "chiamata", fid)
+        if self.livelli[fid] >= self.limite:  # qui senza strumento Python si ferma: lo si dice e si chiude
+            self.frame[fid].update(eccezione="RecursionError: maximum recursion depth exceeded", a=len(self.passi))
+            self.passo(f, "eccezione", fid)
+            self.stop("eccezione")
         return self.locale
 
     def locale(self, f, evento, arg):
@@ -483,14 +489,14 @@ def _segui(nome, controllo, f, args, kwargs):
             return f(*args, **kwargs)
     stampato.clear()
     lunghezza[0] = 0
-    t = traccia[0] = Traccia()
+    limite = sys.getrecursionlimit()
+    t = traccia[0] = Traccia(limite)
     t.controllo = controllo
     for a in [*args, *kwargs.values()]:
         if modulo_albero(a):
             t.radice = a
             break
-    limite = sys.getrecursionlimit()
-    sys.setrecursionlimit(limite + 50)  # spazio per le funzioni del tracciamento
+    sys.setrecursionlimit(limite + 200)  # spazio per le funzioni del tracciamento
     signal.signal(signal.SIGALRM, lambda *_: t.stop("tempo"))
     signal.setitimer(signal.ITIMER_REAL, MAX_SECONDI)
     try:

@@ -53,10 +53,11 @@ export default function Report({ sid }: { sid: string }) {
   const { sessione: s, prova } = dati
   const esito = dati.sessione.esito
   const ids = prova.esercizi.map((e) => e.id)
+  const suoi = prova.esercizi.filter((e) => !s.esercizio || e.id === s.esercizio)
   const saltati = nonSvolti(s.codice, esito.test, ids)
-  const mancanoDati = !datiCompilati(s.codice)
+  const mancanoDati = !s.esercizio && !datiCompilati(s.codice)
   const severi = puntiEsame(esito)
-  const righe = prova.esercizi.map((e) => {
+  const righe = suoi.map((e) => {
     const presi = severi.get(e.id) ?? 0
     const test = esito.test.filter((t) => t.esercizio === e.id)
     return { ...e, presi, test, persi: e.massimo - presi, eseguito: test.some((t) => t.stato !== 'non_eseguito') && !saltati.has(e.id) }
@@ -68,6 +69,9 @@ export default function Report({ sid }: { sid: string }) {
   const lungo = Math.max(1, ...righe.map((r) => s.tempi[r.id] ?? 0))
   const daParte = messiDaParte(localStorage, sid, s.codice)
   const nonInclusi = daParte.filter((m) => m.origine === 'copia')
+  const analizza = (test: string) => vai(`/analisi/${sid}/${test}`)
+  const primo = attivo.test.find((t) => t.stato === 'fallito' || t.stato === 'timeout') ?? attivo.test[0]
+  const usabile = prova.esercizi.find((e) => e.id === attivo.id)!.verificato && (prova.stato === 'verificata' || prova.stato === 'parziale')
   const nonRicorsivo = scontato(esito) && esito.non_ricorsivi.includes(attivo.id)
   const intervallo = righeEsercizio(s.codice, ids, attivo.id)
   // una riga fuori dall'esercizio (una funzione di aiuto scritta altrove) chiede il file intero
@@ -94,8 +98,8 @@ export default function Report({ sid }: { sid: string }) {
     <div className="schermata">
       <header className="testa">
         <Regolo esercizi={righe.map((r) => ({ id: r.id, massimo: r.massimo, presi: r.eseguito ? r.presi : null }))}
-          soglia={prova.soglia} aperto={attivo.id} scegli={scegliEsercizio} />
-        <div className="ora"><b>{durata(s.trascorso_s)}</b><span>usate su {numero(s.durata_s / 3600)} ore</span></div>
+          soglia={s.esercizio ? Infinity : prova.soglia} aperto={attivo.id} scegli={scegliEsercizio} />
+        <div className="ora"><b>{durata(s.trascorso_s)}</b><span>{s.durata_s === null ? 'tempo impiegato' : `usate su ${numero(s.durata_s / 3600)} ore`}</span></div>
       </header>
       {avvio.nodo}
       {nonInclusi.length > 0 && (
@@ -108,7 +112,7 @@ export default function Report({ sid }: { sid: string }) {
       <main className="rapporto">
         <div className="sinistra">
           <h1 className="titolo-prova">{nomeProva(prova.id)}</h1>
-          <div className="voto">
+          {s.esercizio ? <p className="esito-esercizio">{attivo.id}: {numero(attivo.presi)} su {punti(attivo.massimo)}</p> : <div className="voto">
             <b>{numero(vero)}</b>
             <p>
               {mancanoDati ? 'Senza nome, cognome e matricola il voto è zero'
@@ -120,7 +124,7 @@ export default function Report({ sid }: { sid: string }) {
                     : 'Nessun punto perso'}
               </span>
             </p>
-          </div>
+          </div>}
           {!mancanoDati && scontato(esito) && <p className="errore nota">{fraseSevera(esito)}</p>}
           {s.scaduta && <p className="nota">Tempo scaduto alle {ora(s.consegnata!)}: consegnata l’ultima versione salvata.</p>}
           {esito.ricostruito && <p className="nota">Voto ricostruito: un test non terminava, gli altri sono stati eseguiti uno alla volta.</p>}
@@ -144,15 +148,25 @@ export default function Report({ sid }: { sid: string }) {
             </tbody>
           </table>
           <div className="azioni">
-            <button className="primario" disabled={avvio.attende} onClick={() => avvio.chiedi(prova)}>Rifai la prova</button>
+            {!s.esercizio && <button className="primario" disabled={avvio.attende} onClick={() => avvio.chiedi(prova)}>Rifai la prova</button>}
             <button onClick={() => vai('/')}>Torna alle prove</button>
             {daParte.length > 0 && <button onClick={() => setMessi(true)}>Testi messi da parte ({daParte.length})</button>}
           </div>
         </div>
         <section className="dettaglio" aria-label={`Dettaglio di ${attivo.id}`}>
           <h2>{titolo}</h2>
+          <div className="rifai">
+            {usabile && (
+              <span role="group" aria-label={`Rifai ${attivo.id}`}>
+                Rifai {attivo.id}{' '}
+                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, attivo.id)}>Da capo</button>
+                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, attivo.id, sid)}>Dal mio codice</button>
+              </span>
+            )}
+            {primo && <button onClick={() => analizza(primo.nome)}>Apri l’analisi</button>}
+          </div>
           {saltati.has(attivo.id) ? <p className="tenue">La funzione non è stata svolta.</p>
-            : <Falliti key={attivo.id} test={attivo.test} vaiAllaRiga={(n) => setRiga({ n })} />}
+            : <Falliti key={attivo.id} test={attivo.test} vaiAllaRiga={(n) => setRiga({ n })} analisi={analizza} />}
           <details key={`c${attivo.id}${riga ? 'r' : ''}`} className="suo" open={attivo.persi > 1e-6 || !!riga}>
             <summary>Il tuo codice</summary>
             <Codice codice={s.codice} da={mostrato.da} a={mostrato.a} riga={riga} />
