@@ -238,6 +238,12 @@ export default function Esame({ sid }: { sid: string }) {
       segui()
       ridisegna()
     })
+    let alta = ed.getLayoutInfo().height
+    const s3 = ed.onDidLayoutChange(({ height }) => {
+      const p = ed.getPosition()
+      if (height < alta && p && ed.hasTextFocus()) ed.revealPositionInCenterIfOutsideViewport(p) // il pannello che sale non copre la riga
+      alta = height
+    })
     const prima = sessionStorage.getItem(`vista.${sid}`)
     if (prima) ed.restoreViewState(JSON.parse(prima))
     else if (soloEsercizio.current) vaiAEsercizio(soloEsercizio.current)
@@ -253,6 +259,7 @@ export default function Esame({ sid }: { sid: string }) {
       clearInterval(tic)
       s1.dispose()
       s2.dispose()
+      s3.dispose()
       viaTema()
     }
   }, [dati])
