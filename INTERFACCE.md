@@ -245,3 +245,17 @@ Traccia = {
 - I testi stanno in `simulatore/aiuti/<prova_id>.json`: `{ "func1": { "domanda": str, "idea": str, "schema": [str] }, ... }`.
   L'API restituisce `schema` come righe unite da `\n`.
 - Nessuna soluzione finisce nei log, negli errori, in `lavoro/` o in file leggibili dalla sandbox.
+
+## Aggiunte dopo il critico
+- `Sessione.da: str | null`: la sessione consegnata da cui nasce un esercizio. `POST /api/sessioni` con `esercizio` accetta anche
+  `origine` (id di una sessione consegnata della stessa prova): si parte dal testo vuoto ma si ricorda da dove si viene. `da` implica `origine`.
+- `Esito.versione: int` = versione del codice valutato (da `esegui` e dalla consegna).
+- `GET .../confronti/{test}?versione=n` e `GET .../passi/{test}?versione=n`: su quella versione del codice, non sull'ultima. Senza
+  parametro, l'ultima. Versione inesistente → 404 `versione_sconosciuta`. Le immagini stanno sotto la stessa versione: l'`url` in `Immagine` la contiene già.
+- `Esito.vincoli: [{ tipo: "func" | "ex", richiesti: int, risolti: int }]`: solo i vincoli scritti nel testo della prova ("risolvere almeno
+  3 esercizi di tipo func"); lista vuota se non ce ne sono e nelle sessioni di esercizio. Risolto = punti pieni (`punti_severi`). Un vincolo non rispettato → `superato: false`.
+- `Esito.dati_mancanti: bool` = nome, cognome o matricola non compilati. `superato: false` da solo non basta più a dedurlo.
+- `Confronto.stato` "ok" solo se il test è stato eseguito davvero; con `sys.exit` all'import tutti i test sono "non_eseguito" con la riga in `errore`.
+- `Confronto.parti`: la prima parte con `uguale: false` è quella che ha fatto fallire il test; `frase` parla di quella. Le differenze che
+  il grader ignora non sono `uguale: false`.
+- Parte "albero" anche quando il grader confronta la stampa di un albero modificato sul posto.

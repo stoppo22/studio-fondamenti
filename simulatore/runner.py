@@ -64,9 +64,9 @@ def comando_sandbox(cartella, argomenti, terminale=False) -> list[str]:
         "(deny file-write*)",
         f'(allow file-write* (subpath {c}) (literal "/dev/null"))',
         f"(deny file-write* (literal {c}))",  # la cartella stessa non si sostituisce con un link
-        f"(deny file-read* (subpath {q(percorsi.MATERIALE)}) (subpath {q(percorsi.DATI)}))",
-        f"(allow file-read* (subpath {c}))",
-        f"(deny file-read* (subpath {q(percorsi.RADICE / 'simulatore' / 'aiuti')}))",
+        # tutto il progetto, non solo aiuti e materiale: soluzioni e aiuti stanno anche nella storia di git
+        "(deny file-read* " + " ".join(f"(subpath {q(p)})" for p in (*percorsi.progetto(), percorsi.MATERIALE, percorsi.DATI)) + ")",
+        f"(allow file-read* (subpath {c}) (subpath {q(percorsi.COMPAT)}))",
         "(allow file-read-metadata)",
     ]
     if terminale:

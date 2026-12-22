@@ -8,5 +8,14 @@ DATI = Path(os.environ.get("SIMULATORE_DATI") or RADICE / "dati").resolve()
 COMPAT = RADICE / "simulatore" / "compat"
 
 
+def progetto() -> list[Path]:
+    """La cartella del progetto e, se è una copia di lavoro di git, anche quella principale con la storia."""
+    git = RADICE / ".git"
+    if not git.is_file():
+        return [RADICE]
+    dove = Path(git.read_text(encoding="utf-8").removeprefix("gitdir:").strip())  # <principale>/.git/worktrees/<nome>
+    return [RADICE, dove.parents[2]]
+
+
 def sorgente(prova_id: str) -> Path:
     return ESAMI / prova_id.replace("__", "/")
