@@ -24,12 +24,14 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
   a mano; due simulazioni complete nel browser (ripresa, server spento, due schede, terminale, ciclo infinito).
 
 ## In corso
-- Niente.
+- **Fase 2, in pausa** (token). Tutto è sul ramo `fase-2`, worktree `.claude/worktrees/fase2`; `main` è ancora alla fase 1.
+  Fatto e provato: motore (71 test), aiuti per 29 prove (192 schemi provati col grader), interfaccia (52 test), un giro intero nel browser.
 
 ## Prossimo passo
-- Fase 2, "capire gli errori": confronto dei risultati, immagini affiancate, passo passo, albero delle chiamate,
-  aiuti in 3 livelli scritti prima, soluzione ufficiale dopo la consegna. Vedi `PLAN.md`.
-- Lavorare in un worktree: lo studente usa `web/dist` e `simulatore/` di questa cartella mentre studia.
+1. Aiuti: controllo dei fatti sugli esempi. Errore noto: `2026-01-30-pomeriggio` ex1, domanda: il nodo 7 è figlio di 40, non di 3.
+2. Critico: `incarichi/fase2-critico.md` (avviato e interrotto, nessun resoconto).
+3. Correzioni, tutti i test (al massimo 4 gruppi insieme), merge in `main`, `npm run build` in `web/`, tag `fase-2`.
+4. Poi fase 3, vedi `PLAN.md`.
 
 ## Note
 - Avvio: `uv run simulatore`. Dopo modifiche a `web/src`: `cd web && npm run build`.
