@@ -12,17 +12,18 @@ Ho lanciato ogni `grade.py` su ogni file `program*.py`, in copie isolate, con 4 
 
 | Cartelle con `grade.py` | Numero |
 |---|---|
-| Voto pieno con almeno una soluzione | **46** |
-| Parziali: test commentati o esercizi non verificabili | 6 |
-| Nessuna soluzione completa o dipendenza mancante | 9 |
+| Voto pieno con almeno una soluzione | **47** |
+| Parziali: almeno un esercizio verificato | 7 |
+| Escluse: nessun esercizio verificato o dipendenza mancante | 7 |
 | Doppioni esatti (`2021-2022/Esame-6/2022-2023/*`) | 2 |
 | Totale | 63 |
 
 - **2025-2026: 14 su 14 a voto pieno** (8 appelli e 6 simulazioni).
 - **23 prove verificate hanno il formato attuale**: 5 `func` + 2 `ex` ricorsivi, 32 punti, soglia 18.
+- Dettaglio aggiornato in `dati/REPORT.md`. Alla prima esplorazione erano 46: anche a `2021-2022/Esame-6` mancava una cartella vuota.
 - Senza soluzione completa: 2024-25 `02-17-AL-TEL`, `02-17-MZ-ACSAI`, `SYM2`, `SYM3`, `SYM4`, `SYM5`;
   `2024-11-06`; `2019-2020/Esame-5`. `2020-2021/Esame-3` richiede IPython.
-- Parziali: 2021-22 `Esame-1`, `2`, `6`, `7`; `2019-2020/Esame-2`; `2018-2019/Esame-2`.
+- Parziali: 2021-22 `Esame-1`, `2`, `7`; `2019-2020/Esame-2`; `2018-2019/Esame-2`.
 - Eserciziario: 80 esercizi già etichettati per argomento e difficoltà. 75 passano su Python 3.11,
   5 falliscono (60, 63, 67, 71, 80) e vanno esaminati nell'import.
 
@@ -130,8 +131,8 @@ Scorciatoie: `⌘S` salva, `⌘↵` lancia `grade.py`, `⌘1-7` va all'esercizio
 - **Aiuti** scritti in anticipo e controllati: nessun codice, nessun nome di variabile della soluzione.
 - **Varianti** ammesse solo se la soluzione passa, il file vuoto fallisce e almeno due soluzioni
   sbagliate vengono bocciate. Sempre marcate "Generata".
-- **Le 9 prove senza verifica** restano fuori dalla modalità esame. I singoli esercizi verificati
-  delle 6 parziali vanno nell'allenamento.
+- **Le 7 prove escluse** restano fuori dalla modalità esame. I singoli esercizi verificati
+  delle 7 parziali vanno nell'allenamento.
 
 ## 6. Rischi
 
@@ -139,7 +140,7 @@ Scorciatoie: `⌘S` salva, `⌘↵` lancia `grade.py`, `⌘1-7` va all'esercizio
 |---|---|
 | **Costruire l'app mangia lo studio** | fase 1 usabile subito; dal 2 gennaio solo correzioni |
 | Formato di Melonio diverso dal 2026 | formato, durata e punteggi sono dati della prova, non codice |
-| Voto dell'app diverso da `grade.py` | test automatico su tutte le 46 prove, a ogni modifica del runner |
+| Voto dell'app diverso da `grade.py` | test automatico su tutte le 47 prove, a ogni modifica del runner |
 | Perdita del codice durante la prova | salvataggio a ogni pausa di battitura, su disco, con versioni |
 | Un sito aperto nel browser usa il terminale locale | solo `127.0.0.1`, controllo di Origin e Host, token di sessione |
 | `sandbox-exec` è deprecato da Apple | oggi funziona su questo Mac; se sparisce, l'app rifiuta di eseguire e lo dice |

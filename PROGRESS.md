@@ -15,9 +15,18 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
 - Subagent in `.claude/agents/`, contratto tra moduli in `INTERFACCE.md`.
 - Tre direzioni grafiche in `bozze/` (`scatta.sh` rifà gli screenshot in `bozze/scatti/`).
 
+- Scelta la direzione **A Regolo**, così com'è: regole in `DESIGN.md`.
+- Motore integrato: 31 test verdi, stesso voto di `grade.py` su 117 coppie prova/soluzione.
+  47 prove verificate, 23 nel formato attuale. Si può già studiare con `apri` e `vota`.
+
 ## In corso
-- Motore (`simulatore/`, `tests/`) affidato a un builder. Va verificato lanciando i test prima di integrarlo.
-- In attesa della scelta tra A Regolo, B Foglio, C Griglia. Nessuna UI prima della scelta.
+- Interfaccia in `web/`, incarico in `incarichi/fase1-interfaccia.md`, affidata a un builder.
 
 ## Prossimo passo
-- Dopo la scelta: `DESIGN.md`, poi interfaccia in `web/`, poi simulazione completa nel browser.
+- Verificare l'interfaccia: build, test, simulazione completa nel browser con chiusura e ripresa.
+- Poi critico, correzioni, tag `fase-1`.
+
+## Note
+- Test in due gruppi paralleli, circa 55 s: `tests/test_fedelta.py tests/test_catalogo.py` e gli altri tre.
+- Da tenere sigillate per gennaio: `2026-07-22`, `2026-06-23`, `2026-04-08-ALMZ`. L'app non le blocca ancora.
+- Limite noto: un processo che chiama `setsid()` sfugge alla chiusura del gruppo.
