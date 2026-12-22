@@ -143,3 +143,16 @@ def test_messaggi_al_test_giusto(cat, soluzione):
             assert (t["stato"], t["errore_tipo"]) == ("fallito", "KeyError") and "mio-errore" in t["messaggio"]
         else:
             assert t["stato"] == "ok" and t["errore_tipo"] is None, t["nome"]
+
+
+def test_riga_dell_errore(cat, soluzione):
+    base = soluzione()
+    codice = base + "\ndef aiuto(x):\n    return x + non_esiste\n\ndef func2(*a):\n    return aiuto(1)\n"
+    riga = codice.split("\n").index("    return x + non_esiste") + 1
+    e = valuta(cat, codice)
+    func2 = [t for t in e["test"] if t["esercizio"] == "func2"]
+    assert func2 and all(t["errore_tipo"] == "NameError" and t["riga"] == riga for t in func2)
+    assert e["totale"] == 32 - sum(t["massimo"] for t in func2)
+    assert all(t["riga"] is None for t in e["test"] if t["esercizio"] != "func2")
+    e = valuta(cat, base + "\ndef func2(*a):\n    return -1\n")  # sbagliato ma senza eccezioni
+    assert all(t["riga"] is None for t in e["test"])

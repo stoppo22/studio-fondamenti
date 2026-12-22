@@ -1,4 +1,6 @@
 import shutil
+import threading
+import time
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -65,7 +67,7 @@ def test_consegna_a_tempo_scaduto(dati, soluzione):
     sid = s.crea(PROVA)["id"]
     s.salva(sid, soluzione(), 0)
     ora.avanti(60)
-    assert s.battito(sid, "ex1") == {"trascorso_s": 30, "durata_s": 30, "stato": "consegnata"}
+    assert s.battito(sid, "ex1") == {"trascorso_s": 30, "durata_s": 30, "stato": "consegnata", "versione": 1}
     v = s.ottieni(sid)
     assert v["scaduta"] and v["esito"]["totale"] == 32
     with pytest.raises(Errore):
@@ -92,3 +94,35 @@ def test_voto_interrotto_si_recupera(dati):
     sid = s.crea(PROVA)["id"]
     s._chiudi(sid)  # server morto tra consegna e voto
     assert Sessioni(Orologio()).ottieni(sid)["esito"]["tipo"] == "dati_mancanti"
+
+
+def test_modifica_dal_terminale_non_si_perde(dati):
+    s = Sessioni(Orologio())
+    sid = s.crea(PROVA)["id"]
+    v = s.salva(sid, "x = 1\n", 0)["versione"]
+    file = s.lavoro(sid) / "program.py"
+    file.write_text("x = 2\n")
+    with pytest.raises(Errore) as e:  # la pagina non sa ancora nulla
+        s.salva(sid, "x = 3\n", v)
+    assert e.value.codice == "versione_vecchia" and s.ottieni(sid)["codice"] == "x = 2\n"
+    assert file.read_text() == "x = 2\n"
+    file.write_text("x = 4\n")
+    assert s.battito(sid, None)["versione"] == v + 2 and s.codice(sid) == "x = 4\n"
+    file.write_text("")  # svuotato per sbaglio
+    assert s.battito(sid, None)["versione"] == v + 2
+    assert s.salva(sid, "x = 4\n", 0)["versione"] == v + 2  # stesso testo: niente conflitto
+    file.write_text("x = 5\n")
+    s.consegna(sid)
+    assert s.codice(sid) == "x = 5\n"
+
+
+def test_interrompi(dati):
+    s = Sessioni(Orologio())
+    sid = s.crea(PROVA)["id"]
+    s.salva(sid, "while True:\n    pass\n", 0)
+    assert s.interrompi(sid) == {"interrotto": False}
+    threading.Timer(1, s.interrompi, [sid]).start()
+    inizio = time.monotonic()
+    with pytest.raises(Errore) as e:
+        s.esegui(sid)
+    assert e.value.codice == "interrotto" and time.monotonic() - inizio < 5

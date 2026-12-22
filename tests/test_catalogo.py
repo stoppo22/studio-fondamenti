@@ -107,3 +107,20 @@ def test_nessuno_spoiler(cat, tmp_path):
         if n := len(frammenti[pid] & tutto):
             perdite[pid] = n
     assert not perdite, f"righe di soluzione trovate (conteggio per prova): {dict(perdite)}"
+
+
+def test_testo_come_nel_sorgente():
+    sorgente = '''"""
+print(func1([1, 2]))
+"""
+"""
+Func 2: stampa "a\\nb" con questo albero
+      1
+     / \\
+    2   3
+"""
+def func2(x):
+    pass
+'''
+    testo = catalogo.estrai_testi(sorgente)["func2"]["testo"]
+    assert testo == 'Func 2: stampa "a\\nb" con questo albero\n      1\n     / \\\n    2   3'

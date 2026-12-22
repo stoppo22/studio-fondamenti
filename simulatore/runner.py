@@ -37,6 +37,10 @@ class SandboxAssente(RuntimeError):
     pass
 
 
+class Interrotto(RuntimeError):
+    pass
+
+
 @cache
 def _sandbox_funziona() -> bool:
     try:
@@ -76,6 +80,9 @@ def ambiente(cartella) -> dict:
         "PYTHONPATH": str(percorsi.COMPAT),
         "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1",
     }
+
+
+RIGHE = ".sim-righe"  # lo scrive compat/sitecustomize.py quando il processo finisce
 
 
 # ---------------------------------------------------------------- copia pulita
@@ -151,9 +158,10 @@ def _uccidi_gruppo(pid):
         pass
 
 
-def esegui(cartella, argomenti, attesa) -> tuple[int, str, bool]:
+def esegui(cartella, argomenti, attesa, ferma=None) -> tuple[int, str, bool]:
     """(codice di uscita, output, scaduto). Alla fine non resta vivo nessun processo del gruppo."""
-    p = subprocess.Popen(comando_sandbox(cartella, argomenti), cwd=cartella, env=ambiente(cartella),
+    p = subprocess.Popen(comando_sandbox(cartella, argomenti), cwd=cartella,
+                         env={**ambiente(cartella), "SIM_RIGHE": os.path.join(os.path.realpath(cartella), RIGHE)},
                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          start_new_session=True)
     testa, coda = bytearray(), bytearray()
@@ -168,15 +176,22 @@ def esegui(cartella, argomenti, attesa) -> tuple[int, str, bool]:
     lettore = threading.Thread(target=leggi, daemon=True)
     lettore.start()
     scaduto = False
+    fine = time.monotonic() + attesa
     try:
-        p.wait(timeout=attesa)
-    except subprocess.TimeoutExpired:
-        scaduto = True
+        while not (ferma and ferma.is_set()):
+            try:
+                p.wait(timeout=max(0, min(0.2, fine - time.monotonic())))
+                break
+            except subprocess.TimeoutExpired:
+                if scaduto := time.monotonic() >= fine:
+                    break
     finally:
         # shortcut: un processo che fa setsid() sfugge al gruppo; servirebbe scorrere tutto l'albero
         _uccidi_gruppo(p.pid)
         p.wait()
     lettore.join(timeout=5)
+    if ferma and ferma.is_set():
+        raise Interrotto
     testo = bytes(testa + coda).decode("utf-8", errors="replace")
     return p.returncode, ANSI.sub("", testo), scaduto
 
@@ -242,6 +257,15 @@ EVENTO = re.compile(
     r"|(?:error|\[ERROR\]): (?P<err>\w+)[ \t]*$|Not implemented: \(None returned\)[ \t]+(?P<ni>test\w+))", re.M)
 
 
+def _leggi_righe(cartella) -> dict[str, tuple[str, int]]:
+    """{test: (tipo dell'eccezione, riga di program.py)}"""
+    file = Path(cartella) / RIGHE
+    if file.is_symlink() or not file.is_file():
+        return {}
+    campi = (r.split("\t") for r in file.read_text(encoding="utf-8", errors="replace")[:100_000].splitlines())
+    return {c[0]: (c[1], int(c[2])) for c in campi if len(c) == 3 and c[2].isdecimal()}
+
+
 def _messaggio(testo: str) -> str | None:
     testo = re.split(r"\*+\[BEGIN STACK|^Traceback |^={20,}", testo, flags=re.M)[0]
     return testo.strip()[:4000] or None
@@ -295,11 +319,13 @@ def _analizza(output: str, nomi: list[str]) -> dict[str, dict]:
     return res
 
 
-def _risultato(nome, stato, punti=0.0, info=None):
+def _risultato(nome, stato, punti=0.0, info=None, righe=None):
     info = info or {}
+    tipo, riga = (righe or {}).get(nome, (None, None))
     return {"nome": nome, "esercizio": esercizio_di(nome), "punti": punti, "stato": stato,
             "errore_tipo": info.get("errore_tipo"), "messaggio": info.get("messaggio"),
-            "durata_ms": info.get("durata_ms", 0)}
+            "durata_ms": info.get("durata_ms", 0),
+            "riga": riga if stato == "fallito" and tipo == info.get("errore_tipo") else None}
 
 
 def _prepara(prova, codice, cartella, severo):
@@ -310,13 +336,13 @@ def _prepara(prova, codice, cartella, severo):
         grade.write_bytes(re.sub(rb"(?m)^DEBUG[ \t]*=[^\r\n]*", b"DEBUG = False", sorg))
 
 
-def _test_singolo(prova, codice, severo, nome):
+def _test_singolo(prova, codice, severo, nome, ferma=None):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         cartella = Path(tmp) / "t"
         _prepara(prova, codice, cartella, severo)
         (cartella / "_sim_uno.py").write_text(DRIVER)
         inizio = time.monotonic()
-        _, output, scaduto = esegui(cartella, [PYTHON, "-B", "_sim_uno.py", nome], ATTESA_TEST_SINGOLO)
+        _, output, scaduto = esegui(cartella, [PYTHON, "-B", "_sim_uno.py", nome], ATTESA_TEST_SINGOLO, ferma)
         durata = round((time.monotonic() - inizio) * 1000)
         if scaduto:
             return _risultato(nome, "timeout", info={"durata_ms": durata, "errore_tipo": "Timeout",
@@ -326,13 +352,14 @@ def _test_singolo(prova, codice, severo, nome):
         punti = righe.get(nome, info.get("punti"))
         if punti is None:
             return _risultato(nome, "non_eseguito", info=info), output
-        return _risultato(nome, "ok" if punti > 0 else "fallito", punti, info), output
+        return _risultato(nome, "ok" if punti > 0 else "fallito", punti, info,
+                          _leggi_righe(cartella)), output
 
 
-def _corsa(prova, codice, cartella, severo, attesa) -> dict:
+def _corsa(prova, codice, cartella, severo, attesa, ferma=None) -> dict:
     _prepara(prova, codice, cartella, severo)
     nomi = nomi_test(Path(cartella) / "grade.py")
-    rc, output, scaduto = esegui(cartella, [PYTHON, "-B", "grade.py"], attesa)
+    rc, output, scaduto = esegui(cartella, [PYTHON, "-B", "grade.py"], attesa, ferma)
     righe = _leggi_csv(cartella)
     info = _analizza(output, nomi_test(Path(cartella) / "grade.py", anagrafico=True))
     info = {n: d for n, d in info.items() if not e_anagrafico(n)}
@@ -341,23 +368,24 @@ def _corsa(prova, codice, cartella, severo, attesa) -> dict:
     if scaduto:
         with_prove = bool(info or righe)
         if not with_prove:  # nessun test avviato: può essere il modulo stesso a non terminare
-            import_bloccato = esegui(cartella, [PYTHON, "-B", "-c", "import program"], ATTESA_TEST_SINGOLO)[2]
+            import_bloccato = esegui(cartella, [PYTHON, "-B", "-c", "import program"], ATTESA_TEST_SINGOLO, ferma)[2]
         if import_bloccato:
             test = [_risultato(n, "non_eseguito") for n in nomi]
         else:
             ricostruito = True
             with ThreadPoolExecutor(4) as pool:
-                singoli = list(pool.map(lambda n: _test_singolo(prova, codice, severo, n), nomi))
+                singoli = list(pool.map(lambda n: _test_singolo(prova, codice, severo, n, ferma), nomi))
             test = [r for r, _ in singoli]
         totale = sum(t["punti"] for t in test)
     else:
+        dove = _leggi_righe(cartella)
         for n in nomi:
             i = info.get(n, {})
             punti = (righe or {}).get(n, i.get("punti"))
             if punti is None:
                 test.append(_risultato(n, "non_eseguito", info=i))
             else:
-                test.append(_risultato(n, "ok" if punti > 0 else "fallito", punti, i))
+                test.append(_risultato(n, "ok" if punti > 0 else "fallito", punti, i, dove))
         stampato = re.findall(r"^TOTAL SCORE: *([\d.]+) */", output, re.M)
         if righe is not None:
             totale = sum(p for n, p in righe.items() if not e_anagrafico(n))
@@ -426,19 +454,19 @@ def _punti_massimi(prova_id) -> dict:
         return {}
 
 
-def valuta(prova: dict, codice: str | None, cartella=None, attesa: float | None = None) -> dict:
+def valuta(prova: dict, codice: str | None, cartella=None, attesa: float | None = None, ferma=None) -> dict:
     """Lancia grade.py originale su una copia pulita. `cartella` (non esistente) conserva la copia."""
     inizio = time.monotonic()
     if codice is None:
         codice = testo_vuoto(prova)
-    attesa = attesa or max(30, 5 * prova.get("secondi_soluzione", 0))
+    attesa = attesa or max(15, 5 * prova.get("secondi_soluzione", 0))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-        r = _corsa(prova, codice, Path(cartella or Path(tmp) / "prova"), False, attesa)
+        r = _corsa(prova, codice, Path(cartella or Path(tmp) / "prova"), False, attesa, ferma)
         severo, non_ricorsivi = None, []
         tipo, errore = _errore(codice, r)
         if prova.get("debug_acceso"):
             s = r if all(t["stato"] == "non_eseguito" for t in r["test"]) else \
-                _corsa(prova, codice, Path(tmp) / "severo", True, attesa)
+                _corsa(prova, codice, Path(tmp) / "severo", True, attesa, ferma)
             severo = s["totale"]
             punti = lambda corsa, e: sum(t["punti"] for t in corsa["test"] if t["esercizio"] == e)
             non_ricorsivi = [e for e in dict.fromkeys(t["esercizio"] for t in r["test"])

@@ -193,6 +193,7 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
         Route(base + "/codice", salva, methods=["PUT"]),
         Route(base + "/battito", battito, methods=["POST"]),
         Route(base + "/esegui", api(lambda p: s.esegui(p["id"])), methods=["POST"]),
+        Route(base + "/interrompi", api(lambda p: s.interrompi(p["id"])), methods=["POST"]),
         Route(base + "/consegna", api(lambda p: s.consegna(p["id"])), methods=["POST"]),
         Route(base + "/abbandona", api(lambda p: s.abbandona(p["id"])), methods=["POST"]),
         Route(base + "/file", api(file_di_lavoro)),

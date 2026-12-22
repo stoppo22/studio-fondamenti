@@ -52,6 +52,7 @@ class Sessioni:
         self.db.executescript(SCHEMA)
         self._db_lock = threading.RLock()
         self._voto_lock = threading.Lock()  # un voto di consegna alla volta
+        self._ferme = {}  # sessione: evento che interrompe l'esecuzione in corso
 
     def _q(self, sql, *arg):
         with self._db_lock:
@@ -93,8 +94,35 @@ class Sessioni:
         v = self._q("SELECT codice FROM versione WHERE sessione_id = ? AND n = ?", sid, r["versione"])
         return v[0]["codice"]
 
+    def _assorbi(self, sid):
+        """Se program.py è stato cambiato dal terminale, quella modifica diventa una versione salvata."""
+        with self._db_lock:
+            r = self._riga(sid)
+            file = self.cartella(sid) / "lavoro" / "program.py"
+            if r["stato"] != "in_corso" or file.is_symlink() or not file.is_file() or file.stat().st_size > CODICE_MASSIMO:
+                return r
+            try:
+                with open(file, encoding="utf-8", newline="") as f:
+                    codice = f.read()
+            except (OSError, UnicodeDecodeError):
+                return r
+            # un file svuotato per sbaglio (> program.py) non cancella il lavoro
+            if codice.strip() and codice != self.codice(sid):
+                self._nuova_versione(sid, r["versione"] + 1, codice, _iso(self.orologio()))
+            return self._riga(sid)
+
+    def _nuova_versione(self, sid, n, codice, istante):
+        self.db.execute("BEGIN")
+        try:
+            self.db.execute("INSERT INTO versione VALUES (?, ?, ?, ?, NULL)", (sid, n, codice, istante))
+            self.db.execute("UPDATE sessione SET versione = ?, salvato_il = ? WHERE id = ?", (n, istante, sid))
+            self.db.execute("COMMIT")
+        except BaseException:
+            self.db.execute("ROLLBACK")
+            raise
+
     def ottieni(self, sid) -> dict:
-        r = self._riga(sid)
+        r = self._assorbi(sid)
         if r["stato"] == "consegnata" and not r["esito"]:  # voto interrotto da un riavvio
             self._vota(sid)
             r = self._riga(sid)
@@ -129,7 +157,7 @@ class Sessioni:
 
     def battito(self, sid: str, esercizio: str | None) -> dict:
         with self._db_lock:
-            r = self._riga(sid)
+            r = self._assorbi(sid)
             if r["stato"] == "in_corso":
                 adesso = self.orologio()
                 delta = max(0.0, (adesso - _da_iso(r["ultimo"])).total_seconds())
@@ -150,29 +178,24 @@ class Sessioni:
         if r["stato"] == "consegnata" and not r["esito"]:
             self._vota(sid)
             r = self._riga(sid)
-        return {"trascorso_s": round(r["trascorso_s"]), "durata_s": round(r["durata_s"]), "stato": r["stato"]}
+        return {"trascorso_s": round(r["trascorso_s"]), "durata_s": round(r["durata_s"]), "stato": r["stato"],
+                "versione": r["versione"]}
 
     def salva(self, sid: str, codice: str, versione: int) -> dict:
         if len(codice) > CODICE_MASSIMO:
             raise Errore(413, "codice_troppo_lungo", "Il file supera 1 MB: non lo salvo.")
         codice = codice.encode("utf-8", errors="replace").decode("utf-8")
         with self._db_lock:
-            r = self._in_corso(sid)
+            self._in_corso(sid)
+            r = self._assorbi(sid)
+            if codice == self.codice(sid):
+                return {"versione": r["versione"], "salvato_il": r["salvato_il"] or r["iniziata"]}
             if versione != r["versione"]:
                 raise Errore(409, "versione_vecchia", "Il codice è stato salvato altrove: ricarica la pagina.",
                              versione=r["versione"])
-            if codice == self.codice(sid):
-                return {"versione": r["versione"], "salvato_il": r["salvato_il"] or r["iniziata"]}
             n, adesso = r["versione"] + 1, _iso(self.orologio())
             self._scrivi_lavoro(sid, codice)
-            self.db.execute("BEGIN")
-            try:
-                self.db.execute("INSERT INTO versione VALUES (?, ?, ?, ?, NULL)", (sid, n, codice, adesso))
-                self.db.execute("UPDATE sessione SET versione = ?, salvato_il = ? WHERE id = ?", (n, adesso, sid))
-                self.db.execute("COMMIT")
-            except BaseException:
-                self.db.execute("ROLLBACK")
-                raise
+            self._nuova_versione(sid, n, codice, adesso)
         return {"versione": n, "salvato_il": adesso}
 
     def lavoro(self, sid: str):
@@ -189,7 +212,7 @@ class Sessioni:
         lavoro.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=lavoro, prefix=".salva-")
         try:
-            with os.fdopen(fd, "w", encoding="utf-8") as f:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
                 f.write(codice)
             destinazione = lavoro / "program.py"
             if destinazione.is_dir() and not destinazione.is_symlink():
@@ -200,8 +223,23 @@ class Sessioni:
                 os.unlink(tmp)
 
     def esegui(self, sid: str) -> dict:
-        r = self._in_corso(sid)
-        return runner.valuta(self._prova(r["prova_id"]), self.codice(sid))
+        self._in_corso(sid)
+        r, ferma = self._assorbi(sid), threading.Event()
+        self.interrompi(sid)
+        self._ferme[sid] = ferma
+        try:
+            return runner.valuta(self._prova(r["prova_id"]), self.codice(sid), ferma=ferma)
+        except runner.Interrotto:
+            raise Errore(409, "interrotto", "Esecuzione interrotta.")
+        finally:
+            if self._ferme.get(sid) is ferma:
+                del self._ferme[sid]
+
+    def interrompi(self, sid: str) -> dict:
+        ferma = self._ferme.get(sid)
+        if ferma:
+            ferma.set()
+        return {"interrotto": bool(ferma)}
 
     def _chiudi(self, sid, scaduta=False):
         self._q("UPDATE sessione SET stato = 'consegnata', consegnata = ?, scaduta = ? "
@@ -224,6 +262,7 @@ class Sessioni:
             r = self._riga(sid)
             if r["stato"] == "abbandonata":
                 raise Errore(409, "sessione_chiusa", "La sessione è stata abbandonata.")
+            self._assorbi(sid)
             self._chiudi(sid)  # da qui il codice è congelato
         self._vota(sid)
         return self._vista(self._riga(sid))

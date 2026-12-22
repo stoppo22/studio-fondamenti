@@ -2,6 +2,7 @@
 
 import ast
 import hashlib
+import inspect
 import json
 import re
 import sys
@@ -75,6 +76,19 @@ def _firma(righe, nodo) -> str:
     return "\n".join(testa)
 
 
+def _grezza(sorgente, nodo) -> str:
+    """La stringa com'è scritta: interpretare \\n e \\ a fine riga rovina esempi e alberi disegnati."""
+    segmento = ast.get_source_segment(sorgente, nodo) or ""
+    m = re.fullmatch(r"[rRuU]?(\"\"\"|'''|\"|')(.*)\1", segmento, re.S)
+    return m[2] if m and m[1] not in m[2] else nodo.value
+
+
+def _e_codice(testo: str) -> bool:
+    """Codice di prova dell'esercizio precedente, disattivato mettendolo fra virgolette."""
+    albero = _albero(testo.strip("\n"))
+    return albero is not None and any(not isinstance(n, ast.Expr) or isinstance(n.value, ast.Call) for n in albero.body)
+
+
 def _funzioni(sorgente):
     """Per ogni esercizio: (id, nodo | None, stringhe di modulo che lo precedono, segmento di sorgente)."""
     righe = sorgente.splitlines()
@@ -85,7 +99,7 @@ def _funzioni(sorgente):
             if isinstance(n, ast.Assign) and any(getattr(t, "id", "") in FITTIZI for t in n.targets):
                 confine, stringhe = n.end_lineno, []
             elif isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant) and isinstance(n.value.value, str):
-                stringhe.append(n.value.value)
+                stringhe.append(_grezza(sorgente, n.value))
             elif isinstance(n, ast.FunctionDef) and re.fullmatch(r"(func|ex|es)\d+", n.name):
                 inizio = min([n.lineno, *(d.lineno for d in n.decorator_list)])
                 yield n.name, n, stringhe, "\n".join(righe[confine:inizio - 1])
@@ -105,9 +119,9 @@ def estrai_testi(sorgente: str) -> dict[str, dict]:
     righe = sorgente.splitlines()
     res = {}
     for nome, nodo, stringhe, segmento in _funzioni(sorgente):
-        testo = "\n\n".join(s.strip("\n").rstrip() for s in stringhe if len(s.strip()) > 20)
+        testo = "\n\n".join(s.strip("\n").rstrip() for s in stringhe if len(s.strip()) > 20 and not _e_codice(s))
         if not testo and nodo is not None:
-            testo = (ast.get_docstring(nodo) or "").strip("\n")
+            testo = inspect.cleandoc(_grezza(sorgente, nodo.body[0].value)) if ast.get_docstring(nodo) else ""
         if nodo is not None:
             firma = _firma(righe, nodo)
         else:

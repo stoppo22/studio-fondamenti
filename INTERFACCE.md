@@ -142,3 +142,13 @@ uv run simulatore prove           elenca le prove verificate
 uv run simulatore apri <id>       crea dati/palestra/<id> pronta per VS Code, senza soluzioni
 uv run simulatore vota <cartella> valuta il program.py di una palestra
 ```
+
+## Aggiunte dopo il critico della fase 1
+- `program.py` modificato su disco (terminale) è una modifica vera: `ottieni`, `codice`, `battito`, `esegui` e `consegna`
+  la assorbono come nuova versione. `PUT /codice` con la versione precedente risponde quindi 409 `versione_vecchia`,
+  salvo che il testo inviato sia uguale a quello del server (allora 200 con la versione corrente).
+- `POST /battito` restituisce anche `versione`: se è maggiore di quella della pagina, il testo è cambiato altrove.
+- `POST /api/sessioni/{id}/interrompi` → `{"interrotto": bool}`. La richiesta `/esegui` in corso risponde 409 `interrotto`.
+  Una nuova `/esegui` interrompe la precedente. La consegna non si interrompe.
+- Ogni voce di `esito.test` ha `riga: int | null`: la riga di program.py in cui è nata l'eccezione, se ce n'è una.
+- `esercizi[].testo` è il testo com'è scritto nel sorgente (`\n` e `\` non interpretati).
