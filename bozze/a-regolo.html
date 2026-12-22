@@ -1,0 +1,53 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><title>Regolo</title>
+<style>
+@font-face{font-family:Archivo;src:url(font/archivo-latin-standard-normal.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:JB;src:url(font/jetbrains-mono-latin-wght-normal.woff2);font-weight:100 800}
+:root{--fondo:#DDE1E1;--piano:#F6F7F7;--alto:#fff;--ink:#15191A;--tenue:#566062;--linea:#C3CACA;--ok:#1C7A48;--okf:#BFE0CB;--ko:#B92D22;--kof:#F3CFCA;--tempo:#9A5B00;--kw:#33566B;--str:#6B5A3C;--sel:#E6EAEA}
+[data-tema=scuro]{--fondo:#121516;--piano:#1D2122;--alto:#262B2C;--ink:#E3E7E6;--tenue:#99A4A4;--linea:#363D3E;--ok:#63C08C;--okf:#1F4A33;--ko:#F0857A;--kof:#55251F;--tempo:#E2A54A;--kw:#9DBFD2;--str:#CDBB97;--sel:#2A3031}
+*{box-sizing:border-box;margin:0}body{font:15px/1.5 Archivo,sans-serif;background:var(--fondo);color:var(--ink);height:900px;width:1440px;overflow:hidden;font-variant-numeric:tabular-nums;font-variant-ligatures:none}
+.testa{height:76px;display:grid;grid-template-columns:1fr 196px;background:var(--piano);border-bottom:1px solid var(--linea)}
+.regolo{display:flex;position:relative;margin:0 0 0 16px;padding-top:10px}
+.seg{position:relative;flex:var(--p) 0 0;border-left:1px solid var(--ink);height:56px;padding:1px 0 0 8px;font-size:14px;line-height:18px}
+.seg:last-of-type{border-right:1px solid var(--ink)}
+.seg b{font-weight:600}.seg span{color:var(--tenue);margin-left:6px}
+.tacche{position:absolute;left:0;right:0;bottom:4px;height:24px;background:repeating-linear-gradient(90deg,var(--linea) 0 1px,transparent 1px calc(100%/var(--p)));border-bottom:1px solid var(--ink)}
+.pieno,.perso{position:absolute;bottom:4px;height:15px;left:0;width:calc(100%*var(--f)/var(--p));background:var(--ok)}
+.perso{left:calc(100%*var(--f)/var(--p));width:calc(100%*(var(--p) - var(--f))/var(--p));background:repeating-linear-gradient(135deg,var(--ko) 0 2px,var(--kof) 2px 6px)}
+.seg.qui::before{content:"";position:absolute;left:-1px;right:0;top:-10px;height:4px;background:var(--ink)}
+.soglia{position:absolute;left:calc(100%*18/32);top:32px;bottom:6px;width:3px;margin-left:-1px;background:var(--ink)}
+.soglia i{position:absolute;left:6px;top:0;font-style:normal;font-size:13px;line-height:14px;font-weight:600;white-space:nowrap;background:var(--piano);padding:0 4px}
+.ora{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding-right:16px}
+.ora b{font-size:30px;line-height:32px;font-weight:560;font-stretch:88%}.ora span{font-size:13px;color:var(--tenue)}
+.corpo{display:grid;grid-template-columns:468px 1fr;grid-template-rows:824px;height:824px;gap:1px;background:var(--linea)}
+.testo{background:var(--piano);padding:18px 24px;overflow:hidden;font-size:16px;line-height:1.55}
+.testo h1{font-size:20px;font-weight:620;line-height:1.3;margin-bottom:12px}.testo h1 span{font-weight:400;color:var(--tenue)}
+.testo p,.testo ul,.testo pre{margin-bottom:11px}.testo ul{padding-left:18px}.testo pre,.testo code{font:14px/1.55 JB}.testo pre{padding:8px 12px;background:var(--sel)}
+.destra{display:grid;grid-template-rows:36px minmax(0,1fr) 36px 236px;background:var(--piano);min-width:0}
+.linguette{display:flex;border-bottom:1px solid var(--linea);font-size:14px;align-items:stretch}
+.linguette a{padding:7px 16px 0;color:var(--tenue);border-right:1px solid var(--linea)}.linguette a.su{color:var(--ink);background:var(--alto);font-weight:560}
+.linguette .fine{margin-left:auto;padding:7px 16px 0;color:var(--tenue)}
+.codice{background:var(--alto);font:14px/21px JB;padding-top:8px;overflow:hidden;white-space:pre}.riga{display:flex}.riga .n{width:56px;text-align:right;padding-right:18px;color:var(--tenue);opacity:.75;flex:none}.riga .t{flex:1}.cursore{background:var(--sel)}.cursore .n{color:var(--ink);opacity:1}
+.kw{color:var(--kw);font-weight:600}.str,.num{color:var(--str)}.com,.doc{color:var(--tenue)}.bi{color:var(--kw)}
+.linguette.sotto{border-top:1px solid var(--linea)}
+.term{font:13.5px/19px JB;padding:8px 20px;background:var(--alto);overflow:hidden;height:236px;display:flex;flex-direction:column;justify-content:flex-end;white-space:pre-wrap}.term .ok{color:var(--ok)}.term .ko{color:var(--ko)}.blocco{background:var(--ink);display:inline-block;width:8px}
+kbd{font:13px JB;color:var(--ink)}
+/* report */
+.rep{height:824px;display:grid;grid-template-columns:1fr 560px;gap:1px;background:var(--linea)}
+.rep>div{background:var(--piano);padding:22px 24px;overflow:hidden}
+.voto{display:flex;align-items:baseline;gap:18px;margin-bottom:20px}.voto b{font-size:64px;line-height:60px;font-weight:600;font-stretch:80%}.voto p{font-size:17px;line-height:1.4}.voto p span{color:var(--tenue);display:block;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:400;color:var(--tenue);text-align:left;font-size:14px;padding:6px 10px;border-bottom:1px solid var(--ink)}td{padding:11px 10px;border-bottom:1px solid var(--linea)}td.d,th.d{text-align:right}
+tr.su td{background:var(--sel)}tr.su td:first-child{box-shadow:inset 4px 0 var(--ink)}td b{font-weight:600}
+.q{display:inline-block;width:12px;height:12px;margin-right:3px;background:var(--ok);vertical-align:-1px}.q.no{background:repeating-linear-gradient(135deg,var(--ko) 0 2px,var(--kof) 2px 5px)}
+.barra{display:inline-block;height:8px;background:var(--tempo);vertical-align:1px;margin-right:8px}
+.det h2{font-size:20px;font-weight:620;margin-bottom:4px}.det .s{color:var(--tenue);margin-bottom:18px}
+.conf{display:grid;grid-template-columns:92px 1fr;font:14px/1.6 JB;margin-bottom:18px;border-top:1px solid var(--linea)}.conf>*{padding:8px 10px;border-bottom:1px solid var(--linea)}.conf .e{font:14px/1.6 Archivo;color:var(--tenue);padding-left:0}.conf .ko{background:var(--kof)}.conf .ok{background:var(--okf)}
+.az{display:flex;gap:8px;margin-top:22px}.az button{font:560 15px Archivo;padding:8px 14px;border:1px solid var(--ink);background:none;color:var(--ink)}.az button.p{background:var(--ink);color:var(--piano)}
+</style><body><script src="comune.js"></script><script>
+const fine=SCHERMO==='report';
+const reg=`<div class="regolo">`+ES.map(e=>{const f=fine?e.fine:e.ora;return `<div class="seg${e.qui&&!fine||fine&&e.id==='ex2'?' qui':''}" style="--p:${e.max};--f:${f??0}"><b>${e.id}</b><span>${f==null?e.max:num(f)+'/'+e.max}</span><div class="tacche"></div><div class="pieno"></div>${f!=null&&f<e.max?'<div class="perso"></div>':''}</div>`}).join('')+`<div class="soglia"><i>soglia 18</i></div></div>`;
+let h=`<header class="testa">${reg}<div class="ora">${fine?'<b>2:52:10</b><span>usate su 3 ore</span>':'<b>1:35:24</b><span>8,5 punti su 32, soglia 18</span>'}</div></header>`;
+if(!fine) h+=`<main class="corpo"><section class="testo"><h1>func3 <span>Turni del laboratorio, 6 punti</span></h1>${TESTO}</section><section class="destra"><nav class="linguette"><a class="su">program.py</a><a>grade.py</a><a>func3/turni_1.txt</a><span class="fine">Salvato alle 10:24</span></nav>${editor()}<nav class="linguette sotto"><a class="su">Terminale</a><a>Test: 1 fallito su 8</a><span class="fine"><kbd>⌘↵</kbd> lancia grade.py</span></nav>${terminale()}</section></main>`;
+else h+=`<main class="rep"><div><div class="voto"><b>24,5</b><p>Superato con 6,5 punti sopra la soglia<span>Hai perso 6 punti su ex2 e 1,5 su func3</span></p></div><table><tr><th>Esercizio</th><th class="d">Punti</th><th>Test</th><th>Tempo</th></tr>${ES.map(e=>`<tr class="${e.id==='ex2'?'su':''}"><td><b>${e.id}</b>${e.ric?' ricorsivo':''}</td><td class="d">${num(e.fine)} / ${e.max}</td><td>${Array.from({length:e.test},(_,i)=>`<i class="q${(e.id==='func3'?i===2:i>=e.ok)?' no':''}"></i>`).join('')}</td><td><i class="barra" style="width:${e.min*3}px"></i>${e.min} min</td></tr>`).join('')}</table></div>
+<div class="det"><h2>ex2 non restituisce nulla</h2><p class="s">8 test falliti su 8. Tutti con lo stesso errore.</p><div class="conf"><span class="e">Test</span><span>test_ex2_1</span><span class="e">Albero</span><span>[5, [-2, None, None], None]</span><span class="e">Tuo</span><span class="ko">None</span><span class="e">Atteso</span><span class="ok">3</span></div><p>La funzione arriva alla fine senza <code>return</code> quando il nodo è una foglia. Il valore torna <code>None</code> anche ai nodi sopra.</p><div class="az"><button class="p">Apri passo passo</button><button>Confronta le soluzioni</button></div></div></main>`;
+document.body.insertAdjacentHTML('beforeend',h);
+</script>

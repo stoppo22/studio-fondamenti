@@ -1,0 +1,40 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><title>Griglia</title>
+<style>
+@font-face{font-family:CM;src:url(font/commit-mono-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:CM;src:url(font/commit-mono-latin-700-normal.woff2);font-weight:700}
+:root{--f:#fff;--i:#000;--g:#5F5F5F;--l:#B4B4B4;--ok:#00702F;--ko:#C0141C;--te:#8A5A00;--tef:#FFD466;--sel:#EDEDED}
+[data-tema=scuro]{--f:#000;--i:#E8E8E8;--g:#9A9A9A;--l:#4A4A4A;--ok:#4FD07F;--ko:#FF7B78;--te:#F2B632;--tef:#F2B632;--sel:#1E1E1E}
+*{box-sizing:border-box;margin:0}body{font:14px/20px CM,monospace;background:var(--f);color:var(--i);height:900px;width:1440px;overflow:hidden}
+b{font-weight:700}
+.g{display:grid;height:872px;padding:12px 10px 8px;gap:14px 8px}.es{grid-template:1fr 330px / 1fr 620px}.re{grid-template:300px 1fr / 640px 1fr}
+.p{position:relative;border:1px solid var(--l);min-height:0;min-width:0}.p.att{border:2px solid var(--i)}
+.p>h2{position:absolute;top:-11px;left:10px;font:700 14px/20px CM;background:var(--f);padding:0 8px}.p.att>h2{background:var(--i);color:var(--f)}
+.p>h3{position:absolute;top:-11px;right:10px;font:400 14px/20px CM;background:var(--f);padding:0 8px;color:var(--g)}
+.in p{white-space:pre-wrap}.testo p{white-space:normal!important}.in{overflow:hidden;height:100%;padding:14px 16px 6px}
+.alto{grid-row:1/3}
+.codice{white-space:pre;padding:12px 0}.riga{display:flex}.riga .n{width:44px;text-align:right;padding-right:14px;color:var(--g);flex:none}.riga .t{flex:1}.cursore{background:var(--sel)}
+.kw{font-weight:700}.com,.doc,.str{color:var(--g)}
+.testo p,.testo ul,.testo pre{margin-bottom:12px}.testo ul{padding:0;list-style:none}.testo li{padding-left:2ch;text-indent:-2ch}.testo li::before{content:"- "}.testo pre{padding-left:4ch;font:inherit}.testo code{font:inherit;font-weight:700}
+.term{font:inherit;white-space:pre-wrap;padding:14px 16px;height:100%;display:flex;flex-direction:column;justify-content:flex-end}.term .ok,.ok{color:var(--ok)}.term .ko,.ko{color:var(--ko)}.blocco{background:var(--i);display:inline-block;width:1ch}
+.stato{height:28px;background:var(--i);color:var(--f);display:flex;line-height:28px;white-space:pre}.stato span{padding:0 1.5ch}.stato .qui{background:var(--f);color:var(--i);font-weight:700;margin:3px 0;line-height:22px}.stato .dx{margin-left:auto}.stato .ore{background:var(--tef);color:#000;font-weight:700}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;font-weight:400;padding:4px 1ch;white-space:pre}th{color:var(--g)}tr.su td{background:var(--i);color:var(--f)}tr.su .ko,tr.su .ok{color:inherit}.d{text-align:right}
+.voto{font-size:28px;line-height:40px;font-weight:700}
+.diff{white-space:pre-wrap}.diff div{padding:0 1ch}.diff .m{background:color-mix(in srgb,var(--ko) 16%,var(--f));color:var(--ko)}.diff .a{background:color-mix(in srgb,var(--ok) 16%,var(--f));color:var(--ok)}
+</style><body><script src="comune.js"></script><script>
+let h='';const chiavi=(a)=>a.map(([k,v])=>`<span>${k} ${v}</span>`).join('');
+if(SCHERMO==='esame') h=`<main class="g es"><section class="p att alto"><h2>program.py</h2><h3>func3  riga 107  salvato 10:24</h3>${editor()}</section><section class="p"><h2>func3  6 punti</h2><h3>⌘B nascondi</h3><div class="in testo"><p><b>Turni del laboratorio</b></p>${TESTO}</div></section><section class="p"><h2>terminale</h2><h3>1 test fallito su 8</h3>${terminale()}</section></main>
+<footer class="stato">${ES.map((e,i)=>`<span class="${e.qui?'qui':''}">${i+1} ${e.id} ${e.ora==null?'-':num(e.ora)}/${e.max}</span>`).join('')}<span class="dx">⌘↵ grade.py</span><span>8,5/32</span><span class="ore">1:35:24</span></footer>`;
+else h=`<main class="g re"><section class="p"><h2>voto</h2><div class="in"><div class="voto">24,5/32 superato</div><p>soglia      18, superata di 6,5</p><p>tempo       2:52 su 3:00</p><p>persi       6 in ex2, 1,5 in func3</p><p>ricorsione  presente in ex1 ed ex2</p><p>interruzioni nessuna</p><br><p class="ok">func1 func2 func4 func5 ex1: punteggio pieno</p></div></section>
+<section class="p"><h2>albero del test ex2_1</h2><div class="in" style="white-space:pre">        5
+       / \\
+     -2   None
+
+chiamate
+  ex2(5)
+    ex2(-2)   <span class="ko">restituisce None</span>
+  <span class="ko">restituisce None</span></div></section>
+<section class="p att"><h2>esercizi</h2><h3>j k per scorrere</h3><div class="in"><table><tr><th>esercizio</th><th class="d">punti</th><th>test</th><th class="d">minuti</th></tr>${ES.map(e=>`<tr class="${e.id==='ex2'?'su':''}"><td>${e.id}${e.ric?' ric':''}</td><td class="d">${num(e.fine)}/${e.max}</td><td>${Array.from({length:e.test},(_,i)=>{const k=!(e.id==='func3'?i===2:i>=e.ok);return `<span class="${k?'ok':'ko'}">${k?'+':'x'}</span>`}).join(' ')}</td><td class="d">${e.min}</td></tr>`).join('')}</table></div></section>
+<section class="p"><h2>ex2  test 1 di 8</h2><h3>n prossimo test</h3><div class="in"><p>ingresso  [5, [-2, None, None], None]</p><br><div class="diff"><div class="m">- tuo      None</div><div class="a">+ atteso   3</div></div><br><p>Tutti gli 8 test falliscono allo stesso modo.</p><p>Quando il nodo è una foglia la funzione finisce senza return, e None risale fino alla radice.</p></div></section></main>
+<footer class="stato">${chiavi([['↵','passo passo'],['s','confronta con la soluzione'],['e','classifica errore'],['r','rifai']])}<span class="dx">prova di esempio</span></footer>`;
+document.body.insertAdjacentHTML('beforeend',h);
+</script>

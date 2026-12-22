@@ -1,0 +1,53 @@
+<!doctype html><html lang="it"><meta charset="utf-8"><title>Foglio</title>
+<style>
+@font-face{font-family:AH;src:url(font/atkinson-hyperlegible-next-latin-wght-normal.woff2);font-weight:200 800}
+@font-face{font-family:AM;src:url(font/atkinson-hyperlegible-mono-latin-wght-normal.woff2);font-weight:200 800}
+:root{--fondo:#EBECEE;--foglio:#fff;--ink:#1A1B1E;--tenue:#5C5F66;--linea:#D2D4D8;--ok:#0F7355;--ko:#BC2F3A;--okf:#DDF0E8;--kof:#F9E0E1;--tempo:#F0B429;--tempot:#7A5200;--spento:#F6E3B4;--sel:#F1F2F4}
+[data-tema=scuro]{--fondo:#17181B;--foglio:#212327;--ink:#ECEDEF;--tenue:#A3A7AF;--linea:#393C42;--ok:#5CC7A0;--ko:#F58B90;--okf:#1D4033;--kof:#4F262A;--tempo:#C78F16;--tempot:#EFC15A;--spento:#4A3C1B;--sel:#2B2D32}
+*{box-sizing:border-box;margin:0}body{font:16px/1.5 AH,sans-serif;background:var(--fondo);color:var(--ink);height:900px;width:1440px;overflow:hidden;font-variant-numeric:tabular-nums}
+.tutto{display:grid;grid-template-columns:104px 1fr;height:900px}
+.ore{position:relative;margin:20px 0}.ore .t{position:absolute;left:0;width:34px;text-align:right;font-size:14px;color:var(--tenue);transform:translateY(-50%)}
+.canna{position:absolute;left:44px;width:48px;top:0;bottom:0;background:var(--foglio);border:1px solid var(--linea)}
+.pz{position:absolute;left:0;right:0;background:var(--spento);border-bottom:2px solid var(--fondo);font-size:13px;line-height:1;padding:4px 0 0 4px;color:var(--ink);overflow:hidden}.pz.qui{border-left:6px solid var(--tempo);padding-left:3px}
+.adesso{position:absolute;left:-44px;right:-8px;height:2px;background:var(--ink)}
+.area{display:grid;grid-template-rows:56px 316px 1fr;padding-right:16px;min-height:0}
+.capo{display:flex;align-items:center;gap:4px}.capo .e{padding:5px 11px;color:var(--tenue);font-size:16px}.capo .e.su{background:var(--ink);color:var(--fondo);font-weight:600}.capo .e b{font-weight:600}.capo .ok{color:var(--ok)}.capo .ko{color:var(--ko)}.capo .su .ko{color:inherit}
+.capo .r{margin-left:auto;font-size:26px;font-weight:600}.capo .r span{font-size:16px;font-weight:400;color:var(--tenue);margin-left:8px}
+.foglio{background:var(--foglio);padding:18px 26px;border:1px solid var(--linea);overflow:hidden}
+.foglio h1{font-size:22px;line-height:28px;font-weight:650;margin-bottom:10px}.foglio h1 span{font-weight:400;color:var(--tenue);margin-left:6px}
+.col{columns:3;column-gap:36px;height:236px;column-fill:auto;font-size:16.5px;line-height:1.48}.col p,.col ul,.col pre{margin-bottom:10px}.col ul{padding-left:18px}.col li,.col pre{break-inside:avoid}.col pre,.col code{font:15px/1.45 AM}
+.sotto{display:grid;grid-template-columns:1fr 496px;gap:12px;padding:12px 0 16px;min-height:0}
+.box{background:var(--foglio);border:1px solid var(--linea);overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.box header{display:flex;gap:18px;padding:7px 14px;font-size:15px;color:var(--tenue);border-bottom:1px solid var(--linea)}.box header b{color:var(--ink);font-weight:600}.box header span:last-child{margin-left:auto}
+.codice{font:15px/21px AM;padding-top:6px;white-space:pre;overflow:hidden}.riga{display:flex}.riga .n{width:52px;text-align:right;padding-right:16px;color:var(--tenue);opacity:.8;flex:none}.riga .t{flex:1}.cursore{background:var(--sel)}
+.kw{font-weight:700}.str,.num{font-weight:500}.com,.doc{color:var(--tenue)}
+.term{font:14px/20px AM;padding:10px 14px;white-space:pre-wrap;flex:1;display:flex;flex-direction:column;justify-content:flex-end}.term .ok{color:var(--ok)}.term .ko{color:var(--ko)}.blocco{background:var(--ink);display:inline-block;width:8px}
+/* report */
+.rep{padding:26px 40px;height:900px;overflow:hidden}
+.rep h1{font-size:34px;line-height:1.2;font-weight:650}.rep .sub{font-size:18px;color:var(--tenue);margin:4px 0 22px}
+.linea{position:relative;height:78px;background:var(--foglio);border:1px solid var(--linea);margin-bottom:22px}
+.linea .p{position:absolute;top:0;height:46px;background:var(--spento);border-right:2px solid var(--fondo);color:var(--ink);padding:4px 7px;font-size:15px;line-height:18px;white-space:nowrap;overflow:hidden}.linea .p b{display:block;font-weight:650}
+.linea .v{position:absolute;top:50px;font-size:15px;padding-left:7px}.linea .v.ok{color:var(--ok)}.linea .v.ko{color:var(--ko);font-weight:650}
+.scala{display:flex;justify-content:space-between;font-size:14px;color:var(--tenue);margin:-18px 0 20px}
+.perso{display:grid;grid-template-columns:250px 1fr;gap:28px;background:var(--foglio);border:1px solid var(--linea);padding:18px 22px;margin-bottom:12px}
+.perso h2{font-size:21px;font-weight:650;line-height:1.3}.perso h2 em{font-style:normal;color:var(--ko)}.perso .m{color:var(--tenue);font-size:16px;margin-top:4px}
+.tre{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}.tre div{font:15px/1.5 AM;padding:8px 12px;background:var(--sel);white-space:pre-wrap}.tre div b{display:block;font:14px AH;color:var(--tenue);margin-bottom:3px}.tre .ko{background:var(--kof)}.tre .ok{background:var(--okf)}
+.perso p.x{margin-top:12px;max-width:76ch}.lk{text-decoration:underline;text-underline-offset:3px;margin-right:18px}
+.pieni{font-size:17px;margin-top:18px}
+</style><body><script src="comune.js"></script><script>
+let h='';
+if(SCHERMO==='esame'){
+ let a=0;const T=180,pz=[['func1',9],['func2',7],['func3',68.6]].map(([n,m])=>{const s=`<div class="pz${n==='func3'?' qui':''}" style="top:${a/T*100}%;height:${m/T*100}%">${n}</div>`;a+=m;return s}).join('');
+ h=`<div class="tutto"><aside class="ore"><div class="t" style="top:1%">0</div><div class="t" style="top:33.3%">1 h</div><div class="t" style="top:66.6%">2 h</div><div class="t" style="top:99%">3 h</div><div class="canna">${pz}<div class="adesso" style="top:${a/T*100}%"></div></div></aside>
+ <main class="area"><nav class="capo">${ES.map(e=>`<span class="e${e.qui?' su':''}"><b>${e.id}</b> ${e.ora==null?e.max:`<span class="${e.ora===e.max?'ok':'ko'}">${num(e.ora)} di ${e.max}</span>`}</span>`).join('')}<span class="r">1:35:24<span>rimaste</span></span></nav>
+ <section class="foglio"><h1>Turni del laboratorio<span>func3, 6 punti</span></h1><div class="col">${TESTO}</div></section>
+ <div class="sotto"><section class="box"><header><b>program.py</b><span>grade.py</span><span>func3/turni_1.txt</span><span>Salvato alle 10:24</span></header>${editor()}</section><section class="box"><header><b>Terminale</b><span>Test</span><span>⌘↵ lancia grade.py</span></header>${terminale()}</section></div></main></div>`;
+}else{
+ let a=0;const L=ES.map(e=>{const s=`<div class="p" style="left:${a/180*100}%;width:${e.min/180*100}%"><b>${e.id}</b>${e.min} min</div><div class="v ${e.fine===e.max?'ok':'ko'}" style="left:${a/180*100}%">${num(e.fine)}/${e.max}</div>`;a+=e.min;return s}).join('');
+ h=`<main class="rep"><h1>24,5 su 32, esame superato</h1><p class="sub">Hai perso 7,5 punti in due esercizi. Ti restavano 8 minuti.</p><div class="linea">${L}</div><div class="scala"><span>0</span><span>1 ora</span><span>2 ore</span><span>3 ore</span></div>
+ <section class="perso"><div><h2>ex2 <em>6 punti persi</em></h2><p class="m">8 test falliti su 8, stesso errore in tutti</p></div><div><div class="tre"><div><b>Albero in ingresso</b>[5, [-2, None, None], None]</div><div class="ko"><b>Il tuo risultato</b>None</div><div class="ok"><b>Risultato atteso</b>3</div></div><p class="x">Quando il nodo è una foglia la funzione finisce senza <code>return</code>, e il valore vuoto risale fino alla radice.</p><p class="x"><span class="lk">Apri passo passo</span><span class="lk">Confronta con la soluzione</span></p></div></section>
+ <section class="perso"><div><h2>func3 <em>1,5 punti persi</em></h2><p class="m">1 test fallito su 4, probabile caso limite</p></div><div><div class="tre"><div><b>File in ingresso</b>func3/turni_3.txt, 3 righe</div><div class="ko"><b>Il tuo risultato</b>['1932045']</div><div class="ok"><b>Risultato atteso</b>['2011387', '1932045']</div></div><p class="x">Manca chi non è mai uscito: il testo lo considera uscito alle 19:00. È anche l'esercizio che ha preso più tempo, 48 minuti.</p><p class="x"><span class="lk">Apri passo passo</span><span class="lk">Confronta con la soluzione</span></p></div></section>
+ <p class="pieni">Punteggio pieno in func1, func2, func4, func5 ed ex1.</p></main>`;
+}
+document.body.insertAdjacentHTML('beforeend',h);
+</script>
