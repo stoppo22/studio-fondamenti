@@ -329,6 +329,33 @@ Previsione = { stato: "nessun_dato" | "pochi_dati" | "ok", voto, basso, alto: fl
 - Previsione: conta una simulazione solo se almeno metà dei suoi punti è su esercizi mai visti.
 - `simulatore/varianti/punti.json` (slug → punti massimi) lo scrive `uv run simulatore varianti` insieme a `verificate.json`.
 
+## Correzioni dopo il critico (dove contraddicono quanto sopra, vale questo)
+- **Dati anagrafici mancanti**: `grade.py` dà zero, ma il lavoro non si perde. Alla consegna, se mancano, si rivaluta il codice con dati fittizi: `esito.dati_mancanti: true`, `esito.totale: 0`,
+  `esito.superato: false`, `esito.totale_con_dati: float`, e `esercizi`, `test`, `errore`, voto severo presi dalla valutazione vera. `esito.tipo` diventa quello vero (`ok`, `timeout`...).
+  L'allenamento la tratta come una prova normale. Le sessioni vecchie con `tipo: "dati_mancanti"` non contano come tentativi, ma i loro esercizi sono visti.
+- **Visto**: un esercizio è visto se una sessione che lo contiene è consegnata; oppure è abbandonata o in corso e `trascorso_s` ≥ 300 (prova intera) o ≥ 120 (esercizio singolo), o ha
+  aiuti o soluzione aperti su quell'esercizio. Chi apre e chiude subito non brucia niente. La stessa regola vale per `da_fare`, varianti, previsione e prossima simulazione.
+- **Prossima simulazione**: è adatta una prova mai consegnata intera con almeno 3/4 dei punti su esercizi mai visti (i `simili` contano come visti). Ultimo giorno utile: il 9.
+- `Prova.sigillata` e `prossima_simulazione.sigillata` sono vere solo prima del 2 gennaio.
+- **Esame**: il giorno 11 `da_fare: []`, `anticipare: []`, `prossima_simulazione: null`, `giorni: 0`. Dal 12 lo stesso, con `giorni` negativo. Il 10 solo ripassi, al massimo 60 minuti.
+- **Minuti di oggi**: ogni sessione iniziata oggi vale il maggiore fra il tempo impiegato e, se è un esercizio consegnato, i minuti attesi dell'etichetta. `da_fare` riempie ciò che resta di 120
+  minuti. Arrivati a 120 la giornata è finita anche con ripassi arretrati: `da_fare: []`, e `anticipare` mette per primi gli arretrati.
+- **Scelta degli esercizi nuovi**: per ogni tipo `bisogno = peso * perdita / (1 + volte)`, con `perdita = (persi + 3) / (massimo + 6)` sul primo tentativo di ogni esercizio visto di quel tipo, e
+  `volte` = esercizi di quel tipo già fatti o già in lista oggi + metà di quelli dei 3 giorni prima. Si sceglie il bisogno più alto, si aggiorna, si ripete; uno su due è un tipo mai provato, finché ce
+  ne sono. Al massimo 2 esercizi dello stesso tipo al giorno, ripassi esclusi. Con meno del 15% di punti persi la frase non parla di punti persi: "Mantieni alberi binari".
+- **Ripassi**: al massimo 4 al giorno e 80 minuti, così resta spazio per il nuovo. Ordine: punti dell'esercizio * (1 + giorni di ritardo, al massimo 3) / minuti.
+  Se si sbaglia la variante, il giorno dopo torna la variante sbagliata, non l'originale; la catena resta una. Dopo 2 errori di fila sullo stesso esercizio torna dopo 2 giorni con la frase
+  "Sbagliato 2 volte: riguarda la soluzione, poi rifallo". Sbagliato il 9: torna il 10. Sbagliato dal 10 in poi: la catena si chiude.
+- **Causa dell'errore**, nell'ordine:
+  sintassi o import → `sintassi`, certa. Non scritta, in una prova intera con almeno l'80% del tempo usato → `tempo`, "Non l'hai scritta: ti è mancato il tempo?"; altrimenti → `logica`, "Non l'hai scritta."
+  Il corpo ritorna solo una costante → `logica`, "Non è finita: ritorna sempre lo stesso valore." Test bloccato → `logica`, non certa, "Il codice non termina: controlla il ciclo o il caso base."
+  `lettura` come prima, più: stessi valori ma numeri scritti come stringhe o viceversa; numeri che differiscono solo per l'arrotondamento. Tipo numerico diverso con valore diverso **non** è lettura.
+  `caso_limite` solo con la prova: tutti i test falliti hanno un argomento vuoto, `None` o di un solo elemento **e nessun test passato ha la stessa proprietà nello stesso argomento**. Per saperlo
+  si guardano anche i confronti dei test passati (al massimo 3). Tutto il resto → `logica`, con "Passano 3 test su 4." e la frase del confronto. Mai "la logica regge".
+- **tipi** (`punti`, `massimo`, `tentati`): solo il primo tentativo di ogni esercizio, così rifare lo stesso non fa sembrare imparato il tipo.
+- "Un ripasso in più" solo per esercizi già visti; altrimenti "Uno mai visto: stringhe".
+- La sandbox nega anche la lettura di `~/.claude`.
+
 ## Varianti generate
 `simulatore/varianti/<slug>/`: `variante.json` (`{ esercizio, tipo, concetti, difficolta, minuti, breve }`), `program.vuoto.py`, `program.soluzione.py`, `sbagliate/*.py` (almeno
 2), `grade.py`, `testlib.py` e i file dei test. Stessa forma di una prova con un solo esercizio. Id: `generata__<slug>`; `percorsi.sorgente` la trova.
