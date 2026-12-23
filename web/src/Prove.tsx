@@ -1,29 +1,13 @@
-import { Fragment, useEffect, useState, type KeyboardEvent } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { api, nomeProva, type Prova, type Sessione } from './api'
-import { DA_TENERE, useAvvio } from './Avvio'
+import { useAvvio } from './Avvio'
 import { data, durata, numero, punti, senzaDati, votoEsame } from './logica/formato'
-import { inBreve } from './logica/testo'
-import { useRichiesta } from './richiesta'
-import { Attesa, Finestra, Tema, vai } from './ui'
-
-function frecce(e: KeyboardEvent<HTMLTableRowElement>) {
-  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-  const riga = e.currentTarget
-  const altra = (e.key === 'ArrowDown' ? riga.nextElementSibling : riga.previousElementSibling) as HTMLElement | null
-  if (altra) {
-    e.preventDefault()
-    altra.focus()
-  }
-}
+import { Attesa, Finestra, frecce, Navigazione, Tema, vai } from './ui'
 
 /** Gli esercizi verificati di una prova, da fare da soli. Gli errori del server si leggono qui. */
 function Esercizi({ prova }: { prova: Prova }) {
   const avvio = useAvvio()
-  // l'elenco delle prove non ha i testi: servono per il titolo
-  const { dati, errore, riprova } = useRichiesta<Prova>(`/prove/${prova.id}`)
-  if (errore) return <p className="errore" role="alert">{errore.message} <button className="link" onClick={riprova}>Riprova</button></p>
-  if (!dati) return <Attesa />
-  const suoi = dati.esercizi.filter((e) => e.verificato)
+  const suoi = prova.esercizi.filter((e) => e.verificato)
   return (
     <>
       {avvio.nodo}
@@ -32,10 +16,10 @@ function Esercizi({ prova }: { prova: Prova }) {
         {suoi.map((e) => (
           <li key={e.id}>
             <b>{e.id}</b>
-            <span title={inBreve(e.testo, e.id)}>{inBreve(e.testo, e.id)}</span>
+            <span title={e.breve}>{e.breve}</span>
             {punti(e.massimo)}{e.ricorsivo && ', ricorsivo'}
             <button disabled={avvio.attende} aria-label={`Fai solo ${e.id} di ${nomeProva(prova.id)}`}
-              onClick={() => void avvio.esercizio(prova.id, e.id)}>Fai solo questo</button>
+              onClick={() => void avvio.esercizio(prova.id, { esercizio: e.id })}>Fai solo questo</button>
           </li>
         ))}
       </ul>
@@ -76,10 +60,11 @@ export default function Prove() {
   const viste = new Set(sessioni.map((s) => s.prova_id))
 
   const elenco = prove
-    .filter((p) => p.stato === 'verificata' && (!soloAttuali || p.formato_attuale))
-    .sort((a, b) => Number(DA_TENERE.includes(a.id)) - Number(DA_TENERE.includes(b.id))
+    .filter((p) => p.stato === 'verificata' && p.tipo !== 'generata' && (!soloAttuali || p.formato_attuale))
+    .sort((a, b) => Number(!!a.sigillata) - Number(!!b.sigillata)
       || b.anno.localeCompare(a.anno) || b.nome.localeCompare(a.nome))
-  const escluse = prove.filter((p) => p.stato !== 'verificata')
+  const escluse = prove.filter((p) => p.stato !== 'verificata' && p.tipo !== 'generata')
+  const generate = prove.filter((p) => p.stato === 'verificata' && p.tipo === 'generata')
 
   function migliore(p: Prova) {
     const voti = fatte(p.id).flatMap((s) => (s.esito ? [votoEsame(s.esito, senzaDati(s.esito))] : []))
@@ -92,7 +77,7 @@ export default function Prove() {
     if (inCorso?.prova_id === p.id) parti.push('in corso')
     else if (mie.length) parti.push(`fatta il ${data(mie[0].consegnata!)}`)
     else if (sessioni.some((s) => s.prova_id === p.id && !s.esercizio)) parti.push('abbandonata')
-    else parti.push(DA_TENERE.includes(p.id) ? 'da tenere per le ultime simulazioni' : 'da fare')
+    else parti.push(p.sigillata ? 'sigillata fino al 2 gennaio, serve per il voto previsto' : 'da fare')
     const gemella = p.simili.find((s) => fatte(s.prova_id).length) ?? p.simili.find((s) => viste.has(s.prova_id))
     if (gemella) parti.push(`ricalca ${nomeProva(gemella.prova_id)}, già ${fatte(gemella.prova_id).length ? 'fatta' : 'vista'}`)
     return parti.join(', ')
@@ -122,7 +107,8 @@ export default function Prove() {
   return (
     <main className="prove">
       <header>
-        <h1>Prove</h1>
+        <Navigazione qui="Prove" />
+        <h1 className="nascosto">Prove</h1>
         <fieldset>
           <legend className="nascosto">Filtro</legend>
           {[[true, 'Formato attuale'], [false, 'Tutte']].map(([v, nome]) => (
@@ -150,7 +136,7 @@ export default function Prove() {
           {esercizi.slice(3).map(inSospeso)}
         </details>
       )}
-      {dati && !sessioni.length && <p className="tenue">Non hai ancora fatto prove. Comincia da una qualsiasi, tranne le tre da tenere per le ultime simulazioni.</p>}
+      {dati && !sessioni.length && <p className="tenue">Non hai ancora fatto prove. Comincia da una qualsiasi, tranne quelle sigillate.</p>}
       {sessioni.some((s) => s.stato === 'consegnata') && (
         <details className="consegne">
           <summary>Consegnate</summary>
@@ -210,6 +196,12 @@ export default function Prove() {
               {p.stato === 'parziale' && <details><summary>Esercizi utilizzabili di {nomeProva(p.id)}</summary><Esercizi prova={p} /></details>}
             </li>
           ))}</ul>
+        </details>
+      )}
+      {generate.length > 0 && (
+        <details>
+          <summary>Esercizi generati ({generate.length})</summary>
+          {generate.map((p) => <Esercizi key={p.id} prova={p} />)}
         </details>
       )}
       {abbandono && (

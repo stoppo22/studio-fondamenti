@@ -22,7 +22,7 @@ export default function Soluzione({ sessione: s, prova, esercizio, tuttiPassati,
         {avvio.nodo}
         <p>Dopo averla vista, rifare l’esercizio vale meno. Prima puoi riprovare da solo.</p>
         <div className="azioni">
-          {usabile && <button className="primario" disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, esercizio)}>Riprova l’esercizio</button>}
+          {usabile && <button className="primario" disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, { esercizio })}>Riprova l’esercizio</button>}
           <button onClick={() => { setMostra(true); vista() }}>Mostra la soluzione</button>
         </div>
       </div>

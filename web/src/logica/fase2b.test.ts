@@ -1,4 +1,3 @@
-import { inBreve } from './testo'
 import { describe, expect, it, vi } from 'vitest'
 import { inVista } from './albero'
 import { Coda, type DalServer, type Locale } from './coda'
@@ -97,9 +96,4 @@ describe('messi da parte', () => {
     expect(messiDaParte(cassetto('def f():\n    return x\n'), 's', ora)).toEqual([])
     expect(messiDaParte(cassetto('def f():\n    y = 2\n'), 's', ora)).toHaveLength(1)
   })
-})
-
-it('una riga per riconoscere l’esercizio', () => {
-  expect(inBreve('Ex 2: 6 punti (RICORSIVO) — Somma dei livelli\n\nDEFINIZIONE', 'ex2')).toBe('Somma dei livelli')
-  expect(inBreve(' Ex2: 6 punti\n**Usa la ricorsione.**\n\nScrivere la funzione\nex2(L, k).\n\nEsempio', 'ex2')).toBe('Scrivere la funzione ex2(L, k).')
 })

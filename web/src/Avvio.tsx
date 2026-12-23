@@ -3,27 +3,35 @@ import { api, ErroreApi, nomeProva, posta, type Prova, type Sessione } from './a
 import { numero, punti } from './logica/formato'
 import { Finestra, vai } from './ui'
 
-/** Le più recenti nel formato attuale: valgono come simulazioni finali solo se non le si è mai viste. */
-export const DA_TENERE = ['2025-2026__2026-07-22', '2025-2026__2026-06-23', '2025-2026__2026-04-08-ALMZ']
+export type Cosa = {
+  esercizio?: string
+  /** si copia il codice di quella consegna */
+  da?: string
+  /** testo vuoto, ma si ricorda da dove si viene */
+  origine?: string
+  ripasso_di?: { prova_id: string; esercizio: string }
+  apri_sigillata?: boolean
+}
 
 /** Chiede conferma, poi crea la sessione; se ce n'è già una chiede se riprenderla o abbandonarla. */
 export function useAvvio() {
   const [daConfermare, setDaConfermare] = useState<Prova | null>(null)
-  const [occupata, setOccupata] = useState<{ provaId: string; sessioneId: string; esercizio?: string; da?: string; origine?: string } | null>(null)
+  const [occupata, setOccupata] = useState<{ provaId: string; sessioneId: string; cosa: Cosa } | null>(null)
+  const [chiusa, setChiusa] = useState<{ provaId: string; cosa: Cosa; perche: string } | null>(null)
   const [errore, setErrore] = useState('')
   const [attende, setAttende] = useState(false)
 
-  /** `da`: si copia il codice di quella consegna; `origine`: testo vuoto, ma si ricorda da dove si viene. */
-  async function avvia(provaId: string, esercizio?: string, da?: string, origine?: string) {
+  async function avvia(provaId: string, cosa: Cosa = {}) {
     if (attende) return
     setAttende(true)
     setErrore('')
     try {
-      const s = await posta<Sessione>('/sessioni', { prova_id: provaId, esercizio, da, origine })
+      const s = await posta<Sessione>('/sessioni', { prova_id: provaId, ...cosa })
       vai(`/esame/${s.id}`)
     } catch (e) {
       const x = e as ErroreApi
-      if (x.codice === 'sessione_in_corso' && x.sessioneId) setOccupata({ provaId, sessioneId: x.sessioneId, esercizio, da, origine })
+      if (x.codice === 'sessione_in_corso' && x.sessioneId) setOccupata({ provaId, sessioneId: x.sessioneId, cosa })
+      else if (x.codice === 'sigillata') setChiusa({ provaId, cosa, perche: x.message })
       else setErrore(x.message)
     } finally {
       setAttende(false)
@@ -31,17 +39,17 @@ export function useAvvio() {
   }
 
   async function ricomincia() {
-    const { provaId, sessioneId, esercizio, da, origine } = occupata!
+    const { provaId, sessioneId, cosa } = occupata!
     setOccupata(null)
     try {
       await api(`/sessioni/${sessioneId}/abbandona`, { metodo: 'POST' })
     } catch (e) {
       return setErrore((e as Error).message)
     }
-    await avvia(provaId, esercizio, da, origine)
+    await avvia(provaId, cosa)
   }
 
-  const tenere = !!daConfermare && DA_TENERE.includes(daConfermare.id)
+  const tenere = !!daConfermare?.sigillata
   const nodo = (
     <>
       {errore && <p className="avviso errore" role="alert">{errore}</p>}
@@ -54,16 +62,25 @@ export function useAvvio() {
             <dt>Esercizi</dt><dd>{daConfermare.esercizi.length}</dd>
           </dl>
           <p>Il tempo parte subito.</p>
-          {tenere && <p>È tra le più recenti: vale come simulazione finale solo se non l’hai mai vista.</p>}
+          {tenere && <p>È sigillata: serve per il voto previsto, e vale solo se non l’hai mai vista. Aprirla ora le toglie quel valore.</p>}
           <div className="azioni">
             <button className="primario" data-fuoco={tenere ? undefined : true}
-              onClick={() => { const id = daConfermare.id; setDaConfermare(null); void avvia(id) }}>Comincia</button>
+              onClick={() => { const id = daConfermare.id; setDaConfermare(null); void avvia(id, tenere ? { apri_sigillata: true } : {}) }}>Comincia</button>
             <button data-fuoco={tenere || undefined} onClick={() => setDaConfermare(null)}>Annulla</button>
           </div>
         </Finestra>
       )}
+      {chiusa && (
+        <Finestra titolo="Aprire una prova sigillata?" chiudi={() => setChiusa(null)}>
+          <p>{chiusa.perche}</p>
+          <div className="azioni">
+            <button onClick={() => { const { provaId, cosa } = chiusa; setChiusa(null); void avvia(provaId, { ...cosa, apri_sigillata: true }) }}>Apri lo stesso</button>
+            <button className="primario" data-fuoco onClick={() => setChiusa(null)}>Annulla</button>
+          </div>
+        </Finestra>
+      )}
       {occupata && (
-        <Finestra titolo={occupata.esercizio ? `${occupata.esercizio} è già in corso` : 'C’è già una prova in corso'} chiudi={() => setOccupata(null)}>
+        <Finestra titolo={occupata.cosa.esercizio ? `${occupata.cosa.esercizio} è già in corso` : 'C’è già una prova in corso'} chiudi={() => setOccupata(null)}>
           <p>Puoi riprenderla da dove eri, oppure abbandonarla: non avrà un voto.</p>
           <div className="azioni">
             <button className="primario" onClick={() => vai(`/esame/${occupata.sessioneId}`)}>Riprendi</button>

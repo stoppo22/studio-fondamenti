@@ -1,6 +1,7 @@
-export type Esercizio = { id: string; massimo: number; ricorsivo: boolean; verificato: boolean; firma: string | null; testo: string; test: string[] }
+export type Esercizio = { id: string; massimo: number; ricorsivo: boolean; verificato: boolean; firma: string | null; testo: string; test: string[]; breve?: string }
 export type Prova = {
-  id: string; anno: string; nome: string; tipo: 'appello' | 'simulazione'
+  id: string; anno: string; nome: string; tipo: 'appello' | 'simulazione' | 'generata'
+  sigillata?: boolean
   stato: 'verificata' | 'parziale' | 'esclusa' | 'doppione'; motivo: string | null; formato_attuale: boolean
   durata_min: number; soglia: number; massimo: number
   simili: { prova_id: string }[]; esercizi: Esercizio[]
@@ -82,4 +83,25 @@ export type Traccia = {
   test: string; esercizio: string; funzione: string; passi: Passo[]
   valori: { tipo: string; testo: string; nodo: number | null }[]; frame: Frame[]; alberi: Albero[]
   stampato: string; fine: 'ritorno' | 'eccezione' | 'passi' | 'tempo'
+}
+
+export type Classe = 'logica' | 'caso_limite' | 'lettura' | 'tempo' | 'sintassi'
+export type Errore = { proposta: Classe; certa: boolean; perche: string; confermata: Classe | null; torna: string | null }
+export type Voce = {
+  prova_id: string; esercizio: string; breve: string; tipo: string; difficolta: number; minuti: number
+  motivo: 'ripasso' | 'variante' | 'debole' | 'nuovo'; frase: string; generata: boolean
+  sessione_id: string | null; ripasso_di: { prova_id: string; esercizio: string } | null
+}
+export type Previsione = {
+  stato: 'nessun_dato' | 'pochi_dati' | 'ok'; voto: number | null; basso: number | null; alto: number | null
+  massimo: number; soglia: number; frase: string; punti: { data: string; prova_id: string; voto: number }[]
+}
+export type Oggi = {
+  data: string; giorni: number; simulazioni: number; da_fare: Voce[]
+  calendario: { data: string; ripassi: number }[]
+  prossima_simulazione: { prova_id: string; quando: string; sigillata: boolean; frase: string } | null
+  previsione: Previsione
+  tipi: { tipo: string; peso: number; punti: number; massimo: number; tentati: number; minuti: number | null; minuti_attesi: number | null }[]
+  errori: { classe: Classe; numero: number; punti_persi: number }[]
+  da_classificare: { sessione_id: string; prova_id: string; esercizio: string; breve: string; proposta: Classe | null }[]
 }

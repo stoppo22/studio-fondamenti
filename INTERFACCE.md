@@ -319,6 +319,13 @@ Previsione = { stato: "nessun_dato" | "pochi_dati" | "ok", voto, basso, alto: fl
   le recenti (metà ogni 7 giorni). Limiti dentro 0-32, arrotondati a 0,5. Mai una probabilità di superamento.
 - `minuti`: media sui riusciti; `minuti_attesi`: media delle etichette degli stessi esercizi.
 
+- `Sessione.ripasso_di: { prova_id, esercizio } | null`.
+- `GET /api/sessioni/{id}/ripasso` → `{ "<es>": { torna: data | null, finito: bool } }` per gli esercizi della sessione che hanno una catena, riusciti compresi.
+  In una sessione con `ripasso_di` la voce è quella della catena d'origine, sotto l'id dell'esercizio svolto.
+- `da_fare` è vuoto solo se oggi non c'è più niente di scaduto e lo studente ha già lavorato almeno 120 minuti (`Oggi.minuti_oggi: int`, tutte le sessioni di oggi).
+  Allora `Oggi.anticipare: [Voce]` (al massimo 3) propone cosa anticipare; altrimenti è `[]`.
+- Nelle frasi i numeri hanno la virgola e al massimo un decimale: "Liste: 3,2 punti su 16".
+
 ## Varianti generate
 `simulatore/varianti/<slug>/`: `variante.json` (`{ esercizio, tipo, concetti, difficolta, minuti, breve }`), `program.vuoto.py`, `program.soluzione.py`, `sbagliate/*.py` (almeno
 2), `grade.py`, `testlib.py` e i file dei test. Stessa forma di una prova con un solo esercizio. Id: `generata__<slug>`; `percorsi.sorgente` la trova.

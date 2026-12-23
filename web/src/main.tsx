@@ -4,6 +4,7 @@ import '@fontsource-variable/archivo/standard.css'
 import '@fontsource-variable/jetbrains-mono/index.css'
 import './stile.css'
 import { applica } from './tema'
+import Oggi from './Oggi'
 import Prove from './Prove'
 import Esame from './Esame'
 import Report from './Report'
@@ -22,7 +23,7 @@ function App() {
   if (schermata === 'esame' && id) return <Esame key={id} sid={id} />
   if (schermata === 'report' && id) return <Report key={id} sid={id} />
   if (schermata === 'analisi' && id && test) return <Analisi key={id} sid={id} test={test} linguetta={linguetta} />
-  return <Prove />
+  return schermata === 'prove' ? <Prove /> : <Oggi />
 }
 
 createRoot(document.getElementById('app')!).render(<App />)

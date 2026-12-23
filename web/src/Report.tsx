@@ -1,6 +1,8 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
-import { api, nomeProva, type Prova, type Sessione, type SessioneConCodice } from './api'
+import { api, nomeProva, type Errore, type Prova, type Sessione, type SessioneConCodice } from './api'
 import { useAvvio } from './Avvio'
+import PerchePerso from './PerchePerso'
+import { useRichiesta } from './richiesta'
 import Codice from './Codice'
 import { messiDaParte, sfoltisci } from './logica/copie'
 import { datiCompilati, nonSvolti, prossimoNonRisolto, righeEsercizio } from './logica/esercizio'
@@ -13,11 +15,14 @@ import { Attesa, Quadrati, Regolo, vai } from './ui'
 export default function Report({ sid }: { sid: string }) {
   const [dati, setDati] = useState<{ sessione: SessioneConCodice; prova: Prova } | null>(null)
   const [errore, setErrore] = useState('')
-  const [scelto, setScelto] = useState<string | null>(null)
+  // da Oggi si arriva con l'esercizio già scelto
+  const [scelto, setScelto] = useState<string | null>(() => new URLSearchParams(location.search).get('es'))
   const [giro, setGiro] = useState(0)
   const [messi, setMessi] = useState(false)
   const [riga, setRiga] = useState<{ n: number }>()
   const avvio = useAvvio()
+  // si chiede solo quando il report c'è: se il voto manca il server risponde 409
+  const errori = useRichiesta<Record<string, Errore>>(dati?.sessione.esito ? `/sessioni/${sid}/errori` : null)
   const [tutte, setTutte] = useState<Sessione[]>([])
 
   useEffect(() => {
@@ -49,7 +54,7 @@ export default function Report({ sid }: { sid: string }) {
           : dati ? <p>{dati.sessione.stato === 'abbandonata' ? 'Questa prova è stata abbandonata: non ha un voto.' : 'Il voto non è disponibile.'}</p>
             : <Attesa testo="Sto preparando il report: calcolare il voto può richiedere un minuto." />}
         {errore && <><button onClick={() => { setErrore(''); setGiro(giro + 1) }}>Riprova</button>{' '}</>}
-        <button onClick={() => vai('/')}>Torna alle prove</button>
+        <button onClick={() => vai('/prove')}>Torna alle prove</button>
       </main>
     )
 
@@ -122,14 +127,14 @@ export default function Report({ sid }: { sid: string }) {
       {messi && <Messi testi={daParte} chiudi={() => setMessi(false)} />}
       <main className="rapporto">
         <div className="sinistra">
-          <h1 className="titolo-prova">{nomeProva(prova.id)}</h1>
+          <h1 className="titolo-prova">{nomeProva(prova.id)}{prova.tipo === 'generata' && <span className="tenue"> Generata</span>}</h1>
           {s.esercizio ? (
             <>
               <p className="esito-esercizio">{attivo.id}: {numero(attivo.presi)} su {punti(attivo.massimo)}</p>
               {!!aiuti?.livello && <p className="nota">Aiuti aperti: {aiuti.livello} su 3.</p>}
               {aiuti?.soluzione_vista && <p className="nota">Hai visto la soluzione.</p>}
               {s.da && <p className="nota"><button className="link" onClick={() => vai(`/report/${s.da}`)}>Report di partenza</button></p>}
-              {prossimo && <p className="nota"><button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, prossimo, undefined, s.da ?? undefined)}>
+              {prossimo && <p className="nota"><button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, { esercizio: prossimo, origine: s.da ?? undefined })}>
                 Prossimo non risolto: {prossimo}</button></p>}
             </>
           ) : <div className="voto">
@@ -171,7 +176,8 @@ export default function Report({ sid }: { sid: string }) {
           </table>
           <div className="azioni">
             {!s.esercizio && <button className="primario" disabled={avvio.attende} onClick={() => avvio.chiedi(prova)}>Rifai la prova</button>}
-            <button onClick={() => vai('/')}>Torna alle prove</button>
+            {s.esercizio && <button onClick={() => vai('/')}>Torna a Oggi</button>}
+            <button onClick={() => vai('/prove')}>Torna alle prove</button>
             {daParte.length > 0 && <button onClick={() => setMessi(true)}>Testi messi da parte ({daParte.length})</button>}
           </div>
         </div>
@@ -181,12 +187,13 @@ export default function Report({ sid }: { sid: string }) {
             {usabile && (
               <span role="group" aria-label={`Rifai ${attivo.id}`}>
                 Rifai {attivo.id}{' '}
-                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, attivo.id, undefined, s.esercizio ? s.da ?? undefined : sid)}>Da capo</button>
-                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, attivo.id, sid)}>Dal mio codice</button>
+                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, { esercizio: attivo.id, origine: s.esercizio ? s.da ?? undefined : sid })}>Da capo</button>
+                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, { esercizio: attivo.id, da: sid })}>Dal mio codice</button>
               </span>
             )}
             {primo && <button onClick={() => analizza(primo.nome)}>Apri l’analisi</button>}
           </div>
+          {attivo.persi > 1e-6 && <PerchePerso key={attivo.id} sid={sid} esercizio={attivo.id} errori={errori} />}
           {saltati.has(attivo.id) ? <p className="tenue">La funzione non è stata svolta.</p>
             : <Falliti key={attivo.id} test={attivo.test} vaiAllaRiga={(n) => setRiga({ n })} analisi={analizza} />}
           <details key={`c${attivo.id}${riga ? 'r' : ''}`} className="suo" open={attivo.persi > 1e-6 || !!riga}>

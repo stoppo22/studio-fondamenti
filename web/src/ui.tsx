@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import type { Test } from './api'
 import { numero } from './logica/formato'
 import { scegli, scelta, type Scelta } from './tema'
@@ -116,4 +116,25 @@ export function Attesa({ testo = 'Caricamento…' }: { testo?: string }) {
     return () => clearTimeout(t)
   }, [])
   return <p className="attesa" role="status">{visibile ? testo : ''}</p>
+}
+
+export function Navigazione({ qui }: { qui: 'Oggi' | 'Prove' }) {
+  return (
+    <nav className="navigazione" aria-label="Schermate">
+      {(['Oggi', 'Prove'] as const).map((n) => (
+        <button key={n} aria-current={n === qui ? 'page' : undefined} onClick={() => vai(n === 'Oggi' ? '/' : '/prove')}>{n}</button>
+      ))}
+    </nav>
+  )
+}
+
+/** Su e giù fra le righe di una tabella. */
+export function frecce(e: KeyboardEvent<HTMLTableRowElement>) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+  const riga = e.currentTarget
+  const altra = (e.key === 'ArrowDown' ? riga.nextElementSibling : riga.previousElementSibling) as HTMLElement | null
+  if (altra) {
+    e.preventDefault()
+    altra.focus()
+  }
 }

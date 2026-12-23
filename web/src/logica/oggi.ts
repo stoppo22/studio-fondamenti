@@ -1,0 +1,26 @@
+import type { Classe, Previsione } from '../api'
+import { numero } from './formato'
+
+export const CLASSI: [Classe, string][] = [
+  ['logica', 'Logica'], ['caso_limite', 'Caso limite'], ['lettura', 'Lettura del testo'], ['tempo', 'Tempo'], ['sintassi', 'Sintassi'],
+]
+
+/** La data locale come la scrive il server: "2026-12-24". */
+export const giorno = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+
+const daGiorno = (g: string) => new Date(`${g}T12:00:00`)
+export const dataLunga = (g: string) => daGiorno(g).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })
+export const dataBreve = (g: string) => daGiorno(g).toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric' })
+
+export function torna(quando: string | null, adesso: Date) {
+  if (!quando) return 'Ripasso finito'
+  const domani = new Date(adesso.getFullYear(), adesso.getMonth(), adesso.getDate() + 1)
+  return quando === giorno(domani) ? 'Torna domani' : quando === giorno(adesso) ? 'Torna oggi' : `Torna il ${dataLunga(quando)}`
+}
+
+/** Il voto previsto non compare mai da solo. */
+export const intervallo = (p: Previsione) =>
+  p.voto === null || p.basso === null || p.alto === null ? null : `Fra ${numero(p.basso)} e ${numero(p.alto)}, al centro ${numero(p.voto)}`
+
+/** Il tempo si colora solo se supera l'atteso di oltre metà. */
+export const lento = (minuti: number | null, attesi: number | null) => !!minuti && !!attesi && minuti > attesi * 1.5

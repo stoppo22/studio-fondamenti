@@ -85,7 +85,7 @@ export default function Analisi({ sid, test, linguetta }: { sid: string; test: s
           {errore || (aperta && !s!.esercizio ? 'Durante una prova intera non puoi vedere confronti e passi.' : 'Questo test non esiste.')}
         </p>
         {errore && <><button onClick={() => { setErrore(''); setGiro(giro + 1) }}>Riprova</button>{' '}</>}
-        <button onClick={errore ? () => vai('/') : indietro}>{errore ? 'Torna alle prove' : 'Torna indietro'}</button>
+        <button onClick={errore ? () => vai('/prove') : indietro}>{errore ? 'Torna alle prove' : 'Torna indietro'}</button>
       </main>
     )
   if (!dati || !s || !suo) return <main className="prove"><Attesa /></main>

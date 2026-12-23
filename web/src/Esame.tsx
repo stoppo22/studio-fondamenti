@@ -122,7 +122,7 @@ export default function Esame({ sid }: { sid: string }) {
       orologio.current = { trascorso: r.trascorso_s, durata: r.durata_s, alle: Date.now() }
       collegato(true)
       if (r.stato === 'consegnata') { dimenticaLancio(sid); vai(`/report/${sid}`) }
-      if (r.stato === 'abbandonata') vai('/')
+      if (r.stato === 'abbandonata') vai(soloEsercizio.current ? '/' : '/prove')
       if (r.stato === 'in_corso' && r.versione !== undefined) {
         const nuovo = await coda.current.altrove(r.versione)
         if (nuovo !== null && programma.current?.isDisposed() === false) sostituisci(programma.current, nuovo)
@@ -146,7 +146,7 @@ export default function Esame({ sid }: { sid: string }) {
         const sessione = await api<SessioneConCodice>(`/sessioni/${sid}`)
         if (!vivo) return
         if (sessione.stato === 'consegnata') return vai(`/report/${sid}`)
-        if (sessione.stato === 'abbandonata') return vai('/')
+        if (sessione.stato === 'abbandonata') return vai(sessione.esercizio ? '/' : '/prove')
         const [prova, elenco] = await Promise.all([
           api<Prova>(`/prove/${sessione.prova_id}`),
           api<FileLavoro[]>(`/sessioni/${sid}/file`),
@@ -458,7 +458,7 @@ export default function Esame({ sid }: { sid: string }) {
       <main className="prove">
         <p className="errore" role="alert">{erroreCarico} Il codice scritto resta nel browser.</p>
         <button onClick={() => location.reload()}>Riprova</button>{' '}
-        <button onClick={() => vai('/')}>Torna alle prove</button>
+        <button onClick={() => vai('/prove')}>Torna alle prove</button>
       </main>
     )
 
@@ -498,11 +498,11 @@ export default function Esame({ sid }: { sid: string }) {
     <div className="schermata">
       <header className="testa">
         {solo && <button className="torna" title="L’esercizio resta in corso"
-          onClick={() => void (coda.current?.salva() ?? Promise.resolve()).then(() => vai('/'))}>Prove</button>}
+          onClick={() => void (coda.current?.salva() ?? Promise.resolve()).then(() => vai('/prove'))}>Prove</button>}
         <Regolo esercizi={segmenti} soglia={solo ? Infinity : dati?.prova.soglia ?? 18} aperto={esercizio?.id ?? null} scegli={vaiAEsercizio} tasto="⌃" />
         <div className={`ora${resta !== null && resta < 300 ? ' ultimi' : resta !== null && resta < 900 ? ' poco' : ''}`} role="timer" aria-label={solo ? 'Tempo trascorso' : 'Tempo rimasto'}>
           <b>{!dati ? '' : solo ? durata(Math.floor(passato())) : durata(Math.ceil(resta!))}</b>
-          <span>{!dati ? '' : solo ? `${esito ? `${numero(voto!)} su ` : ''}${punti(miei[0].massimo)}` : esito ? `${punti(voto!)} su ${numero(esito.massimo)}, soglia ${numero(dati.prova.soglia)}` : `${punti(dati.prova.massimo)}, soglia ${numero(dati.prova.soglia)}`}</span>
+          <span>{dati?.prova.tipo === 'generata' && 'Generata, '}{!dati ? '' : solo ? `${esito ? `${numero(voto!)} su ` : ''}${punti(miei[0].massimo)}` : esito ? `${punti(voto!)} su ${numero(esito.massimo)}, soglia ${numero(dati.prova.soglia)}` : `${punti(dati.prova.massimo)}, soglia ${numero(dati.prova.soglia)}`}</span>
         </div>
       </header>
 
