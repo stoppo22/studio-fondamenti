@@ -54,7 +54,7 @@ def do_test(args, expected, after=(), files=()):
         testlib.check_val(None if args[i] is None else args[i].toList(), atteso)
     for uscita, atteso in files:
         testlib.check_text_file(uscita, atteso)
-    return 6/8
+    return 6/9
 
 
 def test_ex1_1(run=True):
@@ -105,9 +105,15 @@ def test_ex1_8(run=True):
                    {},
                    [])
 
+def test_ex1_9(run=True):
+    return do_test([[5, [2, None, None], None], 9, 9],
+                   -1,
+                   {},
+                   [])
+
 
 tests = [
-    test_ex1_1, test_ex1_2, test_ex1_3, test_ex1_4, test_ex1_5, test_ex1_6, test_ex1_7, test_ex1_8,
+    test_ex1_1, test_ex1_2, test_ex1_3, test_ex1_4, test_ex1_5, test_ex1_6, test_ex1_7, test_ex1_8, test_ex1_9,
 ]
 
 

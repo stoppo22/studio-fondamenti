@@ -12,7 +12,7 @@ Se non esiste nessun modo ritorna la lista vuota. Se testo è la stringa vuota r
 Le funzioni ricorsive vanno definite a livello esterno del modulo.
 
 Esempio:
-  ex1('pesceremo', {'pesce', 'remo', 'pesce', 'pesc', 'eremo', 're', 'mo'})
+  ex1('pesceremo', {'pesce', 'remo', 'pesc', 'eremo', 're', 'mo'})
   ritorna ['pesc eremo', 'pesce re mo', 'pesce remo']
 '''
 def ex1(testo, parole):

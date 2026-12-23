@@ -23,7 +23,7 @@ Esempio:
          /
         7
 La discesa 1, 2, 4, 5 alterna sinistra, destra, sinistra ed è lunga 3. La discesa 1, 2, 4, 6, 7 va a
-sinistra, destra, destra: le ultime due mosse non si alternano. La funzione ritorna 3.
+sinistra, destra, destra, sinistra: la seconda e la terza mossa non si alternano. La funzione ritorna 3.
 '''
 def ex1(root):
     pass

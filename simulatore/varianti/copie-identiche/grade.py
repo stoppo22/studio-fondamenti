@@ -49,7 +49,7 @@ def do_test(args, expected, after=(), files=()):
         testlib.check_val(args[i], atteso)
     for uscita, atteso in files:
         testlib.check_text_file(uscita, atteso)
-    return 6/6
+    return 6/7
 
 
 def test_ex1_1(run=True):
@@ -88,9 +88,15 @@ def test_ex1_6(run=True):
                    {},
                    [])
 
+def test_ex1_7(run=True):
+    return do_test(['dati/g7'],
+                   [['dati/g7/m.txt', 'dati/g7/n/o.txt', 'dati/g7/z.txt'], ['dati/g7/a.txt', 'dati/g7/b/c.txt']],
+                   {},
+                   [])
+
 
 tests = [
-    test_ex1_1, test_ex1_2, test_ex1_3, test_ex1_4, test_ex1_5, test_ex1_6,
+    test_ex1_1, test_ex1_2, test_ex1_3, test_ex1_4, test_ex1_5, test_ex1_6, test_ex1_7,
 ]
 
 
