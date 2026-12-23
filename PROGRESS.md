@@ -33,7 +33,7 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
 2. Tutti i test (al massimo 4 gruppi insieme), giro completo nel browser, tag `fase-2` sul ramo `fase-2`.
 3. Fase 3, autorizzata dallo studente il 23/12: contratto in `INTERFACCE.md`, poi due incarichi in `incarichi/`, vedi `PLAN.md`. Stesso worktree, ramo `fase-3`.
 4. **Non attivare niente nella cartella principale** (merge, build) finché lo studente non lo chiede. Notifica quando si finisce o ci si blocca.
-   Fermarsi se l'uso settimanale supera l'85%: i token servono anche allo studente.
+   Nessun tetto di token: lo studente ha detto di andare avanti fino in fondo (ha un reset settimanale da usare).
 
 ## Note
 - Avvio: `uv run simulatore`. Dopo modifiche a `web/src`: `cd web && npm run build`.
