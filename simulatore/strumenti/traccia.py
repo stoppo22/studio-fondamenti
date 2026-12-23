@@ -322,7 +322,7 @@ def elenco_file():
         sotto[:] = [s for s in sotto if s not in (".sim", "__pycache__")]
         for n in nomi:
             p = os.path.join(cartella, n)
-            rel = os.path.relpath(p, QUI).replace(os.sep, "/")
+            rel = os.path.relpath(p, QUI).replace("\\", "/")
             if rel in ("program.py", "grade.csv", "_sim_strumento.py", ".sim-righe") or n.endswith(".pyc"):
                 continue
             with contextlib.suppress(OSError):

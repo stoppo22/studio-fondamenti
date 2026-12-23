@@ -36,6 +36,8 @@ def _percorsi_con_la_barra():
         return trovati
 
     os.path.join, glob.glob = join, glob_
+    os.sep = os.path.sep = "/"
+    os.altsep = os.path.altsep = "\\"
 
 
 if os.name == "nt":
