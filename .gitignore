@@ -1,5 +1,5 @@
-materiale/
-dati/
+/materiale/
+/dati/
 .venv/
 node_modules/
 web/dist/

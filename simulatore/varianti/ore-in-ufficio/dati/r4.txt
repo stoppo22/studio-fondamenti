@@ -1,0 +1,7 @@
+08:00,bea,IN
+09:00,bea,IN
+10:00,bea,OUT
+08:00,al,IN
+10:00,al,OUT
+08:00,carl,IN
+09:00,carl,OUT

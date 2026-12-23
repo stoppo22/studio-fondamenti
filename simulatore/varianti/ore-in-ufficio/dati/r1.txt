@@ -1,0 +1,6 @@
+08:00,anna,IN
+08:30,luca,IN
+12:00,anna,OUT
+12:00,luca,OUT
+13:00,anna,IN
+17:15,anna,OUT
