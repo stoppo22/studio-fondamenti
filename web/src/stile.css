@@ -146,7 +146,7 @@ tr[aria-selected='true'] td:first-child, .prove tbody tr:focus-within td:first-c
 .barra { display: inline-block; height: 8px; background: var(--tempo); margin-right: 8px; }
 .azioni { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
 
-.prove { max-width: 1180px; min-height: 100%; margin: 0 auto; padding: 24px; background: var(--piano); }
+.prove { max-width: 1440px; min-height: 100%; margin: 0 auto; padding: 24px; background: var(--piano); }
 .prove header { display: flex; align-items: center; gap: 24px; margin-bottom: 16px; }
 .prove h1 { font-size: 20px; line-height: 26px; font-weight: 620; }
 .prove header .tema { margin-left: auto; }
@@ -303,7 +303,6 @@ dt { color: var(--tenue); }
 .navigazione { display: flex; gap: 4px; }
 .navigazione button { border: 0; border-bottom: 4px solid transparent; padding: 0 8px; height: 32px; }
 .navigazione button[aria-current] { font-weight: 560; border-bottom-color: var(--ink); }
-.oggi { max-width: 1440px; }
 .oggi .giorni { margin-left: auto; font-size: 14px; }
 .oggi header .tema { margin-left: 0; }
 .oggi h2 { font-size: 15px; font-weight: 620; margin: 24px 0 8px; }
