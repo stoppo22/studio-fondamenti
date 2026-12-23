@@ -50,8 +50,9 @@ export function Falliti({ test, vaiAllaRiga, analisi, sotto }: { test: Test[]; v
             {analisi && !sotto
               ? t.nomi.map((n, i) => <span key={n}>{i > 0 && ', '}<button className="link" onClick={() => analisi(n)} aria-label={`Analizza ${n}`}><code>{n}</code></button></span>)
               : <code>{t.nomi.join(', ')}</code>}{t.nomi.length > 1 && ` (${t.nomi.length} test)`}{' '}
-            <span className="tenue">{t.errore_tipo ?? (t.stato === 'timeout' ? 'bloccato' : 'fallito')}</span>
-            {t.riga != null && (vaiAllaRiga
+            {/* col confronto sotto, tipo e riga li dice lui */}
+            {!sotto && <span className="tenue">{t.errore_tipo ?? (t.stato === 'timeout' ? 'bloccato' : 'fallito')}</span>}
+            {!sotto && t.riga != null && (vaiAllaRiga
               ? <> <button className="link" onClick={() => vaiAllaRiga(t.riga!)}>riga {t.riga}</button></>
               : <span className="tenue"> riga {t.riga}</span>)}
             {sotto && analisi && <> <button className="piccolo" aria-label={`Passo passo di ${t.nome}`} onClick={() => analisi(t.nome)}>Passo passo</button></>}
@@ -72,12 +73,13 @@ export function Grezzo({ esito }: { esito: Esito }) {
   )
 }
 
-export function PannelloTest({ esito, ids, nonSvolti, vaiAllaRiga, analisi, sotto }: {
-  esito: Esito; ids: string[]; nonSvolti: Set<string>; vaiAllaRiga(riga: number): void
+export function PannelloTest({ esito, ids, nonSvolti, vaiAllaRiga, analisi, sotto, vecchio }: {
+  esito: Esito; ids: string[]; nonSvolti: Set<string>; vaiAllaRiga(riga: number): void; vecchio?: boolean
 } & Dettagli) {
   const voto = [...puntiEsame(esito).values()].reduce((s, x) => s + x, 0)
   return (
     <div className="pannello-test">
+      {vecchio && <p role="status">Il codice è cambiato dopo questi test. Rilancia con ⌘↵.</p>}
       <p><b>{numero(scontato(esito) ? esito.totale_severo! : voto)} su {numero(esito.massimo)} punti</b>{esito.ricostruito && ', voto ricostruito'}</p>
       {esito.tipo === 'dati_mancanti' && <p className="errore">Compila nome, cognome e matricola: senza, il voto è zero.</p>}
       <ErroreGenerale esito={esito} vaiAllaRiga={vaiAllaRiga} />

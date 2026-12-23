@@ -43,7 +43,8 @@ export const memoria = (sid: string, id: string): Memoria => ({
   },
 })
 
-export type Lancio = { esito: Esito; nonSvolti: string[] }
+/** `codice` = il testo su cui ha girato grade.py. */
+export type Lancio = { esito: Esito; nonSvolti: string[]; codice?: string }
 export const lancioSalvato = (sid: string) => leggi<Lancio>(`lancio.${sid}`)
 export const dimenticaLancio = (sid: string) => localStorage.removeItem(`lancio.${sid}`)
 

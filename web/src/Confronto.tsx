@@ -7,8 +7,10 @@ import { alCambio, token } from './tema'
 import { Lungo } from './ui'
 
 /** Perché un test è fallito. `tasti`: N e ⇧N vanno alla differenza successiva e precedente. */
-export default function Confronto({ sid, test, tasti }: { sid: string; test: string; tasti?: boolean }) {
-  const { dati, errore, secondi, riprova } = useRichiesta<Dati>(`/sessioni/${sid}/confronti/${test}`)
+export default function Confronto({ sid, test, tasti, versione, vaiAllaRiga }: {
+  sid: string; test: string; tasti?: boolean; versione?: number; vaiAllaRiga?(riga: number): void
+}) {
+  const { dati, errore, secondi, riprova } = useRichiesta<Dati>(`/sessioni/${sid}/confronti/${test}${versione === undefined ? '' : `?versione=${versione}`}`)
   const nodo = useRef<HTMLDivElement>(null)
   const dove = useRef(-1)
   const vai = (verso: 1 | -1) => {
@@ -58,10 +60,12 @@ export default function Confronto({ sid, test, tasti }: { sid: string; test: str
         <details><summary>Messaggio di grade.py</summary><Lungo testo={`${dati.errore.tipo}: ${dati.errore.messaggio}`} /></details>
       ) : dati.errore && (
         <div className="errore">
-          <b>{dati.errore.tipo}</b>{dati.errore.riga !== null && ` alla riga ${dati.errore.riga}`}
+          {/* la frase di solito dice già tipo e riga */}
+          {!dati.frase.includes(dati.errore.tipo) && <><b>{dati.errore.tipo}</b>{dati.errore.riga !== null && ` alla riga ${dati.errore.riga}`}</>}
           <Lungo testo={dati.errore.messaggio} />
         </div>
       )}
+      {vaiAllaRiga && dati.errore?.riga != null && <button className="link" onClick={() => vaiAllaRiga(dati.errore!.riga!)}>Vai a quella riga</button>}
       {dati.parti.some((p) => !p.uguale) && tasti && (
         <p className="tenue salti">
           <button className="piccolo" onClick={() => vai(1)}>Differenza successiva <kbd>N</kbd></button>{' '}

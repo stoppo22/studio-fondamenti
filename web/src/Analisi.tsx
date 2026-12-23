@@ -38,7 +38,10 @@ export default function Analisi({ sid, test, linguetta }: { sid: string; test: s
   const esercizi = dati?.prova.esercizi.filter((e) => !s!.esercizio || e.id === s!.esercizio) ?? []
   const suo = esercizi.find((e) => e.test.includes(test))
   // in un esercizio aperto gli esiti sono quelli dell'ultimo lancio, tenuti dal browser
-  const esito = (aperta ? lancioSalvato(sid)?.esito : s?.esito) ?? null
+  const lancio = aperta ? lancioSalvato(sid) : null
+  const esito = (aperta ? lancio?.esito : s?.esito) ?? null
+  // a sessione aperta si analizza il codice su cui ha girato grade.py, non l'ultimo salvato
+  const versione = lancio?.esito.versione
   const risultato = (nome: string): Test => esito?.test.find((t) => t.nome === nome)
     ?? { nome, esercizio: '', punti: 0, massimo: 0, stato: 'non_eseguito', errore_tipo: null, messaggio: null, durata_ms: 0, riga: null }
   const scegli = (id: string) => {
@@ -123,8 +126,8 @@ export default function Analisi({ sid, test, linguetta }: { sid: string; test: s
         <button className="piccolo fine-riga" aria-label="Scorciatoie e tema" onClick={() => setAiuto(true)}>?</button>
       </div>
       <main className="contenuto" role="tabpanel" aria-label={LINGUETTE.find(([id]) => id === scheda)![1]}>
-        {scheda === 'confronto' ? <div className="scorre"><Confronto sid={sid} test={test} tasti /></div>
-          : scheda === 'passo' ? <Passi sid={sid} test={test} codice={s.codice} />
+        {scheda === 'confronto' ? <div className="scorre"><Confronto sid={sid} test={test} versione={versione} tasti /></div>
+          : scheda === 'passo' ? <Passi sid={sid} test={test} versione={versione} codice={(versione !== undefined && lancio?.codice) || s.codice} />
             : <Soluzione key={suo.id} sessione={s} prova={dati.prova} esercizio={suo.id}
               tuttiPassati={suo.test.every((t) => risultato(t).stato === 'ok')}
               vista={() => setDati({ ...dati, sessione: { ...s, aiuti: { ...s.aiuti, [suo.id]: { livello: s.aiuti[suo.id]?.livello ?? 0, soluzione_vista: new Date().toISOString() } } } })} />}

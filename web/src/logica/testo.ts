@@ -161,3 +161,8 @@ export function blocchi(testo: string): Blocco[] {
   }
   return res
 }
+
+/** Una riga per riconoscere l'esercizio in un elenco: il primo paragrafo, senza ciò che l'elenco dice già. */
+export const inBreve = (testo: string, id: string) =>
+  senzaTitolo(testo, id).replace(/^\s*\*\*.*\*\*\s*$/gm, '').trim().split(/\n\s*\n/)[0]
+    .replace(/\s+/g, ' ').replace(/^\(RICORSIVO\)\s*[—-]\s*/i, '')

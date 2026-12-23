@@ -88,8 +88,9 @@ describe('numeri e tempi', () => {
   it('voto che varrebbe all’esame', () => {
     expect(votoEsame({ totale: 32, totale_severo: 26 }, false)).toBe(26)
     expect(votoEsame({ totale: 32, totale_severo: null }, true)).toBe(0)
-    expect(senzaDati({ tipo: 'ok', superato: false, totale: 20 }, 18)).toBe(true)
-    expect(senzaDati({ tipo: 'ok', superato: false, totale: 10 }, 18)).toBe(false)
+    expect(senzaDati({ tipo: 'ok', dati_mancanti: true })).toBe(true)
+    expect(senzaDati({ tipo: 'ok', dati_mancanti: false })).toBe(false)
+    expect(senzaDati({ tipo: 'dati_mancanti' })).toBe(true)
   })
 })
 

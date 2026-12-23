@@ -14,6 +14,8 @@ export type Esito = {
   tipo: 'ok' | 'timeout' | 'errore_import' | 'dati_mancanti' | 'errore_grader'
   totale: number; massimo: number; superato: boolean; ricostruito: boolean
   totale_severo: number | null; non_ricorsivi: string[]; durata_ms: number
+  versione?: number; dati_mancanti?: boolean
+  vincoli?: { tipo: 'func' | 'ex'; richiesti: number; risolti: number }[]
   errore: null | { tipo: string; messaggio: string; riga: number | null }
   esercizi: { id: string; punti: number; massimo: number }[]
   test: Test[]; output: string; output_troncato: boolean
@@ -22,6 +24,7 @@ export type Sessione = {
   id: string; prova_id: string; stato: 'in_corso' | 'consegnata' | 'abbandonata'
   iniziata: string; consegnata: string | null; durata_s: number | null; trascorso_s: number
   esercizio: string | null; aiuti: Record<string, { livello: number; soluzione_vista: string | null }>
+  da?: string | null
   tempi: Record<string, number>; interruzioni: { da: string; a: string }[]
   versione: number; salvato_il: string | null; scaduta: boolean; esito: Esito | null
 }

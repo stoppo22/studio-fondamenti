@@ -70,3 +70,7 @@ export function disponi(albero: Albero): Disposizione {
   ;(albero.binario ? binario : generico)(albero.radice, 0)
   return res
 }
+
+/** Nuovo scorrimento per vedere il tratto [da, a]: fermo se è già in vista, altrimenti lo centra. */
+export const inVista = (da: number, a: number, scorso: number, vista: number) =>
+  da >= scorso && a <= scorso + vista ? scorso : Math.max(0, (da + a) / 2 - vista / 2)

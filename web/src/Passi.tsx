@@ -9,8 +9,8 @@ import { useRichiesta } from './richiesta'
 const ALTA = 22
 const migliaia = (n: number) => n.toLocaleString('it-IT', { useGrouping: 'always' })
 
-export default function Passi({ sid, test, codice }: { sid: string; test: string; codice: string }) {
-  const { dati, errore, secondi, riprova } = useRichiesta<Traccia>(`/sessioni/${sid}/passi/${test}`)
+export default function Passi({ sid, test, codice, versione }: { sid: string; test: string; codice: string; versione?: number }) {
+  const { dati, errore, secondi, riprova } = useRichiesta<Traccia>(`/sessioni/${sid}/passi/${test}${versione === undefined ? '' : `?versione=${versione}`}`)
   if (errore)
     return <div className="vuoto-analisi"><p className="errore" role="alert">{errore.message}</p><button onClick={riprova}>Riprova</button></div>
   if (!dati) return <div className="vuoto-analisi"><p className="tenue" role="status">Rieseguo {test} passo passo, {secondi} s</p></div>
@@ -33,7 +33,7 @@ function Traccia_({ t, codice }: { t: Traccia; codice: string }) {
     const f = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return
       // nelle linguette e nelle finestre di scelta le frecce hanno già il loro significato
-      if ((e.target as Element).closest?.('select')) return
+      if ((e.target as Element).closest?.('select, .albero')) return
       const livello = (verso: 1 | -1) => setI((k) => stessoLivello(t.passi, t.frame, k, verso))
       const azione = e.key === 'ArrowRight' ? () => (e.shiftKey ? livello(1) : setI((k) => Math.min(ultimo, k + 1)))
         : e.key === 'ArrowLeft' ? () => (e.shiftKey ? livello(-1) : setI((k) => Math.max(0, k - 1)))
@@ -81,10 +81,11 @@ function Traccia_({ t, codice }: { t: Traccia; codice: string }) {
           </section>
           <Chiamate t={t} i={i} nate={nate} scelti={scelti}
             ribalta={(id) => setScelti((s) => { const n = new Set(s); if (!n.delete(id)) n.add(id); return n })} va={va} />
-          {albero && (
+          {t.alberi.length > 0 && (
             <section aria-label="Albero dei dati" className="dati-albero">
               <p className="testata">Albero dei dati</p>
-              <Albero albero={albero} nome="Albero dei dati" corrente={nodoCorrente} />
+              {albero ? <Albero albero={albero} nome="Albero dei dati" corrente={nodoCorrente} />
+                : <p className="tenue">A questo passo non c’è ancora un albero.</p>}
             </section>
           )}
           {t.stampato && (
@@ -145,7 +146,12 @@ function Chiamate({ t, i, nate, scelti, ribalta, va }: {
         {r.figli > 0 ? <button className="piega" aria-expanded={!r.chiuso} aria-label={`${r.chiuso ? 'Apri' : 'Chiudi'} ${r.f.funzione}(${r.f.argomenti})`}
           onClick={() => ribalta(r.f.id)}>{r.chiuso ? '▸' : '▾'}</button> : <span className="piega" />}
         <button className="chiamata-riga" aria-current={r.f.id === attiva || undefined} title={scritta} onClick={() => va(r.f.da)}>
-          {r.prof > RIENTRO_MASSIMO && <span className="tenue">{r.prof + 1}. </span>}{scritta}{r.f.id === colpevole && ` ${r.f.eccezione}`}{r.chiuso && <span className="tenue"> {r.figli} dentro</span>}
+          {r.prof > RIENTRO_MASSIMO && <span className="tenue">{r.prof + 1}. </span>}
+          {/* si accorciano prima gli argomenti: il ritorno si vede */}
+          <span>{r.f.funzione}(</span><span className="argomenti">{r.f.argomenti}</span><span>)</span>
+          {finita && <span className="ritorno"> = {t.valori[r.f.ritorno!]?.testo}</span>}
+          {r.f.id === colpevole && <span className="ritorno"> {r.f.eccezione}</span>}
+          {r.chiuso && <span className="tenue"> {r.figli} dentro</span>}
         </button>
       </li>
     )

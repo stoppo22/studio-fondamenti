@@ -9,20 +9,21 @@ export const DA_TENERE = ['2025-2026__2026-07-22', '2025-2026__2026-06-23', '202
 /** Chiede conferma, poi crea la sessione; se ce n'è già una chiede se riprenderla o abbandonarla. */
 export function useAvvio() {
   const [daConfermare, setDaConfermare] = useState<Prova | null>(null)
-  const [occupata, setOccupata] = useState<{ provaId: string; sessioneId: string; esercizio?: string; da?: string } | null>(null)
+  const [occupata, setOccupata] = useState<{ provaId: string; sessioneId: string; esercizio?: string; da?: string; origine?: string } | null>(null)
   const [errore, setErrore] = useState('')
   const [attende, setAttende] = useState(false)
 
-  async function avvia(provaId: string, esercizio?: string, da?: string) {
+  /** `da`: si copia il codice di quella consegna; `origine`: testo vuoto, ma si ricorda da dove si viene. */
+  async function avvia(provaId: string, esercizio?: string, da?: string, origine?: string) {
     if (attende) return
     setAttende(true)
     setErrore('')
     try {
-      const s = await posta<Sessione>('/sessioni', { prova_id: provaId, esercizio, da })
+      const s = await posta<Sessione>('/sessioni', { prova_id: provaId, esercizio, da, origine })
       vai(`/esame/${s.id}`)
     } catch (e) {
       const x = e as ErroreApi
-      if (x.codice === 'sessione_in_corso' && x.sessioneId) setOccupata({ provaId, sessioneId: x.sessioneId, esercizio, da })
+      if (x.codice === 'sessione_in_corso' && x.sessioneId) setOccupata({ provaId, sessioneId: x.sessioneId, esercizio, da, origine })
       else setErrore(x.message)
     } finally {
       setAttende(false)
@@ -30,14 +31,14 @@ export function useAvvio() {
   }
 
   async function ricomincia() {
-    const { provaId, sessioneId, esercizio, da } = occupata!
+    const { provaId, sessioneId, esercizio, da, origine } = occupata!
     setOccupata(null)
     try {
       await api(`/sessioni/${sessioneId}/abbandona`, { metodo: 'POST' })
     } catch (e) {
       return setErrore((e as Error).message)
     }
-    await avvia(provaId, esercizio, da)
+    await avvia(provaId, esercizio, da, origine)
   }
 
   const tenere = !!daConfermare && DA_TENERE.includes(daConfermare.id)

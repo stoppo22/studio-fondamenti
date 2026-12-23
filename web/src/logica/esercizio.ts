@@ -127,3 +127,23 @@ export function datiCompilati(codice: string): boolean {
 export function nonSvolti(codice: string, test: { esercizio: string; stato: string }[], ids: string[]): Set<string> {
   return new Set(ids.filter((id) => test.every((t) => t.esercizio !== id || t.stato !== 'ok') && corpoVuoto(codice, id)))
 }
+
+/** Perché "Ho finito" deve chiedere conferma; null = tutti i test passano sul codice di adesso. */
+export function motivoConferma(
+  lancio: { codice?: string; esito: { test: { esercizio: string; stato: string }[]; non_ricorsivi: string[] } } | null,
+  codice: string, id: string,
+): 'mai' | 'cambiato' | 'falliti' | null {
+  if (!lancio) return 'mai'
+  if (lancio.codice !== codice) return 'cambiato'
+  const suoi = lancio.esito.test.filter((t) => t.esercizio === id)
+  return suoi.length && suoi.every((t) => t.stato === 'ok') && !lancio.esito.non_ricorsivi.includes(id) ? null : 'falliti'
+}
+
+/** Il primo esercizio dopo `corrente` (poi da capo) che non ha mai avuto i punti pieni in una consegna di quella prova. */
+export function prossimoNonRisolto(
+  esercizi: { id: string; massimo: number; verificato: boolean }[], corrente: string, punti: Map<string, number>[],
+): string | null {
+  const i = esercizi.findIndex((e) => e.id === corrente)
+  const giro = [...esercizi.slice(i + 1), ...esercizi.slice(0, Math.max(0, i))]
+  return giro.find((e) => e.verificato && !punti.some((p) => (p.get(e.id) ?? 0) >= e.massimo - 1e-6))?.id ?? null
+}

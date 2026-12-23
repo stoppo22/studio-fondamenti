@@ -194,7 +194,12 @@ dt { color: var(--tenue); }
 .tela canvas { display: block; image-rendering: pixelated; }
 .mirino { position: absolute; margin: -1px; box-sizing: content-box; border: 1px solid #000; outline: 1px solid #fff; pointer-events: none; }
 .punto { font: 14px/21px var(--mono); min-height: 21px; }
-.albero { overflow: auto; max-width: 100%; padding: 2px; }
+.albero-cornice { min-width: 0; }
+.albero { overflow: auto; max-width: 100%; padding: 2px; border: 1px solid transparent; }
+.albero.oltre-sx { border-left: 2px dashed var(--ink); }
+.albero.oltre-dx { border-right: 2px dashed var(--ink); }
+.albero.oltre-giu { border-bottom: 2px dashed var(--ink); }
+.oltre { font-size: 13px; }
 .albero svg { display: block; font: 13px var(--mono); }
 .albero line { stroke: var(--tenue); stroke-width: 1; }
 .albero rect { fill: var(--alto); stroke: var(--tenue); }
@@ -221,13 +226,14 @@ dt { color: var(--tenue); }
 .passi-corpo > .solo-codice { height: 100%; border: 0; }
 .stato { display: flex; flex-direction: column; min-height: 0; overflow: auto; border-left: 1px solid var(--linea); background: var(--piano); }
 .stato > section { flex: none; padding: 4px 16px 8px; border-bottom: 1px solid var(--linea); min-width: 0; }
-.variabili { max-height: 36%; overflow: auto; }
+.stato > .variabili { flex: 0 1 auto; min-height: 56px; max-height: 30%; overflow: auto; }
 .variabili table { font-size: 14px; }
 .variabili th, .variabili td { height: 28px; padding: 2px 8px 2px 0; border-bottom: 1px solid var(--linea); color: var(--ink); vertical-align: top; }
 .variabili td.tenue { color: var(--tenue); }
 .variabili code { overflow-wrap: anywhere; font-size: 13.5px; }
 .variabili tr.nuova > * { font-weight: 600; }
-.stato > .chiamate { flex: 1 0 150px; display: flex; flex-direction: column; padding-bottom: 0; }
+.stato > .chiamate { flex: 1 1 0; min-height: 110px; display: flex; flex-direction: column; padding-bottom: 0; }
+.stato > .chiamate:has(~ .dati-albero) { max-height: 190px; }
 .chiamate > div { flex: 1; min-height: 0; overflow: auto; }
 .chiamate ul { list-style: none; position: relative; }
 .chiamate li { position: absolute; left: 0; right: 0; height: 22px; display: flex; font: 13px/22px var(--mono); white-space: nowrap; }
@@ -235,9 +241,14 @@ dt { color: var(--tenue); }
 .chiamate li.colpevole { color: var(--ko); background: repeating-linear-gradient(135deg, var(--ko) 0 2px, transparent 2px 5px) right / 24px 100% no-repeat; }
 .chiamate li button { height: 22px; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; }
 .piega { flex: none; width: 20px; }
-.chiamata-riga { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.dati-albero .albero { max-height: 260px; }
-.stampato pre { max-height: 110px; }
+.chiamata-riga { flex: 1; min-width: 0; overflow: hidden; display: flex; white-space: pre; }
+.chiamata-riga > span { flex: none; }
+.chiamata-riga > .argomenti { flex: 0 1000 auto; min-width: 3ch; overflow: hidden; text-overflow: ellipsis; }
+.chiamata-riga > .ritorno { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.stato > .dati-albero { flex: 2 1 0; min-height: 150px; display: flex; flex-direction: column; }
+.dati-albero .albero-cornice { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dati-albero .albero { flex: 1; min-height: 0; }
+.stampato pre { max-height: 64px; }
 .cursore { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 16px 8px; border-top: 1px solid var(--linea); background: var(--piano); }
 .cursore input { flex-basis: 100%; }
 .cursore b { min-width: 17ch; font-weight: 560; }
@@ -261,6 +272,26 @@ dt { color: var(--tenue); }
 .esito-esercizio { font-size: 30px; line-height: 36px; font-weight: 600; margin-bottom: 16px; }
 .rifai { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-bottom: 12px; }
 .rifai [role='group'] { display: inline-flex; align-items: center; gap: 8px; }
-.pannello-test .confronto { margin-top: 8px; }
+.pannello-test .confronto { margin-top: 4px; }
+.pannello-test .caso { margin: 4px 0 8px; padding-top: 4px; }
+.pannello-test .confronto .frase { font-size: 15px; line-height: 21px; margin-bottom: 2px; }
+.pannello-test .confronto pre.chiamata { max-height: 63px; margin-bottom: 4px; padding-block: 2px; }
+.pannello-test .confronto h3 { margin: 4px 0 0; }
+
+.testa .torna { align-self: stretch; border: 0; border-right: 1px solid var(--linea); padding: 0 16px; }
+.testo.con-aiuti { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.testo.con-aiuti > div { flex: 1; min-height: 0; overflow: auto; padding: 16px 24px; }
+.testo.con-aiuti > .aiuti { flex: none; max-height: 55%; overflow: auto; margin: 0; padding: 8px 24px 12px; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.testa:has(> .torna) { grid-template-columns: auto 1fr 196px; }
+
+.prove .in-corso.riga-esercizio { padding: 4px 12px; margin-bottom: 4px; }
+.prove .in-corso.riga-esercizio p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.prove .in-corso.riga-esercizio button { flex: none; height: 28px; }
+.prove .in-corso ~ details.altri { margin-top: 0; }
+.apri-prova { border: 0; padding: 0; text-align: left; font-weight: 600; }
+.suoi-esercizi li { display: flex; gap: 12px; align-items: center; padding: 2px 0; }
+.suoi-esercizi li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suoi-esercizi button { flex: none; height: 28px; }
+.vincoli { margin-bottom: 8px; font-weight: 600; }

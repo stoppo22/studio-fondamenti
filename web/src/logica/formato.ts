@@ -24,9 +24,14 @@ export function votoEsame(e: { totale: number; totale_severo: number | null }, m
   return e.totale_severo === null ? e.totale : Math.min(e.totale, e.totale_severo)
 }
 
-/** Nell'elenco delle sessioni manca il codice: i dati mancanti si deducono dall'esito. */
-export const senzaDati = (e: { tipo: string; superato: boolean; totale: number }, soglia: number) =>
-  e.tipo === 'dati_mancanti' || (!e.superato && e.totale >= soglia - 1e-6)
+export const senzaDati = (e: { tipo: string; dati_mancanti?: boolean }) => e.dati_mancanti ?? e.tipo === 'dati_mancanti'
+
+/** I vincoli del testo della prova non rispettati, uno per frase: "2 func risolte su 3 richieste". */
+export const vincoliMancati = (v: { tipo: 'func' | 'ex'; richiesti: number; risolti: number }[] = []) =>
+  v.filter((x) => x.risolti < x.richiesti).map((x) => {
+    const fine = x.tipo === 'func' ? (x.risolti === 1 ? 'a' : 'e') : x.risolti === 1 ? 'o' : 'i'
+    return `${x.risolti} ${x.tipo} risolt${fine} su ${x.richiesti} richiest${x.tipo === 'func' ? 'e' : 'i'}`
+  })
 
 type ConPunti = { totale: number; totale_severo: number | null; non_ricorsivi: string[]; esercizi: { id: string; punti: number; punti_severi?: number | null }[] }
 

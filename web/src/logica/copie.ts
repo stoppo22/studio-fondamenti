@@ -20,6 +20,13 @@ function copie(c: Cassetto, sid: string) {
     })
 }
 
+/** Vero se `codice` ha righe scritte che `ora` non ha: solo allora c'è qualcosa da perdere.
+ *  shortcut: le stesse righe in altro ordine contano come già presenti. */
+function daPerdere(codice: string, ora: string) {
+  const ci = new Set(ora.split('\n').map((r) => r.trimEnd()))
+  return codice.split('\n').map((r) => r.trimEnd()).some((r) => r.trim() && r.trim() !== 'pass' && !ci.has(r))
+}
+
 /** Testi scartati e copie non salvate delle altre schede, dal più recente. `mia` è la scheda corrente. */
 export function messiDaParte(c: Cassetto, sid: string, server: string, mia?: string): Messo[] {
   const scartati: Messo[] = chiavi(c)
@@ -31,7 +38,7 @@ export function messiDaParte(c: Cassetto, sid: string, server: string, mia?: str
   const visti = new Set<string>()
   return [...altre, ...scartati]
     .sort((a, b) => b.quando.localeCompare(a.quando))
-    .filter((m) => m.codice !== server && !visti.has(m.codice) && !!visti.add(m.codice))
+    .filter((m) => daPerdere(m.codice, server) && !visti.has(m.codice) && !!visti.add(m.codice))
 }
 
 /** Toglie le copie identiche al testo del server: non c'è nulla da recuperare. */

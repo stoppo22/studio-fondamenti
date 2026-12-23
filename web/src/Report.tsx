@@ -1,10 +1,10 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
-import { api, nomeProva, type Prova, type SessioneConCodice } from './api'
+import { api, nomeProva, type Prova, type Sessione, type SessioneConCodice } from './api'
 import { useAvvio } from './Avvio'
 import Codice from './Codice'
 import { messiDaParte, sfoltisci } from './logica/copie'
-import { datiCompilati, nonSvolti, righeEsercizio } from './logica/esercizio'
-import { durata, minuti, numero, ora, punti, puntiEsame, scontato, votoEsame } from './logica/formato'
+import { datiCompilati, nonSvolti, prossimoNonRisolto, righeEsercizio } from './logica/esercizio'
+import { durata, minuti, numero, ora, punti, puntiEsame, scontato, vincoliMancati, votoEsame } from './logica/formato'
 import Messi from './Messi'
 import { ErroreGenerale, Falliti, fraseSevera, Grezzo } from './Test'
 import Testo from './Testo'
@@ -18,6 +18,7 @@ export default function Report({ sid }: { sid: string }) {
   const [messi, setMessi] = useState(false)
   const [riga, setRiga] = useState<{ n: number }>()
   const avvio = useAvvio()
+  const [tutte, setTutte] = useState<Sessione[]>([])
 
   useEffect(() => {
     let vivo = true
@@ -32,6 +33,8 @@ export default function Report({ sid }: { sid: string }) {
         sfoltisci(localStorage, sid, sessione.codice)
         setDati({ sessione, prova })
         setErrore('')
+        // serve solo per proporre il prossimo esercizio: se manca, il report resta intero
+        if (sessione.esercizio) void api<Sessione[]>('/sessioni').then((t) => vivo && setTutte(t), () => {})
       } catch (e) {
         if (vivo) setErrore((e as Error).message)
       }
@@ -55,7 +58,8 @@ export default function Report({ sid }: { sid: string }) {
   const ids = prova.esercizi.map((e) => e.id)
   const suoi = prova.esercizi.filter((e) => !s.esercizio || e.id === s.esercizio)
   const saltati = nonSvolti(s.codice, esito.test, ids)
-  const mancanoDati = !s.esercizio && !datiCompilati(s.codice)
+  const mancanoDati = !s.esercizio && (esito.dati_mancanti ?? !datiCompilati(s.codice))
+  const mancati = s.esercizio ? [] : vincoliMancati(esito.vincoli)
   const severi = puntiEsame(esito)
   const righe = suoi.map((e) => {
     const presi = severi.get(e.id) ?? 0
@@ -87,6 +91,13 @@ export default function Report({ sid }: { sid: string }) {
     ;(e.currentTarget.parentElement!.children[j] as HTMLElement).focus()
   }
 
+  const usabili = prova.stato === 'verificata' || prova.stato === 'parziale'
+  const prossimo = s.esercizio && usabili && tutte.length
+    ? prossimoNonRisolto(prova.esercizi, s.esercizio,
+      tutte.filter((x) => x.prova_id === prova.id && x.stato === 'consegnata' && x.esito).map((x) => puntiEsame(x.esito!)))
+    : null
+  const aiuti = s.esercizio ? s.aiuti[s.esercizio] : undefined
+
   const falliti = attivo.test.filter((t) => t.stato !== 'ok').length
   const titolo = saltati.has(attivo.id) ? `${attivo.id} non è stato svolto`
     : nonRicorsivo ? `${attivo.id} non è ricorsivo: ${numero(attivo.presi)} su ${numero(attivo.massimo)} punti`
@@ -112,10 +123,20 @@ export default function Report({ sid }: { sid: string }) {
       <main className="rapporto">
         <div className="sinistra">
           <h1 className="titolo-prova">{nomeProva(prova.id)}</h1>
-          {s.esercizio ? <p className="esito-esercizio">{attivo.id}: {numero(attivo.presi)} su {punti(attivo.massimo)}</p> : <div className="voto">
+          {s.esercizio ? (
+            <>
+              <p className="esito-esercizio">{attivo.id}: {numero(attivo.presi)} su {punti(attivo.massimo)}</p>
+              {!!aiuti?.livello && <p className="nota">Aiuti aperti: {aiuti.livello} su 3.</p>}
+              {aiuti?.soluzione_vista && <p className="nota">Hai visto la soluzione.</p>}
+              {s.da && <p className="nota"><button className="link" onClick={() => vai(`/report/${s.da}`)}>Report di partenza</button></p>}
+              {prossimo && <p className="nota"><button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, prossimo, undefined, s.da ?? undefined)}>
+                Prossimo non risolto: {prossimo}</button></p>}
+            </>
+          ) : <div className="voto">
             <b>{numero(vero)}</b>
             <p>
               {mancanoDati ? 'Senza nome, cognome e matricola il voto è zero'
+                : mancati.length && scarto >= -1e-6 ? `${punti(vero)}, ma non superato: ${mancati.join(', ')}.`
                 : scarto >= -1e-6 ? (scarto > 1e-6 ? `Superato con ${punti(scarto)} sopra la soglia` : 'Superato, esattamente alla soglia')
                   : `Non superato: ${scarto === -1 ? 'manca 1 punto' : `mancano ${numero(-scarto)} punti`} alla soglia`}
               <span>
@@ -125,10 +146,11 @@ export default function Report({ sid }: { sid: string }) {
               </span>
             </p>
           </div>}
+          {!mancanoDati && scarto < -1e-6 && mancati.length > 0 && <p className="vincoli">E il vincolo non è rispettato: {mancati.join(', ')}.</p>}
           {!mancanoDati && scontato(esito) && <p className="errore nota">{fraseSevera(esito)}</p>}
           {s.scaduta && <p className="nota">Tempo scaduto alle {ora(s.consegnata!)}: consegnata l’ultima versione salvata.</p>}
           {esito.ricostruito && <p className="nota">Voto ricostruito: un test non terminava, gli altri sono stati eseguiti uno alla volta.</p>}
-          {s.interruzioni.map((x) => (
+          {!s.esercizio && s.interruzioni.map((x) => (
             <p className="nota" key={x.da}>Interruzione dalle {ora(x.da)} alle {ora(x.a)}: il tempo è rimasto fermo.</p>
           ))}
           <ErroreGenerale esito={{ ...esito, non_ricorsivi: [] }} vaiAllaRiga={(n) => setRiga({ n })} />
@@ -159,7 +181,7 @@ export default function Report({ sid }: { sid: string }) {
             {usabile && (
               <span role="group" aria-label={`Rifai ${attivo.id}`}>
                 Rifai {attivo.id}{' '}
-                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, attivo.id)}>Da capo</button>
+                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, attivo.id, undefined, s.esercizio ? s.da ?? undefined : sid)}>Da capo</button>
                 <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, attivo.id, sid)}>Dal mio codice</button>
               </span>
             )}
