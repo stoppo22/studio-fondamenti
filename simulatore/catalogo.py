@@ -388,4 +388,116 @@ def carica() -> dict[str, dict]:
     file = percorsi.DATI / "catalogo.json"
     if not file.is_file():
         raise FileNotFoundError("Il catalogo non c'è ancora: esegui `uv run simulatore importa`.")
-    return json.loads(file.read_text(encoding="utf-8"))
+    return {**json.loads(file.read_text(encoding="utf-8")), **varianti()}
+
+
+# ---------------------------------------------------------------- etichette e varianti
+
+def _json(file) -> dict:
+    try:
+        return json.loads(file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _schede():
+    """(slug, cartella, variante.json) di ogni variante presente."""
+    for file in sorted(percorsi.VARIANTI.glob("*/variante.json")):
+        if scheda := _json(file):
+            yield file.parent.name, file.parent, scheda
+
+
+def etichette() -> dict:
+    res = _json(percorsi.ETICHETTE)
+    for slug, _, s in _schede():
+        res[percorsi.GENERATA + slug] = {s.get("esercizio"): {
+            k: s.get(k) for k in ("tipo", "concetti", "difficolta", "minuti", "breve")}}
+    return res
+
+
+def impronta(cartella) -> str:
+    h = hashlib.sha256()
+    for f in sorted(cartella.rglob("*")):
+        if f.is_file() and "__pycache__" not in f.parts and f.name not in (".DS_Store", "grade.csv"):
+            h.update(f"{f.relative_to(cartella).as_posix()}\0".encode() + hashlib.sha256(f.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def _prova_variante(slug, cartella, scheda, massimo) -> dict:
+    es, vuoto = scheda["esercizio"], _leggi(cartella / "program.vuoto.py")
+    grade = _leggi(cartella / "grade.py")
+    testo = estrai_testi(vuoto).get(es, {"testo": "", "firma": None})
+    return {
+        "id": percorsi.GENERATA + slug, "anno": "generate", "nome": slug, "tipo": "generata",
+        "stato": "verificata", "motivo": None, "formato_attuale": False, "durata_min": scheda["minuti"],
+        "soglia": massimo, "massimo": massimo, "debug_acceso": _debug_acceso(grade),
+        "file_testo": "program.vuoto.py", "testo_ricostruito": False, "cartelle_da_creare": [],
+        "secondi_soluzione": 0.0, "simili": [],
+        "esercizi": [{"id": es, "massimo": massimo, "ricorsivo": es in _ricorsivi(grade), "verificato": True,
+                      "firma": testo["firma"], "testo": testo["testo"],
+                      "test": runner.nomi_test(cartella / "grade.py")}],
+    }
+
+
+_analizzate = {}
+
+
+def varianti() -> dict:
+    """Solo quelle in verificate.json con la stessa impronta: cambiata una riga, si ricontrolla."""
+    verificate, massimi = (_json(percorsi.VARIANTI / f) for f in ("verificate.json", "punti.json"))
+    res = {}
+    for slug, cartella, scheda in _schede():
+        if slug in massimi and verificate.get(slug) == (ora := impronta(cartella)):
+            chiave = str(cartella), ora, massimi[slug]  # carica() si chiama spesso: l'analisi si fa una volta
+            if chiave not in _analizzate:
+                _analizzate[chiave] = _prova_variante(slug, cartella, scheda, massimi[slug])
+            res[percorsi.GENERATA + slug] = _analizzate[chiave]
+    return res
+
+
+def controlla_variante(cartella, scheda) -> tuple[str | None, float]:
+    """(motivo per cui non va, punti della soluzione). La soluzione prende tutto, il vuoto zero,
+    ogni soluzione sbagliata perde almeno un test."""
+    sbagliate = sorted((cartella / "sbagliate").glob("*.py"))
+    if len(sbagliate) < 2:
+        return "servono almeno 2 soluzioni in sbagliate/", 0
+    prova = _prova_variante(cartella.name, cartella, scheda, 0)
+    test = prova["esercizi"][0]["test"]
+    if not test:
+        return "grade.py non ha test", 0
+
+    def corsa(file):
+        e = runner.valuta(prova, con_dati_fittizi(_leggi(file)))
+        tutti = len(e["test"]) == len(test) and all(t["stato"] == "ok" for t in e["test"])
+        severo = e["totale"] if e["totale_severo"] is None else e["totale_severo"]
+        return severo, tutti and not e["non_ricorsivi"]
+
+    massimo, piena = corsa(cartella / "program.soluzione.py")
+    if not piena or massimo <= 0:
+        return "la soluzione non supera tutti i test", 0
+    if corsa(cartella / "program.vuoto.py")[0] > 0:
+        return "il file vuoto prende punti", 0
+    for f in sbagliate:
+        if corsa(f)[1]:
+            return f"sbagliate/{f.name} supera tutti i test", 0
+    return None, massimo
+
+
+def verifica_varianti() -> dict[str, str | None]:
+    """Esegue i controlli e scrive verificate.json (slug -> impronta) e punti.json. {slug: motivo | None}."""
+    esiti, verificate, massimi = {}, {}, {}
+    for slug, cartella, scheda in _schede():
+        try:
+            prima = impronta(cartella)
+            motivo, massimo = controlla_variante(cartella, scheda)
+        except runner.SandboxAssente:
+            raise
+        except Exception as e:  # mai il messaggio: può contenere codice
+            motivo, massimo = f"non si è potuta controllare ({type(e).__name__})", 0
+        esiti[slug] = motivo
+        if motivo is None:
+            verificate[slug], massimi[slug] = prima, massimo
+    for nome, dati in (("verificate.json", verificate), ("punti.json", massimi)):
+        if percorsi.VARIANTI.is_dir():
+            (percorsi.VARIANTI / nome).write_text(json.dumps(dati, indent=1), encoding="utf-8")
+    return esiti

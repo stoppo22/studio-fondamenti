@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from functools import cache
 from pathlib import Path
 
-from . import percorsi
+from . import allenamento, percorsi
 
 # Gli avvisi su codice compilato qui potrebbero stampare a video righe di una soluzione.
 warnings.filterwarnings("ignore", category=SyntaxWarning)
@@ -134,7 +134,8 @@ def copia_pulita(prova: dict, destinazione, codice: str | None):
 
     def ignora(cartella, nomi):
         primo = Path(cartella) == sorg
-        via = set()
+        # di una variante lo studente non vede soluzione, soluzioni sbagliate né scheda
+        via = {"sbagliate", "variante.json"} & set(nomi) if primo and prova.get("tipo") == "generata" else set()
         for n in nomi:
             basso = n.lower()
             if basso == "__pycache__" or basso.endswith((".pyc", ".ipynb")) or basso == "grade.csv" \
@@ -471,10 +472,8 @@ VINCOLO = re.compile(r"risolvere almeno (\d+) esercizi\w* di tipo (func|ex)\b")
 def vincoli(prova: dict, esercizi: list[dict]) -> list[dict]:
     """Ciò che il testo della prova chiede oltre al punteggio. Risolto = punti pieni anche con il voto severo."""
     richiesti = {t: int(n) for n, t in VINCOLO.findall(testo_vuoto(prova))}
-    pieno = lambda e: e["massimo"] > 0 and \
-        (e["punti"] if e["punti_severi"] is None else e["punti_severi"]) >= e["massimo"] - 1e-6
     return [{"tipo": t, "richiesti": n,
-             "risolti": sum(bool(re.fullmatch(t + r"\d+", e["id"])) and pieno(e) for e in esercizi)}
+             "risolti": sum(bool(re.fullmatch(t + r"\d+", e["id"])) and allenamento.pieno(e) for e in esercizi)}
             for t, n in richiesti.items()]
 
 

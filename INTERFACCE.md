@@ -326,6 +326,9 @@ Previsione = { stato: "nessun_dato" | "pochi_dati" | "ok", voto, basso, alto: fl
   Allora `Oggi.anticipare: [Voce]` (al massimo 3) propone cosa anticipare; altrimenti è `[]`.
 - Nelle frasi i numeri hanno la virgola e al massimo un decimale: "Liste: 3,2 punti su 16".
 
+- Previsione: conta una simulazione solo se almeno metà dei suoi punti è su esercizi mai visti.
+- `simulatore/varianti/punti.json` (slug → punti massimi) lo scrive `uv run simulatore varianti` insieme a `verificate.json`.
+
 ## Varianti generate
 `simulatore/varianti/<slug>/`: `variante.json` (`{ esercizio, tipo, concetti, difficolta, minuti, breve }`), `program.vuoto.py`, `program.soluzione.py`, `sbagliate/*.py` (almeno
 2), `grade.py`, `testlib.py` e i file dei test. Stessa forma di una prova con un solo esercizio. Id: `generata__<slug>`; `percorsi.sorgente` la trova.

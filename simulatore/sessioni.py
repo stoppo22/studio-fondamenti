@@ -9,9 +9,10 @@ import tempfile
 import threading
 import uuid
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from . import catalogo, confronto, passi, percorsi, runner, soluzioni
+from . import allenamento, catalogo, confronto, passi, percorsi, runner, soluzioni
 
 SOGLIA_INTERRUZIONE_S = 90
 CODICE_MASSIMO = 1_000_000
@@ -21,9 +22,12 @@ CREATE TABLE IF NOT EXISTS sessione(
   consegnata TEXT, durata_s REAL NOT NULL, trascorso_s REAL NOT NULL DEFAULT 0, ultimo TEXT NOT NULL,
   tempi TEXT NOT NULL, interruzioni TEXT NOT NULL DEFAULT '[]', versione INTEGER NOT NULL DEFAULT 0,
   salvato_il TEXT, scaduta INTEGER NOT NULL DEFAULT 0, esito TEXT,
-  esercizio TEXT, aiuti TEXT NOT NULL DEFAULT '{}', da TEXT);
+  esercizio TEXT, aiuti TEXT NOT NULL DEFAULT '{}', da TEXT, ripasso TEXT);
 CREATE TABLE IF NOT EXISTS versione(
   sessione_id TEXT, n INTEGER, codice TEXT, istante TEXT, esercizio TEXT, PRIMARY KEY(sessione_id, n));
+CREATE TABLE IF NOT EXISTS errore(
+  sessione_id TEXT, esercizio TEXT, proposta TEXT NOT NULL, certa INTEGER NOT NULL, perche TEXT NOT NULL,
+  confermata TEXT, istante TEXT NOT NULL, PRIMARY KEY(sessione_id, esercizio));
 """
 # al massimo una prova intera in corso, e una sessione per coppia prova+esercizio
 INDICI = (
@@ -76,8 +80,10 @@ class Sessioni:
             self.db.execute("ALTER TABLE sessione ADD COLUMN esercizio TEXT")
             self.db.execute("ALTER TABLE sessione ADD COLUMN aiuti TEXT NOT NULL DEFAULT '{}'")
             self.db.execute("COMMIT")
-        if "da" not in [c["name"] for c in self.db.execute("PRAGMA table_info(sessione)")]:
-            self.db.execute("ALTER TABLE sessione ADD COLUMN da TEXT")
+        colonne = [c["name"] for c in self.db.execute("PRAGMA table_info(sessione)")]
+        for nuova in ("da", "ripasso"):
+            if nuova not in colonne:
+                self.db.execute(f"ALTER TABLE sessione ADD COLUMN {nuova} TEXT")
         for sql in INDICI:
             self.db.execute(sql)
 
@@ -115,6 +121,7 @@ class Sessioni:
             "interruzioni": json.loads(r["interruzioni"]), "versione": r["versione"], "salvato_il": r["salvato_il"],
             "scaduta": bool(r["scaduta"]), "esito": self._esito(r),
             "esercizio": r["esercizio"], "aiuti": json.loads(r["aiuti"]), "da": r["da"],
+            "ripasso_di": r["ripasso"] and dict(zip(("prova_id", "esercizio"), json.loads(r["ripasso"]))),
         }
 
     @staticmethod
@@ -179,11 +186,19 @@ class Sessioni:
         return res
 
     def crea(self, prova_id: str, esercizio: str | None = None, da: str | None = None,
-             origine: str | None = None) -> dict:
+             origine: str | None = None, ripasso_di: dict | None = None, apri_sigillata: bool = False) -> dict:
         prova = self._prova(prova_id)
+        if prova_id in allenamento.SIGILLATE and not apri_sigillata \
+                and self.orologio().astimezone().date() < allenamento.APERTURA_SIGILLATE:
+            raise Errore(409, "sigillata", "Questa prova è messa da parte per le ultime simulazioni: si apre il "
+                         "2 gennaio. Aprirla ora la toglie dalle prove mai viste.")
+        if ripasso_di is not None:
+            if not esercizio:
+                raise Errore(400, "richiesta_non_valida", "Un ripasso riguarda un solo esercizio.")
+            self._esercizio({"prova_id": ripasso_di["prova_id"]}, ripasso_di["esercizio"])
         if esercizio is None:
-            if prova["stato"] != "verificata":
-                raise Errore(422, "prova_non_usabile", prova["motivo"])
+            if prova["stato"] != "verificata" or prova.get("tipo") == "generata":
+                raise Errore(422, "prova_non_usabile", prova["motivo"] or "Questo esercizio si fa da solo.")
         elif prova["stato"] not in ("verificata", "parziale") or \
                 not any(e["id"] == esercizio and e["verificato"] for e in prova["esercizi"]):
             raise Errore(422, "esercizio_non_usabile", "Questo esercizio non si può usare: non è stato verificato.")
@@ -211,9 +226,10 @@ class Sessioni:
                              sessione_id=aperta[0]["id"])
             runner.copia_pulita(prova, percorsi.DATI / "sessioni" / sid / "lavoro", codice)
             self._q("INSERT INTO versione VALUES (?, 0, ?, ?, NULL)", sid, codice, adesso)
-            self._q("INSERT INTO sessione(id, prova_id, stato, iniziata, durata_s, ultimo, tempi, esercizio, da) "
-                    "VALUES (?, ?, 'in_corso', ?, ?, ?, ?, ?, ?)", sid, prova_id, adesso, durata, adesso,
-                    json.dumps(tempi), esercizio, origine if esercizio else None)
+            self._q("INSERT INTO sessione(id, prova_id, stato, iniziata, durata_s, ultimo, tempi, esercizio, da, "
+                    "ripasso) VALUES (?, ?, 'in_corso', ?, ?, ?, ?, ?, ?, ?)", sid, prova_id, adesso, durata, adesso,
+                    json.dumps(tempi), esercizio, origine if esercizio else None,
+                    ripasso_di and json.dumps([ripasso_di["prova_id"], ripasso_di["esercizio"]]))
         return self._vista(self._riga(sid))
 
     def _intera_in_corso(self, prova_id):
@@ -403,6 +419,73 @@ class Sessioni:
     def passi(self, sid: str, test: str, versione: str | None = None) -> dict:
         prova, codice, _, dest = self._vista_test(sid, test, versione)
         return self._calcolata(dest / "passi.json", lambda: passi.calcola(prova, codice, test))
+
+    # ------------------------------------------------------------ allenamento
+
+    def _storia(self) -> list[dict]:
+        return [{**self._vista(r), "ripasso": tuple(json.loads(r["ripasso"])) if r["ripasso"] else None}
+                for r in self._q("SELECT * FROM sessione ORDER BY iniziata")]
+
+    def oggi(self) -> dict:
+        errori = {(r["sessione_id"], r["esercizio"]): dict(r) for r in self._q("SELECT * FROM errore")}
+        return allenamento.oggi(self._storia(), catalogo.carica(), catalogo.etichette(), errori,
+                                self.orologio().astimezone())
+
+    def ripasso(self, sid: str) -> dict:
+        r = self._riga(sid)
+        storia = self._storia()
+        esercizi = [r["esercizio"]] if r["esercizio"] else [e["id"] for e in self._prova(r["prova_id"])["esercizi"]]
+        return allenamento.stato_catene(storia, next(s for s in storia if s["id"] == sid), esercizi,
+                                        self.orologio().astimezone())
+
+    def _sbagliati(self, sid) -> tuple[dict, dict]:
+        """(sessione, {esercizio: voce dell'esito}) degli esercizi non riusciti di una sessione consegnata."""
+        if self._riga(sid)["stato"] != "consegnata":
+            raise Errore(409, "non_consegnata", "Gli errori si guardano dopo la consegna.")
+        s = self.ottieni(sid)  # completa un voto interrotto
+        return s, {e["id"]: e for e in s["esito"]["esercizi"]
+                   if not allenamento.pieno(e) and s["esercizio"] in (None, e["id"])}
+
+    def _proponi(self, s, es) -> None:
+        if self._q("SELECT 1 FROM errore WHERE sessione_id = ? AND esercizio = ?", s["id"], es):
+            return
+        prova, esito = self._prova(s["prova_id"]), s["esito"]
+        voce = next(e for e in prova["esercizi"] if e["id"] == es)
+        test = [t for t in esito["test"] if t["esercizio"] == es]
+        nome = re.search(r"def\s+(\w+)", voce.get("firma") or "")
+        funzione = confronto._definizione(s["codice"], nome[1] if nome else es)[0]
+        falliti = [t["nome"] for t in test if t["stato"] != "ok" and t["nome"] in voce["test"]][:3]
+        classe, certa, perche = allenamento.classifica(
+            esito["errore"], esito["tipo"], test, not (funzione and confronto._vuota(funzione)),
+            es in esito["non_ricorsivi"], lambda: [self.confronto(s["id"], t) for t in falliti])
+        self._q("INSERT OR IGNORE INTO errore VALUES (?, ?, ?, ?, ?, NULL, ?)",
+                s["id"], es, classe, int(certa), perche, _iso(self.orologio()))
+
+    def _errori(self, s, esercizi) -> dict:
+        stati = self.ripasso(s["id"])
+        res = {}
+        for r in self._q("SELECT * FROM errore WHERE sessione_id = ?", s["id"]):
+            if r["esercizio"] in esercizi:
+                res[r["esercizio"]] = {"proposta": r["proposta"], "certa": bool(r["certa"]), "perche": r["perche"],
+                                       "confermata": r["confermata"],
+                                       "torna": stati.get(r["esercizio"], {}).get("torna")}
+        return res
+
+    def errori(self, sid: str) -> dict:
+        s, sbagliati = self._sbagliati(sid)
+        with ThreadPoolExecutor(3) as pool:
+            list(pool.map(lambda es: self._proponi(s, es), sbagliati))
+        return self._errori(s, sbagliati)
+
+    def classifica_errore(self, sid: str, esercizio: str, classe: str) -> dict:
+        if classe not in allenamento.CLASSI:
+            raise Errore(400, "richiesta_non_valida", "Classe di errore sconosciuta.")
+        s, sbagliati = self._sbagliati(sid)
+        if esercizio not in sbagliati:
+            raise Errore(404, "errore_assente", "Su questo esercizio non c'è un errore da classificare.")
+        self._proponi(s, esercizio)
+        self._q("UPDATE errore SET confermata = ? WHERE sessione_id = ? AND esercizio = ?", classe, sid, esercizio)
+        return self._errori(s, [esercizio])[esercizio]
 
     def _esercizio(self, r, esercizio):
         prova = self._prova(r["prova_id"])

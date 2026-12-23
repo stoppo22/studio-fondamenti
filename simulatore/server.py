@@ -14,7 +14,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse
 from starlette.routing import Route, WebSocketRoute
 
-from . import catalogo, percorsi, runner, terminale
+from . import allenamento, catalogo, percorsi, runner, terminale
 from .sessioni import CODICE_MASSIMO, Errore, Sessioni
 
 COOKIE = "sim_token"
@@ -93,6 +93,13 @@ async def _corpo(request: Request, **campi) -> dict:
     return corpo
 
 
+def _etichettata(prova, etichette):
+    """La prova con `sigillata` e, per esercizio, `breve` e `tipo` (null se manca l'etichetta)."""
+    di = etichette.get(prova["id"], {})
+    return {**prova, "sigillata": prova["id"] in allenamento.SIGILLATE,
+            "esercizi": [{**e, **{k: di.get(e["id"], {}).get(k) for k in ("breve", "tipo")}} for e in prova["esercizi"]]}
+
+
 def _senza_testo(prova):
     return {**prova, "esercizi": [{k: v for k, v in e.items() if k != "testo"} for e in prova["esercizi"]]}
 
@@ -114,19 +121,30 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
         return gestore
 
     def prove(_):
-        return [_senza_testo(p) for p in catalogo.carica().values()]
+        etichette = catalogo.etichette()
+        return [_senza_testo(_etichettata(p, etichette)) for p in catalogo.carica().values()]
 
     def prova(p):
         trovata = catalogo.carica().get(p["id"])
         if not trovata:
             raise Errore(404, "prova_sconosciuta", "Questa prova non esiste.")
-        return trovata
+        return _etichettata(trovata, catalogo.etichette())
+
+    async def classifica(r):
+        corpo = await _corpo(r, classe=str)
+        p = r.path_params
+        return JSONResponse(await run_in_threadpool(s.classifica_errore, p["id"], p["esercizio"], corpo["classe"]))
 
     async def crea_sessione(r):
         corpo = await _corpo(r, prova_id=str)
         extra = {k: corpo.get(k) for k in ("esercizio", "da", "origine")}
         if any(v is not None and not isinstance(v, str) for v in extra.values()):
             raise Errore(400, "richiesta_non_valida", "Richiesta non valida.")
+        ripasso, apri = corpo.get("ripasso_di"), corpo.get("apri_sigillata", False)
+        if ripasso is not None and not (isinstance(ripasso, dict) and all(
+                isinstance(ripasso.get(k), str) for k in ("prova_id", "esercizio"))) or not isinstance(apri, bool):
+            raise Errore(400, "richiesta_non_valida", "Richiesta non valida.")
+        extra.update(ripasso_di=ripasso, apri_sigillata=apri)
         return JSONResponse(await run_in_threadpool(lambda: s.crea(corpo["prova_id"], **extra)), 201)
 
     async def salva(r):
@@ -206,6 +224,7 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
     base = "/api/sessioni/{id}"
     app = Starlette(routes=[
         Route("/api/prove", api(prove)),
+        Route("/api/oggi", api(lambda _: s.oggi())),
         Route("/api/prove/{id}", api(prova)),
         Route("/api/sessioni", api(lambda _: s.elenco())),
         Route("/api/sessioni", crea_sessione, methods=["POST"]),
@@ -219,6 +238,9 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
         Route(base + "/confronti/{test}", di_versione(s.confronto)),
         Route(base + "/confronti/{test}/{nome}", immagine),
         Route(base + "/passi/{test}", di_versione(s.passi)),
+        Route(base + "/ripasso", api(lambda p: s.ripasso(p["id"]))),
+        Route(base + "/errori", api(lambda p: s.errori(p["id"]))),
+        Route(base + "/errori/{esercizio}", classifica, methods=["PUT"]),
         Route(base + "/soluzione/{esercizio}", api(lambda p: s.soluzione(p["id"], p["esercizio"]))),
         Route(base + "/aiuti/{esercizio}", api(lambda p: s.aiuti(p["id"], p["esercizio"]))),
         Route(base + "/aiuti/{esercizio}", apri_aiuto, methods=["POST"]),

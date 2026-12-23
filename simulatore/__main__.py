@@ -12,6 +12,15 @@ def _importa(_):
     print(f"Report: {percorsi.DATI / 'REPORT.md'}")
 
 
+def _varianti(_):
+    esiti = catalogo.verifica_varianti()
+    for slug, motivo in esiti.items():
+        print(f"{slug}: {motivo or 'verificata'}")
+    print(f"{sum(m is None for m in esiti.values())} verificate su {len(esiti)}")
+    if any(esiti.values()):
+        sys.exit(1)
+
+
 def _prove(_):
     for p in catalogo.carica().values():
         if p["stato"] == "verificata":
@@ -72,6 +81,7 @@ def main():
     p.set_defaults(fai=_avvia)
     sub = p.add_subparsers()
     sub.add_parser("importa", help="rifà catalogo e report").set_defaults(fai=_importa)
+    sub.add_parser("varianti", help="controlla le varianti generate").set_defaults(fai=_varianti)
     sub.add_parser("prove", help="elenca le prove verificate").set_defaults(fai=_prove)
     a = sub.add_parser("apri", help="crea una cartella pronta per VS Code")
     a.add_argument("id")
