@@ -1,0 +1,12 @@
+{
+ "esercizio": "ex1",
+ "tipo": "alberi binari",
+ "concetti": [
+  "percorsi",
+  "valore dai figli al padre",
+  "caso base"
+ ],
+ "difficolta": 3,
+ "minuti": 30,
+ "breve": "Quanti rami separano due nodi di un albero"
+}

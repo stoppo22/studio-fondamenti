@@ -1,0 +1,12 @@
+{
+ "esercizio": "ex1",
+ "tipo": "alberi binari",
+ "concetti": [
+  "modifica di alberi",
+  "valore dai figli al padre",
+  "caso base"
+ ],
+ "difficolta": 2,
+ "minuti": 20,
+ "breve": "Staccare i rami dalla somma negativa"
+}

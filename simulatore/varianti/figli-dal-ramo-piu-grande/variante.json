@@ -1,0 +1,12 @@
+{
+ "esercizio": "ex1",
+ "tipo": "alberi n-ari",
+ "concetti": [
+  "modifica di alberi",
+  "valore dai figli al padre",
+  "ordinamento con più criteri"
+ ],
+ "difficolta": 2,
+ "minuti": 20,
+ "breve": "Mettere davanti i figli con il ramo più popoloso"
+}

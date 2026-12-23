@@ -1,0 +1,11 @@
+{
+ "esercizio": "func2",
+ "tipo": "dizionari",
+ "concetti": [
+  "modifica sul posto",
+  "simulazione a passi"
+ ],
+ "difficolta": 1,
+ "minuti": 10,
+ "breve": "Eseguire pagamenti solo se il saldo basta"
+}

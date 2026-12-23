@@ -1,0 +1,12 @@
+{
+ "esercizio": "ex1",
+ "tipo": "ricorsione su sequenze",
+ "concetti": [
+  "accumulo nella ricorsione",
+  "caso base",
+  "aritmetica"
+ ],
+ "difficolta": 2,
+ "minuti": 15,
+ "breve": "Calcolare operazioni chiuse l'una dentro l'altra"
+}

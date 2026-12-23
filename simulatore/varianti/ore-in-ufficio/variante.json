@@ -1,0 +1,13 @@
+{
+ "esercizio": "func4",
+ "tipo": "file di testo",
+ "concetti": [
+  "parsing di righe",
+  "unione di dati da più fonti",
+  "ordinamento con più criteri",
+  "scrittura su file"
+ ],
+ "difficolta": 2,
+ "minuti": 25,
+ "breve": "Tempo di presenza di ciascuno da un registro"
+}

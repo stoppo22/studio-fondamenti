@@ -1,0 +1,13 @@
+{
+ "esercizio": "func4",
+ "tipo": "file di testo",
+ "concetti": [
+  "parsing di righe",
+  "slicing e indici",
+  "scrittura su file",
+  "formato dell'output"
+ ],
+ "difficolta": 2,
+ "minuti": 20,
+ "breve": "Estrarre righe e colonne scelte da una tabella"
+}

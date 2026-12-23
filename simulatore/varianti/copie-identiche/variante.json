@@ -1,0 +1,12 @@
+{
+ "esercizio": "ex1",
+ "tipo": "cartelle",
+ "concetti": [
+  "esplorazione di cartelle",
+  "raggruppare",
+  "ordinamento con più criteri"
+ ],
+ "difficolta": 2,
+ "minuti": 25,
+ "breve": "File con lo stesso contenuto sparsi fra cartelle"
+}

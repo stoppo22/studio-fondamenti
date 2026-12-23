@@ -1,0 +1,12 @@
+{
+ "esercizio": "func5",
+ "tipo": "immagini",
+ "concetti": [
+  "coordinate e bordi",
+  "simulazione a passi",
+  "conteggi"
+ ],
+ "difficolta": 2,
+ "minuti": 25,
+ "breve": "Far cadere i pixel colorati verso il basso"
+}

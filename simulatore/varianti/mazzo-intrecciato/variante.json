@@ -1,0 +1,12 @@
+{
+ "esercizio": "ex1",
+ "tipo": "ricorsione su sequenze",
+ "concetti": [
+  "generare tutte le combinazioni",
+  "evitare doppioni",
+  "caso base"
+ ],
+ "difficolta": 2,
+ "minuti": 15,
+ "breve": "Tutti gli intrecci possibili di due stringhe"
+}

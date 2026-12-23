@@ -1,0 +1,13 @@
+{
+ "esercizio": "ex1",
+ "tipo": "combinazioni e giochi",
+ "concetti": [
+  "generare tutte le combinazioni",
+  "evitare doppioni",
+  "simulazione a passi",
+  "caso base"
+ ],
+ "difficolta": 3,
+ "minuti": 35,
+ "breve": "Posizioni finali di un gioco con rane e rospi"
+}

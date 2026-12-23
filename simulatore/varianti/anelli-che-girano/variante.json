@@ -1,0 +1,13 @@
+{
+ "esercizio": "func4",
+ "tipo": "matrici",
+ "concetti": [
+  "coordinate e bordi",
+  "slicing e indici",
+  "modifica sul posto",
+  "rotazioni e copie"
+ ],
+ "difficolta": 3,
+ "minuti": 35,
+ "breve": "Far scorrere le cornici concentriche di una matrice"
+}

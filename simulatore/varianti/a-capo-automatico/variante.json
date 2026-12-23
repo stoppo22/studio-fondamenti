@@ -1,0 +1,13 @@
+{
+ "esercizio": "func4",
+ "tipo": "file di testo",
+ "concetti": [
+  "parsing di righe",
+  "formato dell'output",
+  "scrittura su file",
+  "simulazione a passi"
+ ],
+ "difficolta": 2,
+ "minuti": 20,
+ "breve": "Impaginare un testo entro una larghezza massima"
+}

@@ -1,0 +1,12 @@
+{
+ "esercizio": "func2",
+ "tipo": "liste",
+ "concetti": [
+  "ordinamento con più criteri",
+  "simulazione a passi",
+  "massimo e minimo"
+ ],
+ "difficolta": 2,
+ "minuti": 15,
+ "breve": "Unire gli intervalli di tempo che si toccano"
+}

@@ -1,0 +1,11 @@
+{
+ "esercizio": "ex1",
+ "tipo": "alberi binari",
+ "concetti": [
+  "valore dal padre ai figli",
+  "percorsi"
+ ],
+ "difficolta": 1,
+ "minuti": 10,
+ "breve": "Nodi che superano tutti i loro antenati"
+}

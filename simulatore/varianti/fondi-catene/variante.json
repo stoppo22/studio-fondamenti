@@ -1,0 +1,12 @@
+{
+ "esercizio": "ex1",
+ "tipo": "alberi n-ari",
+ "concetti": [
+  "modifica di alberi",
+  "accumulo nella ricorsione",
+  "caso base"
+ ],
+ "difficolta": 3,
+ "minuti": 30,
+ "breve": "Accorciare le catene di figli unici"
+}

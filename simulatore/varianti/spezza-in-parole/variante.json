@@ -1,0 +1,12 @@
+{
+ "esercizio": "ex1",
+ "tipo": "combinazioni e giochi",
+ "concetti": [
+  "generare tutte le combinazioni",
+  "slicing e indici",
+  "caso base"
+ ],
+ "difficolta": 2,
+ "minuti": 20,
+ "breve": "Tutti i modi di leggere una stringa senza spazi"
+}

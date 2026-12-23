@@ -1,0 +1,12 @@
+{
+ "esercizio": "ex1",
+ "tipo": "alberi binari",
+ "concetti": [
+  "valore dai figli al padre",
+  "percorsi",
+  "massimo e minimo"
+ ],
+ "difficolta": 3,
+ "minuti": 30,
+ "breve": "La discesa a zigzag più lunga di un albero"
+}

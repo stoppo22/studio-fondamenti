@@ -1,0 +1,12 @@
+{
+ "esercizio": "func5",
+ "tipo": "immagini",
+ "concetti": [
+  "ordinamento con più criteri",
+  "coordinate e bordi",
+  "modifica sul posto"
+ ],
+ "difficolta": 2,
+ "minuti": 25,
+ "breve": "Riordinare i colori di ogni riga per luminosità"
+}

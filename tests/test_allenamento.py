@@ -370,3 +370,12 @@ if __name__ == "__main__":
     (d / "sbagliate" / "due.py").write_text(testa + "    return a + b\n")
     assert pid not in catalogo.carica()  # cambiata: va ricontrollata
     assert "supera" in catalogo.verifica_varianti()["somma"]
+
+
+def test_varianti_del_progetto():
+    """Ogni variante presente è verificata con i file di adesso e ha un'etichetta completa."""
+    presenti, etichette = catalogo.varianti(), catalogo.etichette()
+    assert len(presenti) == len(list(percorsi.VARIANTI.glob("*/variante.json"))) > 0, "uv run simulatore varianti"
+    for pid, p in presenti.items():
+        e = etichette[pid][p["esercizi"][0]["id"]]
+        assert e["breve"] and e["tipo"] and e["minuti"] and p["esercizi"][0]["testo"] and p["esercizi"][0]["firma"], pid

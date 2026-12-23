@@ -177,5 +177,6 @@ def finta(tmp_path, monkeypatch):
     }
     monkeypatch.setattr(percorsi, "ESAMI", esami)
     monkeypatch.setattr(percorsi, "DATI", dati.resolve())
+    monkeypatch.setattr(percorsi, "VARIANTI", tmp_path / "varianti")
     (dati / "catalogo.json").write_text(json.dumps({FINTA: prova}))
     return prova

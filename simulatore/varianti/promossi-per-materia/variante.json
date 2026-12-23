@@ -1,0 +1,12 @@
+{
+ "esercizio": "func4",
+ "tipo": "dizionari",
+ "concetti": [
+  "raggruppare",
+  "ordinamento con più criteri",
+  "unione di dati da più fonti"
+ ],
+ "difficolta": 2,
+ "minuti": 15,
+ "breve": "Per ogni materia, chi l'ha superata"
+}

@@ -1,0 +1,12 @@
+{
+ "esercizio": "ex1",
+ "tipo": "cartelle",
+ "concetti": [
+  "esplorazione di cartelle",
+  "massimo e minimo",
+  "profondità e livelli"
+ ],
+ "difficolta": 2,
+ "minuti": 25,
+ "breve": "Il file più nascosto di ogni tipo"
+}
