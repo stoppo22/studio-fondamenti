@@ -310,7 +310,7 @@ dt { color: var(--tenue); }
 .oggi section > h2:first-child, .colonne-oggi > div > h2:first-child { margin-top: 0; }
 .colonne-oggi { display: grid; grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr); gap: 32px; overflow-wrap: anywhere; }
 .colonne-oggi.secondo { color: var(--tenue); }
-.colonne-oggi .cosa span.tenue:last-child { display: block; font-size: 13px; }
+.colonne-oggi .cosa span.tenue:last-child { display: block; font-size: 13px; white-space: nowrap; }
 .colonne-oggi td .primario, .colonne-oggi td button { white-space: nowrap; }
 .prossima { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
 .prossima span { flex: 1; min-width: 0; }
