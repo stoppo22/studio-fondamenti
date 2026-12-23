@@ -221,7 +221,7 @@ export default function Report({ sid }: { sid: string }) {
             )}
             {primo && <button onClick={() => analizza(primo.nome)}>Apri l’analisi</button>}
           </div>
-          {attivo.persi > 1e-6 && <PerchePerso key={attivo.id} sid={sid} esercizio={attivo.id} errori={errori} salvato={confermati[attivo.id]}
+          {attivo.persi > 1e-6 && <PerchePerso key={`perche-${attivo.id}`} sid={sid} esercizio={attivo.id} errori={errori} salvato={confermati[attivo.id]}
             confermato={(e) => void confermato(attivo.id, e)} fuoco={daFuoco === attivo.id} preso={() => setDaFuoco(null)}
             fine={fine?.es === attivo.id ? fine : undefined} />}
           {attivo.persi <= 1e-6 && ripassi.dati?.[attivo.id] && <p className="tenue">{torna(ripassi.dati[attivo.id].torna, new Date())}</p>}
