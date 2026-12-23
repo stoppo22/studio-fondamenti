@@ -51,6 +51,7 @@ export default function Oggi() {
           <p>Nessun dato ancora. Comincia da una prova intera: dice da dove partire.</p>
           {daProporre ? <button className="primario" onClick={() => avvio.chiedi(daProporre)}>Comincia {nomeProva(daProporre.id)}</button>
             : <button className="primario" onClick={() => vai('/prove')}>Scegli una prova</button>}
+          <p className="tenue">Dura 3 ore. Se oggi non le hai, da <button className="link" onClick={() => vai('/prove')}>Prove</button> puoi fare un solo esercizio.</p>
         </section>
       ) : oggi && (
         <div className={inCorso ? 'colonne-oggi secondo' : 'colonne-oggi'}>
@@ -109,17 +110,25 @@ function DaFare({ oggi, principale, attende, comincia }: { oggi: Dati; principal
       <>
         <h2>Per oggi hai finito.</h2>
         <p>{domani === 0 ? 'Domani non torna nessun esercizio.' : domani === 1 ? 'Domani torna 1 esercizio.' : `Domani tornano ${domani} esercizi.`}</p>
-        <p className="tenue">Se vuoi portarti avanti, scegli un esercizio da <button className="link" onClick={() => vai('/prove')}>Prove</button>.</p>
+        {oggi.anticipare.length > 0 ? <><h2>Se vuoi portarti avanti</h2><Voci voci={oggi.anticipare} principale={false} attende={attende} comincia={comincia} /></>
+          : <p className="tenue">Se vuoi portarti avanti, scegli un esercizio da <button className="link" onClick={() => vai('/prove')}>Prove</button>.</p>}
       </>
     )
   }
   return (
     <>
       <h2>Da fare oggi <span className="tenue">{minuti} minuti</span></h2>
+      <Voci voci={oggi.da_fare} principale={principale} attende={attende} comincia={comincia} />
+    </>
+  )
+}
+
+function Voci({ voci, principale, attende, comincia }: { voci: Voce[]; principale: boolean; attende: boolean; comincia(v: Voce): void }) {
+  return (
       <table>
         <thead><tr><th>Cosa</th><th>Tipo</th><th className="d">Minuti</th><th>Perché</th><th><span className="nascosto">Azione</span></th></tr></thead>
         <tbody>
-          {oggi.da_fare.map((v, i) => (
+          {voci.map((v, i) => (
             <tr key={`${v.prova_id}.${v.esercizio}`} tabIndex={0} onKeyDown={(e) => {
               frecce(e)
               if (e.key === 'Enter' && e.target === e.currentTarget && !e.repeat) { e.preventDefault(); comincia(v) }
@@ -139,7 +148,6 @@ function DaFare({ oggi, principale, attende, comincia }: { oggi: Dati; principal
           ))}
         </tbody>
       </table>
-    </>
   )
 }
 

@@ -135,6 +135,7 @@ kbd { font-size: 13px; margin-left: 4px; }
 
 table { border-collapse: collapse; width: 100%; }
 th { font-weight: 400; color: var(--tenue); text-align: left; font-size: 14px; padding: 4px 8px; border-bottom: 1px solid var(--ink); }
+th[scope='row'] { border-bottom-color: var(--linea); }
 td { height: 44px; padding: 4px 8px; border-bottom: 1px solid var(--linea); }
 .prove td { height: 36px; padding: 2px 8px; }
 .prove td button { height: 28px; }

@@ -8,6 +8,7 @@ import { messiDaParte, sfoltisci } from './logica/copie'
 import { datiCompilati, nonSvolti, prossimoNonRisolto, righeEsercizio } from './logica/esercizio'
 import { durata, minuti, numero, ora, punti, puntiEsame, scontato, vincoliMancati, votoEsame } from './logica/formato'
 import Messi from './Messi'
+import { torna } from './logica/oggi'
 import { ErroreGenerale, Falliti, fraseSevera, Grezzo } from './Test'
 import Testo from './Testo'
 import { Attesa, Quadrati, Regolo, vai } from './ui'
@@ -23,6 +24,7 @@ export default function Report({ sid }: { sid: string }) {
   const avvio = useAvvio()
   // si chiede solo quando il report c'è: se il voto manca il server risponde 409
   const errori = useRichiesta<Record<string, Errore>>(dati?.sessione.esito ? `/sessioni/${sid}/errori` : null)
+  const ripassi = useRichiesta<Record<string, { torna: string | null }>>(dati?.sessione.esito ? `/sessioni/${sid}/ripasso` : null)
   const [tutte, setTutte] = useState<Sessione[]>([])
 
   useEffect(() => {
@@ -187,13 +189,14 @@ export default function Report({ sid }: { sid: string }) {
             {usabile && (
               <span role="group" aria-label={`Rifai ${attivo.id}`}>
                 Rifai {attivo.id}{' '}
-                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, { esercizio: attivo.id, origine: s.esercizio ? s.da ?? undefined : sid })}>Da capo</button>
-                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, { esercizio: attivo.id, da: sid })}>Dal mio codice</button>
+                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, { esercizio: attivo.id, origine: s.esercizio ? s.da ?? undefined : sid, ripasso_di: s.ripasso_di ?? undefined })}>Da capo</button>
+                <button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, { esercizio: attivo.id, da: sid, ripasso_di: s.ripasso_di ?? undefined })}>Dal mio codice</button>
               </span>
             )}
             {primo && <button onClick={() => analizza(primo.nome)}>Apri l’analisi</button>}
           </div>
           {attivo.persi > 1e-6 && <PerchePerso key={attivo.id} sid={sid} esercizio={attivo.id} errori={errori} />}
+          {attivo.persi <= 1e-6 && ripassi.dati?.[attivo.id] && <p className="tenue">{torna(ripassi.dati[attivo.id].torna, new Date())}</p>}
           {saltati.has(attivo.id) ? <p className="tenue">La funzione non è stata svolta.</p>
             : <Falliti key={attivo.id} test={attivo.test} vaiAllaRiga={(n) => setRiga({ n })} analisi={analizza} />}
           <details key={`c${attivo.id}${riga ? 'r' : ''}`} className="suo" open={attivo.persi > 1e-6 || !!riga}>

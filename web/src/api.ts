@@ -25,7 +25,7 @@ export type Sessione = {
   id: string; prova_id: string; stato: 'in_corso' | 'consegnata' | 'abbandonata'
   iniziata: string; consegnata: string | null; durata_s: number | null; trascorso_s: number
   esercizio: string | null; aiuti: Record<string, { livello: number; soluzione_vista: string | null }>
-  da?: string | null
+  da?: string | null; ripasso_di?: { prova_id: string; esercizio: string } | null
   tempi: Record<string, number>; interruzioni: { da: string; a: string }[]
   versione: number; salvato_il: string | null; scaduta: boolean; esito: Esito | null
 }
@@ -97,7 +97,7 @@ export type Previsione = {
   massimo: number; soglia: number; frase: string; punti: { data: string; prova_id: string; voto: number }[]
 }
 export type Oggi = {
-  data: string; giorni: number; simulazioni: number; da_fare: Voce[]
+  data: string; giorni: number; simulazioni: number; da_fare: Voce[]; minuti_oggi: number; anticipare: Voce[]
   calendario: { data: string; ripassi: number }[]
   prossima_simulazione: { prova_id: string; quando: string; sigillata: boolean; frase: string } | null
   previsione: Previsione
