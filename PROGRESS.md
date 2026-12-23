@@ -28,9 +28,9 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
 - **Fase 3**, ramo `fase-3`, stesso worktree (`.claude/worktrees/fase2`). Etichette fatte. Contratto in `INTERFACCE.md`, incarichi `incarichi/fase3-*.md`.
 
 ## Prossimo passo
-1. Motore (`fase3-motore.md`) e interfaccia (`fase3-interfaccia.md`), in parallelo.
-2. Varianti generate: `simulatore/varianti/`, con `uv run simulatore varianti`.
-3. Critico, correzioni, tutti i test, giro nel browser, tag `fase-3`, notifica.
+1. Motore e interfaccia della fase 3: fatti, provati e salvati.
+2. In corso: varianti generate (`fase3-varianti.md`) e critico (`fase3-critico.md`, prima tutto tranne le varianti, poi il punto 4).
+3. Correzioni, tutti i test, giro nel browser, tag `fase-3`, notifica.
 4. **Non attivare niente nella cartella principale** (merge, build) finché lo studente non lo chiede. Nessun tetto di token.
 
 ## Note
@@ -40,4 +40,5 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
 - `dati/` è dello studente: per provare usare `SIMULATORE_DATI` in una cartella temporanea.
 - Limiti noti: un processo che chiama `setsid()` sfugge alla chiusura del gruppo; un ciclo infinito costa circa 25 s alla consegna;
   in 3 testi (`2025-09-15`, `2025-04-02`, `2026-07-22`, func4) alcune righe di file dati appaiono come prosa.
+- Alcuni test ufficiali sono deboli: in `2026-02-16-ALMZ` func1 passa anche chi ignora la combo.
 - Non provati: VoiceOver, `⌘1-7` in Chrome normale (alternativa sempre attiva: `⌃1-7`).
