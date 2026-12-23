@@ -39,7 +39,7 @@ jobs:
       matrix:
         os: [windows-latest, ubuntu-latest]
         gruppo:
-          - tests/test_runner.py tests/test_catalogo.py tests/test_esercizi.py tests/test_etichette.py
+          - tests/test_runner.py tests/test_catalogo.py tests/test_esercizi.py tests/test_etichette.py tests/test_versione.py
           - tests/test_server.py tests/test_sessioni.py tests/test_allenamento.py tests/test_aiuti.py
           - tests/test_confronto.py tests/test_passi.py tests/test_fedelta.py
     runs-on: ${{ matrix.os }}

@@ -77,6 +77,7 @@ export default function Oggi() {
         <Tema />
       </header>
       {avvio.nodo}
+      <VersioneNuova />
       {errore && (
         <p className="avviso errore" role="alert">{errore} Controlla che il simulatore sia acceso.{' '}
           <button className="link" onClick={() => { setErrore(''); setGiro(giro + 1) }}>Riprova</button></p>
@@ -137,6 +138,22 @@ export default function Oggi() {
         </div>
       )}
     </main>
+  )
+}
+
+const AGGIORNA = 'uv tool install --reinstall https://github.com/stoppo22/studio-fondamenti/archive/main.zip'
+
+function VersioneNuova() {
+  const [nuova, setNuova] = useState(false)
+  const [copiato, setCopiato] = useState(false)
+  useEffect(() => { api<{ nuova: boolean }>('/versione').then((v) => setNuova(v.nuova)).catch(() => {}) }, [])
+  if (!nuova) return null
+  return (
+    <p className="versione" role="status">
+      <b>C’è una versione nuova.</b> Chiudi l’app con Ctrl+C nel terminale, incolla questo comando e riaprila. I tuoi progressi restano.
+      <span><code>{AGGIORNA}</code>
+        <button className="piccolo" onClick={() => void navigator.clipboard.writeText(AGGIORNA).then(() => setCopiato(true))}>{copiato ? 'Copiato' : 'Copia'}</button></span>
+    </p>
   )
 }
 

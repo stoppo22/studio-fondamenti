@@ -315,6 +315,10 @@ dt { color: var(--tenue); }
 .prossima { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
 .prossima span { flex: 1; min-width: 0; }
 .prossima button { flex: none; }
+.versione { max-width: 880px; padding: 8px 12px; margin-bottom: 24px; border: 1px solid var(--linea); }
+.versione span { display: flex; gap: 12px; align-items: center; margin-top: 4px; }
+.versione code { overflow-wrap: anywhere; font-size: 13px; user-select: all; }
+.versione button { flex: none; }
 .primo { max-width: 880px; }
 .primo > p { max-width: 640px; }
 .primo .prossima { max-width: none; margin-top: 0; }

@@ -31,6 +31,7 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
 - **Windows e Linux (23/12/2026)**: si installa con `uv tool install <zip di main>` e si apre con `simulatore`. Fuori dal Mac niente sandbox (scelta voluta, scritta nel README);
   terminale in `terminale_posix.py` e `terminale_windows.py`; `catalogo.scarica()` prende le prove a una versione fissa. Prove automatiche sui tre sistemi in `.github/workflows/prove.yml`.
   Installata, tiene tutto in `~/SimulatoreFondamenti`; da git, in `dati/` e `materiale/` come prima.
+- **A ogni pubblicazione alzare `version` in `pyproject.toml`** (e `uv lock`): è così che l'app installata mostra "C'è una versione nuova" (`simulatore/versione.py`).
 
 ## Prossimo passo
 Niente di obbligatorio: lo studente usa l'app. Le modifiche si fanno in un worktree, mai nella cartella principale mentre studia.

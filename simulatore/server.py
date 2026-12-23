@@ -14,7 +14,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse
 from starlette.routing import Route, WebSocketRoute
 
-from . import allenamento, catalogo, percorsi, runner, terminale
+from . import allenamento, catalogo, percorsi, runner, terminale, versione
 from .sessioni import CODICE_MASSIMO, Errore, Sessioni
 
 COOKIE = "sim_token"
@@ -229,6 +229,7 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
     app = Starlette(routes=[
         Route("/api/prove", api(prove)),
         Route("/api/oggi", api(lambda _: s.oggi())),
+        Route("/api/versione", api(lambda _: {"nuova": versione.ce_n_e_una_nuova()})),
         Route("/api/prove/{id}", api(prova)),
         Route("/api/sessioni", api(lambda _: s.elenco())),
         Route("/api/sessioni", crea_sessione, methods=["POST"]),

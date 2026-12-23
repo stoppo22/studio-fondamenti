@@ -1,6 +1,6 @@
 [project]
 name = "simulatore"
-version = "0.1.0"
+version = "0.2.0"
 description = "Simulatore d'esame di Fondamenti di Programmazione"
 requires-python = "==3.13.*"
 dependencies = ["starlette", "uvicorn", "websockets", "pywinpty; sys_platform == 'win32'"]

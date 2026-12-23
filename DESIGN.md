@@ -156,6 +156,7 @@ chiuse, sotto "Esercizi generati". Negli elenchi degli esercizi si usa `breve`.
 | Caricamento | la struttura vera con righe vuote; testo solo dopo 400 ms |
 | Nessuna sessione | "Non hai ancora fatto prove. Comincia dalla prima della lista." |
 | Oggi, primo giorno | cos’è l’app in due righe, il regolo dell’esame, poi due scelte: "Se hai 3 ore, fai una prova intera" (unico primario) e "Se hai meno tempo, fai un esercizio solo" con tre esercizi di tipo diverso. Nessuna sigla |
+| Versione nuova | in cima a Oggi, un riquadro con bordo `--linea`: cosa fare e il comando con "Copia". Solo per chi ha installato l’app |
 | Oggi, tutto fatto | "Per oggi hai finito. Domani tornano 3 esercizi." e, tenue, cosa anticipare |
 | Salvataggio | "Salvato alle 10:24", "Salvataggio…", "Non salvato: riprovo tra 3 s" in `--ko` |
 | Server spento | avviso sotto il regolo; il codice resta nel browser e si salva al ritorno |

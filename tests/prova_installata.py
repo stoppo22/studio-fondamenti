@@ -45,7 +45,7 @@ try:
     generate = sum(p["tipo"] == "generata" for p in prove)
     print({s: stati.count(s) for s in set(stati)}, "generate:", generate)
     assert stati.count("verificata") == 47 and generate == 24
-    assert api("/api/oggi")
+    assert api("/api/oggi") and "nuova" in api("/api/versione")
 
     prova = "2025-2026__2026-02-16-ALMZ"
     base = f"/api/sessioni/{api('/api/sessioni', 'POST', {'prova_id': prova, 'esercizio': 'func1'})['id']}"

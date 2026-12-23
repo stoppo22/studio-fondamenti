@@ -2,7 +2,7 @@
 
 Fai le prove d'esame di Fondamenti di Programmazione (Python, Informatica, Sapienza) come all'esame vero, vedi dove il codice sbaglia e ogni giorno trovi già scelti gli esercizi che ti servono.
 
-Funziona su **Windows, Mac e Linux**. Niente account: quello che scrivi resta sul tuo computer.
+Funziona su **Windows, Mac e Linux**. Niente account: quello che scrivi resta sul tuo computer. L'app usa internet solo per scaricare le prove e per vedere se c'è una versione nuova.
 
 ![La schermata Oggi: esercizi del giorno, voto previsto e punti persi per argomento](docs/oggi.png)
 
@@ -42,7 +42,7 @@ La prima volta scarica le prove d'esame e le controlla: aspetta un minuto o due 
 - **Non scarica le prove**: controlla la connessione e rilancia `simulatore`. 
 - **La pagina non si apre da sola**: vai su http://127.0.0.1:8765.
 - **La porta è occupata**: probabilmente è già aperto in un altro terminale. Altrimenti usa `simulatore --porta 8766`.
-- **Per aggiornarlo**: `uv tool install --reinstall https://github.com/stoppo22/studio-fondamenti/archive/main.zip`. I tuoi progressi restano.
+- **Per aggiornarlo** (l'app ti avvisa quando serve): `uv tool install --reinstall https://github.com/stoppo22/studio-fondamenti/archive/main.zip`. I tuoi progressi restano.
 - **Per toglierlo**: `uv tool uninstall simulatore`, poi cancella la cartella `SimulatoreFondamenti`.
 
 </details>
