@@ -330,7 +330,7 @@ dt { color: var(--tenue); }
 .voto-regolo .soglia-voto { top: -18px; width: 3px; margin-left: -1px; background: var(--ink); }
 .soglia-voto span { position: absolute; left: 6px; top: 0; font-size: 13px; line-height: 14px; font-weight: 600; white-space: nowrap; }
 .tipi { list-style: none; padding: 0; }
-.tipi li { display: grid; grid-template-columns: minmax(0, 8em) minmax(40px, 1fr) 7em 8.5em; gap: 8px; align-items: center; min-height: 32px; font-size: 14px; }
+.tipi li { display: grid; grid-template-columns: minmax(0, 10.5em) minmax(40px, 1fr) 6.5em 9em; gap: 8px; align-items: center; min-height: 32px; font-size: 14px; }
 .prove .tipi li { padding: 0; }
 .tipi .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tipi .peso > span { display: flex; height: 15px; border: 1px solid var(--tenue); }

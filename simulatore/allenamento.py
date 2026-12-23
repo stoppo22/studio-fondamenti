@@ -235,7 +235,9 @@ def previsione(sessioni: list, cat: dict, adesso: datetime) -> dict:
         s, t, stato = max(4, math.sqrt(var)), T80[n - 2] if n - 2 < len(T80) else 1.282, "ok"
     mezzo = t * s * math.sqrt(1 + 1 / n)
     basso, alto = (_mezzi(min(MASSIMO, max(0, x))) for x in (media - mezzo, media + mezzo))
-    if stato == "ok":
+    if stato == "ok" and alto - basso >= 24:
+        stato, frase = "pochi_dati", "Risultati troppo diversi fra loro: la stima dice ancora poco."
+    elif stato == "ok":
         frase = f"Su {n} simulazioni: la prossima dovrebbe stare fra {_n(basso)} e {_n(alto)} punti su {MASSIMO}."
     else:
         frase = f"Stima molto incerta: {'manca 1 simulazione' if n == 2 else f'mancano {3 - n} simulazioni'}."

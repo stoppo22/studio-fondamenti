@@ -190,7 +190,7 @@ function Tipi({ tipi }: { tipi: Dati['tipi'] }) {
             </span>
             <span className="quanto">{quota === null ? <span className="tenue">mai provato</span> : `${numero(t.punti)} su ${numero(t.massimo)}`}</span>
             <span className={lento(t.minuti, t.minuti_attesi) ? 'tempo lento' : 'tempo'}>
-              {t.minuti !== null && `${t.minuti} min`}{t.minuti !== null && t.minuti_attesi !== null && `, attesi ${t.minuti_attesi}`}
+              {t.minuti !== null && `${t.minuti || 'meno di 1'} min`}{t.minuti !== null && t.minuti_attesi !== null && `, attesi ${t.minuti_attesi}`}
             </span>
           </li>
         )

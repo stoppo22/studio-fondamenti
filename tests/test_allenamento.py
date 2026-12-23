@@ -123,6 +123,16 @@ def test_previsione():
     assert ampiezze == sorted(ampiezze, reverse=True) and ampiezze[-1] >= 10  # tutti uguali: mai finto-preciso
     assert stime[10]["voto"] == 16 and "mancano 2" in stime[1]["frase"] and "%" not in stime[10]["frase"]
     assert 0 <= stime[1]["basso"] and stime[1]["alto"] <= 32
+    alterni = [sessione(cat, f"P{i}", quando(i), riusciti=("func1", "func2") if i % 2 else ()) for i in range(4)]
+    largo = al.previsione(alterni, cat, quando(4))
+    assert largo["stato"] == "pochi_dati" and "troppo diversi" in largo["frase"]
+
+
+def test_previsione_non_conta_le_prove_quasi_tutte_viste():
+    cat = mini("A", 4.0, ("func1", "func2", "func3"))
+    s = [sessione(cat, "A", quando(0), "func1", True), sessione(cat, "A", quando(0), "func2", True),
+         sessione(cat, "A", quando(1), riusciti=True)]
+    assert al.previsione(s, cat, quando(2))["stato"] == "nessun_dato"
 
 
 def test_previsione_solo_esercizi_mai_visti():
