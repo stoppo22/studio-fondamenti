@@ -23,20 +23,24 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
   Verificato: 36 test del motore, 38 dell'interfaccia; 35 file risolti del 2025-26 con lo stesso voto di `grade.py`
   a mano; due simulazioni complete nel browser (ripresa, server spento, due schede, terminale, ciclo infinito).
 
-## In corso
-- **Fase 2 chiusa** nel ramo `fase-2`, tag `fase-2`: critico, 25 correzioni, tutti i test, giro nel browser. **Non ancora attiva** nella cartella principale: lo studente lo chiederà.
-- **Fase 3**, ramo `fase-3`, stesso worktree (`.claude/worktrees/fase2`). Etichette fatte. Contratto in `INTERFACCE.md`, incarichi `incarichi/fase3-*.md`.
+## In corso (notte del 23/12/2026)
+- **Fase 2 attiva nella cartella principale** (`main` = tag `fase-2`), su richiesta dello studente: "l'app non lasciarla alla fase 1".
+- **Fase 3**, ramo `fase-3`, worktree `.claude/worktrees/fase2`. Motore, interfaccia, etichette, 24 varianti: fatti. Critico passato: 25 difetti, regole nuove in
+  `INTERFACCE.md` "Correzioni dopo il critico".
+- Correzioni in mano a due agenti, forse interrotte dal limite di utilizzo: `incarichi/fase3-correzioni-motore.md` (`simulatore/*.py`, `tests/`) e
+  `incarichi/fase3-correzioni-interfaccia.md` (`web/`). Guardare `git status` e `git diff`, poi farle finire.
 
 ## Prossimo passo
-1. Motore e interfaccia della fase 3: fatti, provati e salvati.
-2. In corso: varianti generate (`fase3-varianti.md`) e critico (`fase3-critico.md`, prima tutto tranne le varianti, poi il punto 4).
-3. Correzioni, tutti i test, giro nel browser, tag `fase-3`, notifica.
-4. **Non attivare niente nella cartella principale** (merge, build) finché lo studente non lo chiede. Nessun tetto di token.
+1. Finite le due correzioni: rilanciare tutti i test, `tsc`, `vitest`, build; guardare gli screenshot `web/scatti/fase3b-*`; commit.
+2. Aiuti per le 24 varianti (`simulatore/aiuti/generata__<slug>.json`, regole in `incarichi/fase2-aiuti.md`); allargare `tests/test_aiuti.py`.
+3. Giro nel browser chiaro e scuro, 1280x720 e 1440x900; database delle fasi 1 e 2 che si aprono; tag `fase-3`.
+4. Attivare la fase 3 nella cartella principale: controllare che sia pulita e l'app spenta, `git merge --ff-only`, `npm run build` in `web/`, avvio di prova con `SIMULATORE_DATI` altrove.
+5. Notifica sul telefono e resoconto. Nessun tetto di token.
 
 ## Note
 - Avvio: `uv run simulatore`. Dopo modifiche a `web/src`: `cd web && npm run build`.
 - Test in tre gruppi paralleli: `test_fedelta`+`test_sessioni`, `test_catalogo`+`test_server`, `test_runner`. `cd web && npx vitest run`.
-- Prove da tenere per le ultime simulazioni: `2026-07-22`, `2026-06-23`, `2026-04-08-ALMZ` (`DA_TENERE` in `web/src/Avvio.tsx`).
+- Prove da tenere per le ultime simulazioni: `2026-07-22`, `2026-06-23`, `2026-04-08-ALMZ` (`SIGILLATE` in `simulatore/allenamento.py`).
 - `dati/` è dello studente: per provare usare `SIMULATORE_DATI` in una cartella temporanea.
 - Limiti noti: un processo che chiama `setsid()` sfugge alla chiusura del gruppo; un ciclo infinito costa circa 25 s alla consegna;
   in 3 testi (`2025-09-15`, `2025-04-02`, `2026-07-22`, func4) alcune righe di file dati appaiono come prosa.
