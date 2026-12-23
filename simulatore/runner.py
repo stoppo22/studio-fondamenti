@@ -369,16 +369,18 @@ def _prepara(prova, codice, cartella, severo):
 
 
 def _test_singolo(prova, codice, severo, nome, ferma=None, temp=None):
+    # su un computer lento anche una soluzione giusta ci mette di più
+    attesa = max(ATTESA_TEST_SINGOLO, round(5 * prova.get("secondi_soluzione", 0)))
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True, dir=temp) as tmp:
         cartella = Path(tmp) / "t"
         _prepara(prova, codice, cartella, severo)
         (cartella / "_sim_uno.py").write_text(DRIVER)
         inizio = time.monotonic()
-        _, output, scaduto = esegui(cartella, [PYTHON, "-B", "_sim_uno.py", nome], ATTESA_TEST_SINGOLO, ferma)
+        _, output, scaduto = esegui(cartella, [PYTHON, "-B", "_sim_uno.py", nome], attesa, ferma)
         durata = round((time.monotonic() - inizio) * 1000)
         if scaduto:
             return _risultato(nome, "timeout", info={"durata_ms": durata, "errore_tipo": "Timeout",
-                                                     "messaggio": f"Il test non termina entro {ATTESA_TEST_SINGOLO} secondi."}), output
+                                                     "messaggio": f"Il test non termina entro {attesa} secondi."}), output
         info = _analizza(output, [nome]).get(nome, {})
         righe = _leggi_csv(cartella) or {}
         punti = righe.get(nome, info.get("punti"))

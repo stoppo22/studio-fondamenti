@@ -56,11 +56,11 @@ def test_stesso_voto_di_grade(cat, tmp_path):
         i, (pid, nome) = i_caso
         manuale, python = a_mano(pid, nome, tmp_path / str(i))
         codice = catalogo.con_dati_fittizi((percorsi.sorgente(pid) / nome).read_text(encoding="utf-8", errors="replace"))
-        app = runner.valuta(cat[pid], codice)["totale"]
-        return (pid, nome, manuale, app) if abs(manuale - app) > 1e-6 else None, python
+        app = runner.valuta(cat[pid], codice)
+        return (pid, nome, manuale, app["totale"], app["tipo"]) if abs(manuale - app["totale"]) > 1e-6 else None, python
 
     inizio = time.monotonic()
-    with ThreadPoolExecutor(6) as pool:
+    with ThreadPoolExecutor(catalogo.PARALLELI) as pool:
         esiti = list(pool.map(uno, enumerate(casi)))
     diversi = [d for d, _ in esiti if d]
     con_39 = sum(p == PY39 for _, p in esiti)
