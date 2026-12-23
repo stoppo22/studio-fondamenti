@@ -1,0 +1,401 @@
+{
+ "2018-2019__Esame-1": {
+  "es1": {"tipo": "stringhe", "concetti": ["massimo e minimo", "ordinamento con più criteri", "unione di dati da più fonti"], "difficolta": 2, "minuti": 15, "breve": "Per ogni parola, la più somigliante di un'altra lista"},
+  "es2": {"tipo": "dizionari", "concetti": ["raggruppare", "ordinamento con più criteri", "slicing e indici"], "difficolta": 2, "minuti": 15, "breve": "Parole raggruppate per le ultime tre lettere"},
+  "es3": {"tipo": "file di testo", "concetti": ["parsing di righe", "scrittura su file", "conversioni di tipo"], "difficolta": 2, "minuti": 15, "breve": "Numeri di un file riordinati in tre fasce, su file"},
+  "es4": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "simulazione a passi"], "difficolta": 3, "minuti": 35, "breve": "Quanti cammini bianchi ci sono nell'immagine"},
+  "es5": {"tipo": "alberi n-ari", "concetti": ["accumulo nella ricorsione", "caso base", "ordinamento con più criteri"], "difficolta": 1, "minuti": 10, "breve": "Elenco ordinato di tutti gli identificativi"},
+  "es6": {"tipo": "alberi n-ari", "concetti": ["valore dai figli al padre", "accumulo nella ricorsione", "conteggi"], "difficolta": 2, "minuti": 20, "breve": "Nodi che reggono sottoalberi di grandezza pari"},
+  "es7": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "massimo e minimo", "conteggi"], "difficolta": 3, "minuti": 35, "breve": "Per ogni nome, file contenuti o dimensione massima"}
+ },
+ "2018-2019__Esame-2": {
+  "es1": {"tipo": "liste", "concetti": ["ordinamento con più criteri", "conteggi", "evitare doppioni"], "difficolta": 1, "minuti": 10, "breve": "Interi senza ripetizioni, dai più frequenti"},
+  "es2": {"tipo": "stringhe", "concetti": ["ordinamento con più criteri", "massimo e minimo", "slicing e indici"], "difficolta": 1, "minuti": 10, "breve": "Asterischi al posto della prima e ultima lettera"},
+  "es3": {"tipo": "file di testo", "concetti": ["parsing di righe", "aritmetica", "conversioni di tipo"], "difficolta": 2, "minuti": 20, "breve": "Risultati delle operazioni scritte in un file"},
+  "es4": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "massimo e minimo"], "difficolta": 3, "minuti": 30, "breve": "Lunghezza del segmento bianco che passa da un punto"},
+  "es5": {"tipo": "alberi n-ari", "concetti": ["raggruppare", "accumulo nella ricorsione", "insiemi"], "difficolta": 2, "minuti": 20, "breve": "Nodi raggruppati per numero di figli"},
+  "es7": {"tipo": "alberi n-ari", "concetti": ["modifica di alberi", "profondità e livelli", "accumulo nella ricorsione"], "difficolta": 2, "minuti": 25, "breve": "Ruotare i figli nei livelli dispari"}
+ },
+ "2018-2019__Esame-3": {
+  "es1": {"tipo": "liste", "concetti": ["modifica sul posto", "evitare doppioni"], "difficolta": 1, "minuti": 10, "breve": "Togliere i duplicati tenendo la prima occorrenza"},
+  "es2": {"tipo": "matrici", "concetti": ["insiemi", "coordinate e bordi", "ordinamento con più criteri"], "difficolta": 2, "minuti": 15, "breve": "Valori solo sull'orlo e solo all'interno di una matrice"},
+  "es3": {"tipo": "file di testo", "concetti": ["simulazione a passi", "parsing di righe", "conversioni di tipo"], "difficolta": 1, "minuti": 10, "breve": "Posizione finale di un robot che legge comandi"},
+  "es4": {"tipo": "alberi n-ari", "concetti": ["profondità e livelli", "valore dai figli al padre", "insiemi"], "difficolta": 2, "minuti": 15, "breve": "Livelli dell'albero che hanno foglie"},
+  "es5": {"tipo": "alberi n-ari", "concetti": ["percorsi", "valore dai figli al padre", "massimo e minimo"], "difficolta": 2, "minuti": 25, "breve": "Cammino dal nodo minimo fino alla radice"},
+  "es6": {"tipo": "immagini", "concetti": ["ricerca di figure", "simulazione a passi", "coordinate e bordi"], "difficolta": 2, "minuti": 25, "breve": "Lunghezza di un cammino bianco partendo da un estremo"},
+  "es7": {"tipo": "stringhe", "concetti": ["slicing e indici", "insiemi", "ordinamento con più criteri"], "difficolta": 2, "minuti": 15, "breve": "Sottostringhe lunghe k comuni a due stringhe"}
+ },
+ "2019-2020__Esame-1": {
+  "es2": {"tipo": "file di testo", "concetti": ["parsing di righe", "aritmetica", "conversioni di tipo"], "difficolta": 2, "minuti": 15, "breve": "Valore di somme di prodotti, riga per riga"},
+  "es4": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "ordinamento con più criteri"], "difficolta": 3, "minuti": 45, "breve": "Estremi di ogni cammino bianco"},
+  "es5": {"tipo": "alberi n-ari", "concetti": ["profondità e livelli", "raggruppare", "ordinamento con più criteri"], "difficolta": 2, "minuti": 20, "breve": "Valori dei nodi raggruppati per profondità"},
+  "es7": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "maiuscole e punteggiatura", "accumulo nella ricorsione"], "difficolta": 2, "minuti": 20, "breve": "Primi dieci caratteri dei file di una estensione"}
+ },
+ "2019-2020__Esame-2": {
+  "es1": {"tipo": "file di testo", "concetti": ["parsing di righe", "simulazione a passi", "ordinamento con più criteri"], "difficolta": 3, "minuti": 30, "breve": "Numeri scritti in unario, una cifra per riga"},
+  "es3": {"tipo": "alberi n-ari", "concetti": ["raggruppare", "accumulo nella ricorsione", "ordinamento con più criteri"], "difficolta": 2, "minuti": 15, "breve": "Valori dei nodi raggruppati per grado"},
+  "es4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi", "ordinamento con più criteri"], "difficolta": 2, "minuti": 20, "breve": "Occorrenze di una parola nei file di testo"}
+ },
+ "2019-2020__Esame-3": {
+  "es1": {"tipo": "matrici", "concetti": ["parsing di righe", "slicing e indici", "conversioni di tipo"], "difficolta": 2, "minuti": 15, "breve": "Matrice scritta per colonne in un file"},
+  "es2": {"tipo": "immagini", "concetti": ["coordinate e bordi", "raggruppare", "insiemi"], "difficolta": 3, "minuti": 30, "breve": "Pixel con vicini di esattamente k colori"},
+  "es3": {"tipo": "alberi binari", "concetti": ["valore dai figli al padre", "conteggi", "accumulo nella ricorsione"], "difficolta": 3, "minuti": 30, "breve": "Per ogni nodo, discendenti minori e maggiori"},
+  "es4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi"], "difficolta": 1, "minuti": 10, "breve": "Quanti file hanno una delle estensioni date"}
+ },
+ "2019-2020__Esame-4": {
+  "es1": {"tipo": "file di testo", "concetti": ["parsing di righe", "aritmetica", "conversioni di tipo"], "difficolta": 2, "minuti": 15, "breve": "Quali uguaglianze aritmetiche di un file sono vere"},
+  "es2": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "conteggi"], "difficolta": 2, "minuti": 15, "breve": "Area del rettangolo che contiene un pixel"},
+  "es3": {"tipo": "alberi n-ari", "concetti": ["costruzione di alberi", "caso base", "aritmetica"], "difficolta": 2, "minuti": 15, "breve": "Costruire l'albero dei divisori di un numero"},
+  "es4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "raggruppare", "insiemi"], "difficolta": 2, "minuti": 20, "breve": "File omonimi sparsi in più cartelle"}
+ },
+ "2019-2020__Esame-6": {
+  "es1": {"tipo": "dizionari", "concetti": ["conteggi", "conversioni di tipo", "ordinamento con più criteri"], "difficolta": 2, "minuti": 20, "breve": "Stringhe di cifre raggruppate per chiave numerica"},
+  "es2": {"tipo": "immagini", "concetti": ["insiemi", "coordinate e bordi"], "difficolta": 2, "minuti": 25, "breve": "Righe e colonne con certi colori e senza altri"},
+  "es3": {"tipo": "alberi binari", "concetti": ["percorsi", "valore dal padre ai figli", "slicing e indici"], "difficolta": 2, "minuti": 15, "breve": "Valori raggiunti seguendo cammini binari"},
+  "es4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "raggruppare", "ordinamento con più criteri"], "difficolta": 2, "minuti": 20, "breve": "Estensioni presenti in ogni cartella"}
+ },
+ "2020-2021__Esame-1": {
+  "es1": {"tipo": "file di testo", "concetti": ["parsing di righe", "aritmetica", "conversioni di tipo"], "difficolta": 1, "minuti": 10, "breve": "Somma e prodotto di ogni riga di un file"},
+  "es2": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "conteggi"], "difficolta": 2, "minuti": 25, "breve": "Contare quadrati e rettangoli in un'immagine"},
+  "es3": {"tipo": "alberi binari", "concetti": ["accumulo nella ricorsione", "caso base", "ordinamento con più criteri"], "difficolta": 2, "minuti": 15, "breve": "Valori diversi fra due alberi di uguale forma"},
+  "es4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi", "parsing di righe"], "difficolta": 2, "minuti": 20, "breve": "Conteggio delle parole che contengono una stringa"}
+ },
+ "2020-2021__Esame-2": {
+  "es1": {"tipo": "matrici", "concetti": ["parsing di righe", "slicing e indici", "unione di dati da più fonti"], "difficolta": 2, "minuti": 20, "breve": "Somma di due matrici scritte a elementi in un file"},
+  "es2": {"tipo": "immagini", "concetti": ["ricerca di figure", "massimo e minimo", "coordinate e bordi"], "difficolta": 2, "minuti": 25, "breve": "Angolo del rettangolo più grande in un'immagine"},
+  "es3": {"tipo": "alberi binari", "concetti": ["valore dai figli al padre", "evitare doppioni", "ordinamento con più criteri"], "difficolta": 2, "minuti": 15, "breve": "Nodi che hanno almeno un figlio foglia"},
+  "es4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "caso base", "ordinamento con più criteri"], "difficolta": 2, "minuti": 15, "breve": "Cartelle che non contengono altre cartelle"}
+ },
+ "2020-2021__Esame-4": {
+  "es1": {"tipo": "stringhe", "concetti": ["maiuscole e punteggiatura", "conteggi", "slicing e indici"], "difficolta": 2, "minuti": 15, "breve": "Occorrenze di una parola con maiuscole invertite"},
+  "es2": {"tipo": "matrici", "concetti": ["coordinate e bordi", "insiemi", "slicing e indici"], "difficolta": 2, "minuti": 20, "breve": "Riga, colonna o diagonale tutta uguale"},
+  "es3": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "conversioni di tipo", "caso base"], "difficolta": 2, "minuti": 15, "breve": "Tutti i numeri binari di N posizioni"},
+  "es4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "parsing di righe", "unione di dati da più fonti"], "difficolta": 3, "minuti": 35, "breve": "Cartelle infette secondo i file di segnalazione"}
+ },
+ "2020-2021__Esame-5__esamePY": {
+  "ex1": {"tipo": "matrici", "concetti": ["parsing di righe", "slicing e indici", "unione di dati da più fonti"], "difficolta": 2, "minuti": 20, "breve": "Matrice ricostruita da tre file di indici e valori"},
+  "ex2": {"tipo": "immagini", "concetti": ["ricerca di figure", "raggruppare", "aritmetica"], "difficolta": 3, "minuti": 30, "breve": "Perimetri dei rettangoli sommati per larghezza"},
+  "ex3": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "evitare doppioni", "ordinamento con più criteri"], "difficolta": 3, "minuti": 35, "breve": "Stringhe finali togliendo coppie di lettere diverse"},
+  "ex4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "ordinamento con più criteri", "raggruppare"], "difficolta": 2, "minuti": 20, "breve": "File con iniziale maiuscola, cartella per cartella"}
+ },
+ "2020-2021__Esame-6__esamePY": {
+  "ex1": {"tipo": "matrici", "concetti": ["slicing e indici"], "difficolta": 1, "minuti": 5, "breve": "Nuova matrice scegliendo righe tramite indici"},
+  "ex2": {"tipo": "immagini", "concetti": ["disegno di figure", "coordinate e bordi", "aritmetica"], "difficolta": 3, "minuti": 40, "breve": "Rettangoli equispaziati lungo la diagonale secondaria"},
+  "ex3": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "maiuscole e punteggiatura", "parsing di righe"], "difficolta": 2, "minuti": 25, "breve": "File che contengono almeno una parola cercata"},
+  "ex4": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "caso base"], "difficolta": 2, "minuti": 15, "breve": "Parole palindrome di lunghezza k da un alfabeto"}
+ },
+ "2020-2021__Esame-7": {
+  "ex1": {"tipo": "file di testo", "concetti": ["ordinamento con più criteri", "parsing di righe", "scrittura su file"], "difficolta": 3, "minuti": 40, "breve": "Classifica di un campionato da un file di partite"},
+  "ex2": {"tipo": "immagini", "concetti": ["disegno di figure", "conteggi", "ordinamento con più criteri"], "difficolta": 3, "minuti": 40, "breve": "Disegnare l'istogramma dei colori di un'immagine"},
+  "ex3": {"tipo": "alberi binari", "concetti": ["valore dai figli al padre", "percorsi", "aritmetica"], "difficolta": 2, "minuti": 20, "breve": "Nodi con figli multipli fra loro, in post-ordine"},
+  "ex4": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "conversioni di tipo", "caso base"], "difficolta": 2, "minuti": 25, "breve": "Tutti i numeri in base tre di n cifre"}
+ },
+ "2020-2021__Esame-8__esamePY": {
+  "ex1": {"tipo": "matrici", "concetti": ["parsing di righe", "slicing e indici", "unione di dati da più fonti"], "difficolta": 3, "minuti": 30, "breve": "Matrice da tre file, con celle mancanti da riempire"},
+  "ex2": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "slicing e indici"], "difficolta": 2, "minuti": 25, "breve": "Posizione di un'immagine piccola dentro una grande"},
+  "ex3": {"tipo": "combinazioni e giochi", "concetti": ["percorsi", "insiemi", "unione di dati da più fonti"], "difficolta": 3, "minuti": 60, "breve": "Trovare gli eredi in un albero genealogico"},
+  "ex4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "raggruppare", "parsing di righe"], "difficolta": 2, "minuti": 25, "breve": "Risultati di più strumenti raccolti da cartelle"}
+ },
+ "2021-2022__Esame-1": {
+  "ex2": {"tipo": "immagini", "concetti": ["disegno di figure", "coordinate e bordi", "unione di dati da più fonti"], "difficolta": 2, "minuti": 20, "breve": "Rettangoli disegnati a partire dai puntini colorati"},
+  "ex3": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "aritmetica", "parsing di righe"], "difficolta": 2, "minuti": 20, "breve": "Somma posizione per posizione di file omonimi"}
+ },
+ "2021-2022__Esame-2": {
+  "ex4": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "evitare doppioni", "ordinamento con più criteri"], "difficolta": 2, "minuti": 25, "breve": "Tutte le stringhe componibili con delle sillabe"}
+ },
+ "2021-2022__Esame-3__examPY": {
+  "ex1": {"tipo": "liste", "concetti": ["massimo e minimo", "aritmetica", "slicing e indici"], "difficolta": 2, "minuti": 25, "breve": "Gruppo di punti consecutivi col raggio minimo"},
+  "ex2": {"tipo": "immagini", "concetti": ["disegno di figure", "coordinate e bordi", "conteggi"], "difficolta": 3, "minuti": 35, "breve": "Disegnare ellissi piene e misurare le sovrapposizioni"},
+  "ex3": {"tipo": "alberi binari", "concetti": ["costruzione di alberi", "parsing di righe", "caso base"], "difficolta": 3, "minuti": 30, "breve": "Ricostruire un albero binario da un file"},
+  "ex4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi", "massimo e minimo"], "difficolta": 3, "minuti": 35, "breve": "File con la varianza massima di occorrenze"}
+ },
+ "2021-2022__Esame-4__examPY": {
+  "ex1": {"tipo": "liste", "concetti": ["aritmetica", "massimo e minimo", "slicing e indici"], "difficolta": 2, "minuti": 20, "breve": "Media e varianza di finestre di stringhe"},
+  "ex2": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "raggruppare"], "difficolta": 3, "minuti": 45, "breve": "Riconoscere le croci in un'immagine"},
+  "ex3": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "conversioni di tipo", "evitare doppioni"], "difficolta": 3, "minuti": 35, "breve": "Stringhe finali riducendo triple binarie"},
+  "ex4": {"tipo": "alberi binari", "concetti": ["profondità e livelli", "valore dai figli al padre", "massimo e minimo"], "difficolta": 2, "minuti": 15, "breve": "Profondità massima di un multiplo di k"}
+ },
+ "2021-2022__Esame-5": {
+  "ex1": {"tipo": "file di testo", "concetti": ["ordinamento con più criteri", "parsing di righe", "aritmetica"], "difficolta": 2, "minuti": 20, "breve": "Indici dei k punti di un file più vicini"},
+  "ex2": {"tipo": "immagini", "concetti": ["disegno di figure", "massimo e minimo", "aritmetica"], "difficolta": 3, "minuti": 35, "breve": "Segmenti ricavati dai pixel di ogni riga"},
+  "ex3": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "parsing di righe", "conversioni di tipo"], "difficolta": 2, "minuti": 20, "breve": "File la cui somma dei numeri è multipla di k"},
+  "ex4": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "evitare doppioni", "ordinamento con più criteri"], "difficolta": 3, "minuti": 35, "breve": "Catene di parole che si agganciano per una lettera"}
+ },
+ "2021-2022__Esame-6__examPY": {
+  "ex1": {"tipo": "dizionari", "concetti": ["raggruppare", "ordinamento con più criteri", "modifica sul posto"], "difficolta": 3, "minuti": 30, "breve": "Invertire un dizionario e ripulire quello di partenza"},
+  "ex2": {"tipo": "matrici", "concetti": ["simulazione a passi", "slicing e indici"], "difficolta": 2, "minuti": 15, "breve": "Valori visitati muovendosi su una griglia a toro"},
+  "ex3": {"tipo": "alberi binari", "concetti": ["profondità e livelli", "accumulo nella ricorsione", "aritmetica"], "difficolta": 2, "minuti": 20, "breve": "Figli sinistri e destri a una certa profondità"},
+  "ex4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "maiuscole e punteggiatura", "scrittura su file"], "difficolta": 3, "minuti": 30, "breve": "Copiare file a una data profondità invertendo maiuscole"}
+ },
+ "2021-2022__Esame-7__examPY": {
+  "ex1": {"tipo": "file di testo", "concetti": ["parsing di righe", "unione di dati da più fonti", "scrittura su file"], "difficolta": 2, "minuti": 25, "breve": "Parole comuni fra righe corrispondenti di due file"},
+  "ex3": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "slicing e indici", "ordinamento con più criteri"], "difficolta": 2, "minuti": 25, "breve": "Unire pezzi lunghi k presi da due stringhe"},
+  "ex4": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conversioni di tipo", "accumulo nella ricorsione"], "difficolta": 2, "minuti": 20, "breve": "Somma dei codici dei caratteri di ogni file"}
+ },
+ "2022-2023__Esame-1": {
+  "func1": {"tipo": "liste", "concetti": ["modifica sul posto"], "difficolta": 1, "minuti": 10, "breve": "Cancellare le stringhe che contengono una parola"},
+  "func2": {"tipo": "file di testo", "concetti": ["parsing di righe", "massimo e minimo", "conversioni di tipo"], "difficolta": 1, "minuti": 10, "breve": "Numero più alto di ogni matricola, da un file"},
+  "func3": {"tipo": "file di testo", "concetti": ["ordinamento con più criteri", "scrittura su file"], "difficolta": 2, "minuti": 15, "breve": "Stringhe ordinate per lunghezza e scritte su file"},
+  "func4": {"tipo": "stringhe", "concetti": ["conteggi", "formato dell'output", "maiuscole e punteggiatura"], "difficolta": 2, "minuti": 20, "breve": "Istogramma di parole con asterischi allineati"},
+  "func5": {"tipo": "immagini", "concetti": ["rotazioni e copie", "slicing e indici"], "difficolta": 2, "minuti": 15, "breve": "Ruotare un'immagine a destra"},
+  "ex1": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conversioni di tipo", "ordinamento con più criteri"], "difficolta": 2, "minuti": 25, "breve": "Testo decodificato dai numeri nei file di ogni cartella"},
+  "ex2": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "evitare doppioni"], "difficolta": 2, "minuti": 25, "breve": "Espressioni con tutti i numeri e operatori ripetibili"}
+ },
+ "2022-2023__Esame-2": {
+  "func1": {"tipo": "liste", "concetti": ["insiemi", "ordinamento con più criteri"], "difficolta": 1, "minuti": 10, "breve": "Stringhe presenti in una sola delle due liste"},
+  "func2": {"tipo": "file di testo", "concetti": ["conteggi"], "difficolta": 1, "minuti": 5, "breve": "Contare ogni carattere di un file"},
+  "func3": {"tipo": "liste", "concetti": ["modifica sul posto", "massimo e minimo"], "difficolta": 1, "minuti": 10, "breve": "Togliere da una lista massimi e minimi"},
+  "func4": {"tipo": "file di testo", "concetti": ["raggruppare", "ordinamento con più criteri", "maiuscole e punteggiatura"], "difficolta": 2, "minuti": 25, "breve": "Parole di un file raggruppate per iniziale"},
+  "func5": {"tipo": "immagini", "concetti": ["massimo e minimo", "conteggi", "coordinate e bordi"], "difficolta": 2, "minuti": 25, "breve": "Ricolorare i segmenti più lunghi"},
+  "ex1": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi", "accumulo nella ricorsione"], "difficolta": 2, "minuti": 20, "breve": "Peso dei file di una estensione, cartella per cartella"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["valore dal padre ai figli", "profondità e livelli", "aritmetica"], "difficolta": 1, "minuti": 10, "breve": "Somma a segni alterni secondo il livello"}
+ },
+ "2022-2023__Esame-3": {
+  "func1": {"tipo": "dizionari", "concetti": ["slicing e indici", "ordinamento con più criteri"], "difficolta": 1, "minuti": 10, "breve": "Da ogni lista, l'elemento nella posizione della chiave"},
+  "func2": {"tipo": "liste", "concetti": ["modifica sul posto", "evitare doppioni"], "difficolta": 2, "minuti": 10, "breve": "Tenere solo certi interi, senza ripetizioni"},
+  "func3": {"tipo": "stringhe", "concetti": ["ordinamento con più criteri", "conversioni di tipo", "aritmetica"], "difficolta": 1, "minuti": 10, "breve": "Somme dei codici, in ordine di stringa"},
+  "func4": {"tipo": "matrici", "concetti": ["aritmetica", "slicing e indici"], "difficolta": 2, "minuti": 15, "breve": "Prodotti delle somme di righe e colonne"},
+  "func5": {"tipo": "liste", "concetti": ["ordinamento con più criteri", "aritmetica", "massimo e minimo"], "difficolta": 2, "minuti": 20, "breve": "Baricentro dei tre punti più vicini all'origine"},
+  "ex1": {"tipo": "alberi binari", "concetti": ["profondità e livelli", "accumulo nella ricorsione", "modifica sul posto"], "difficolta": 2, "minuti": 15, "breve": "Somma dei nodi di ogni profondità"},
+  "ex2": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi", "ordinamento con più criteri"], "difficolta": 2, "minuti": 25, "breve": "Parole cercate e loro occorrenze in un albero di file"}
+ },
+ "2022-2023__Esame-4": {
+  "func1": {"tipo": "dizionari", "concetti": ["modifica sul posto"], "difficolta": 1, "minuti": 10, "breve": "Togliere le chiavi la cui lista contiene una parola"},
+  "func2": {"tipo": "stringhe", "concetti": ["evitare doppioni", "ordinamento con più criteri", "insiemi"], "difficolta": 1, "minuti": 5, "breve": "Lettere distinte in ordine alfabetico inverso"},
+  "func3": {"tipo": "liste", "concetti": ["slicing e indici", "ordinamento con più criteri", "unione di dati da più fonti"], "difficolta": 1, "minuti": 10, "breve": "Unire le parole di due liste in ordine opposto"},
+  "func4": {"tipo": "file di testo", "concetti": ["ordinamento con più criteri", "maiuscole e punteggiatura", "scrittura su file"], "difficolta": 2, "minuti": 20, "breve": "Riscrivere le parole di un file in ordine"},
+  "func5": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "aritmetica"], "difficolta": 3, "minuti": 35, "breve": "Aree dei rettangoli definiti da quattro spigoli"},
+  "ex1": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "insiemi"], "difficolta": 2, "minuti": 20, "breve": "File che iniziano e finiscono con lo stesso carattere"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["valore dal padre ai figli", "valore dai figli al padre", "profondità e livelli"], "difficolta": 2, "minuti": 15, "breve": "Concatenare i valori cambiando verso a ogni livello"}
+ },
+ "2022-2023__Esame-5": {
+  "func1": {"tipo": "liste", "concetti": ["insiemi", "ordinamento con più criteri"], "difficolta": 1, "minuti": 5, "breve": "Stringhe comuni a tre liste"},
+  "func2": {"tipo": "dizionari", "concetti": ["unione di dati da più fonti"], "difficolta": 1, "minuti": 5, "breve": "Unire le liste delle chiavi comuni"},
+  "func3": {"tipo": "stringhe", "concetti": ["maiuscole e punteggiatura", "ordinamento con più criteri", "slicing e indici"], "difficolta": 2, "minuti": 20, "breve": "Copiare il formato delle maiuscole fra stringhe"},
+  "func4": {"tipo": "file di testo", "concetti": ["parsing di righe", "formato dell'output", "scrittura su file"], "difficolta": 2, "minuti": 20, "breve": "Riscrivere una matrice di un file fra quadre"},
+  "func5": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi"], "difficolta": 2, "minuti": 20, "breve": "Estremi dei segmenti orizzontali bianchi"},
+  "ex1": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "ordinamento con più criteri", "massimo e minimo"], "difficolta": 2, "minuti": 20, "breve": "Riga più lunga di ogni file di testo"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["profondità e livelli", "accumulo nella ricorsione"], "difficolta": 2, "minuti": 20, "breve": "Valori concatenati livello per livello"}
+ },
+ "2022-2023__Esame-6": {
+  "func1": {"tipo": "liste", "concetti": ["modifica sul posto"], "difficolta": 1, "minuti": 10, "breve": "Tenere solo gli interi di un intervallo"},
+  "func2": {"tipo": "dizionari", "concetti": ["unione di dati da più fonti", "maiuscole e punteggiatura", "massimo e minimo"], "difficolta": 1, "minuti": 10, "breve": "Valore minore fra due dizionari, in minuscolo"},
+  "func3": {"tipo": "stringhe", "concetti": ["maiuscole e punteggiatura", "slicing e indici"], "difficolta": 2, "minuti": 10, "breve": "Caratteri coincidenti presi dalla stringa più corta"},
+  "func4": {"tipo": "file di testo", "concetti": ["raggruppare", "ordinamento con più criteri", "maiuscole e punteggiatura"], "difficolta": 2, "minuti": 25, "breve": "Parole di una data lunghezza, per iniziale"},
+  "func5": {"tipo": "immagini", "concetti": ["disegno di figure", "coordinate e bordi", "parsing di righe"], "difficolta": 3, "minuti": 30, "breve": "Disegnare perimetri di quadrati e rettangoli da file"},
+  "ex1": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "caso base", "ordinamento con più criteri"], "difficolta": 2, "minuti": 10, "breve": "Tutti gli esiti del lancio di n dadi"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["modifica di alberi", "valore dai figli al padre", "accumulo nella ricorsione"], "difficolta": 2, "minuti": 15, "breve": "Ordinare i valori dei fratelli contando gli scambi"}
+ },
+ "2022-2023__Esame-7": {
+  "func1": {"tipo": "dizionari", "concetti": ["insiemi", "ordinamento con più criteri", "unione di dati da più fonti"], "difficolta": 2, "minuti": 15, "breve": "Elementi non condivisi delle chiavi comuni"},
+  "func2": {"tipo": "stringhe", "concetti": ["conteggi", "maiuscole e punteggiatura", "raggruppare"], "difficolta": 2, "minuti": 10, "breve": "Per ogni iniziale, parole che contengono la lettera"},
+  "func3": {"tipo": "file di testo", "concetti": ["ordinamento con più criteri", "conversioni di tipo", "scrittura su file"], "difficolta": 2, "minuti": 20, "breve": "Numeri ordinati per quantità di cifre, su file"},
+  "func4": {"tipo": "matrici", "concetti": ["rotazioni e copie", "slicing e indici", "parsing di righe"], "difficolta": 2, "minuti": 20, "breve": "Trasposta rispetto alla diagonale secondaria"},
+  "func5": {"tipo": "immagini", "concetti": ["disegno di figure", "coordinate e bordi", "parsing di righe"], "difficolta": 2, "minuti": 25, "breve": "Disegnare diagonali anche oltre il bordo"},
+  "ex1": {"tipo": "alberi n-ari", "concetti": ["valore dal padre ai figli", "profondità e livelli", "valore dai figli al padre"], "difficolta": 2, "minuti": 20, "breve": "Sommare pesi per profondità e totale dell'albero"},
+  "ex2": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi", "ordinamento con più criteri"], "difficolta": 2, "minuti": 25, "breve": "Occorrenze di parole date in tutte le sottocartelle"}
+ },
+ "2023-2024__2024-11-06": {
+  "func1": {"tipo": "dizionari", "concetti": ["raggruppare", "ordinamento con più criteri", "aritmetica"], "difficolta": 1, "minuti": 10, "breve": "Divisori dati come chiavi, multipli come valori"},
+  "func3": {"tipo": "stringhe", "concetti": ["unione di dati da più fonti", "ordinamento con più criteri", "slicing e indici"], "difficolta": 2, "minuti": 15, "breve": "Stringhe che ne contengono un'altra, anche rovesciata"}
+ },
+ "2023-2024__exam-15-07-2024": {
+  "func1": {"tipo": "stringhe", "concetti": ["ordinamento con più criteri", "conteggi"], "difficolta": 1, "minuti": 10, "breve": "Lunghezza e vocali di ogni stringa, ordinate"},
+  "func2": {"tipo": "dizionari", "concetti": ["ordinamento con più criteri", "insiemi"], "difficolta": 1, "minuti": 10, "breve": "Prima e ultima parola di ogni lista"},
+  "func3": {"tipo": "dizionari", "concetti": ["insiemi", "raggruppare"], "difficolta": 2, "minuti": 15, "breve": "Parole esclusive abbinate per lunghezza"},
+  "func4": {"tipo": "file di testo", "concetti": ["raggruppare", "ordinamento con più criteri", "maiuscole e punteggiatura"], "difficolta": 2, "minuti": 20, "breve": "Parole di un file in righe per iniziale"},
+  "func5": {"tipo": "immagini", "concetti": ["rotazioni e copie", "coordinate e bordi"], "difficolta": 3, "minuti": 35, "breve": "Ruotare ogni quadretto di un'immagine"},
+  "ex1": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "evitare doppioni"], "difficolta": 2, "minuti": 20, "breve": "Anagrammi senza lettere doppie adiacenti"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["modifica di alberi", "valore dai figli al padre", "caso base"], "difficolta": 2, "minuti": 15, "breve": "Scambiare i figli in ordine e misurare l'altezza"}
+ },
+ "2023-2024__exam-17-09-24": {
+  "func1": {"tipo": "dizionari", "concetti": ["unione di dati da più fonti", "ordinamento con più criteri"], "difficolta": 1, "minuti": 10, "breve": "Concatenare chiavi e valori di due dizionari"},
+  "func2": {"tipo": "liste", "concetti": ["modifica sul posto", "aritmetica"], "difficolta": 1, "minuti": 5, "breve": "Trasformare una lista nelle somme progressive"},
+  "func3": {"tipo": "stringhe", "concetti": ["insiemi", "slicing e indici"], "difficolta": 1, "minuti": 10, "breve": "Parole contenute in altre parole dell'insieme"},
+  "func4": {"tipo": "file di testo", "concetti": ["ordinamento con più criteri", "parsing di righe", "scrittura su file"], "difficolta": 2, "minuti": 15, "breve": "Parole lunghe con certe lettere, ordinate"},
+  "func5": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "disegno di figure"], "difficolta": 3, "minuti": 35, "breve": "Tenere le linee orizzontali di lunghezza data"},
+  "ex1": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "caso base", "evitare doppioni"], "difficolta": 2, "minuti": 15, "breve": "Stringhe palindrome di lunghezza data"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["valore dai figli al padre", "profondità e livelli", "massimo e minimo"], "difficolta": 2, "minuti": 20, "breve": "Nodo col massimo prodotto valore per livello"}
+ },
+ "2024-2025__2025-01-20-AL-TEL": {
+  "func1": {"tipo": "stringhe", "concetti": ["raggruppare", "slicing e indici", "maiuscole e punteggiatura"], "difficolta": 1, "minuti": 10, "breve": "Posizioni in cui compare ogni lettera"},
+  "func2": {"tipo": "dizionari", "concetti": ["unione di dati da più fonti", "conteggi"], "difficolta": 1, "minuti": 10, "breve": "Tradurre liste di codici tramite un secondo dizionario"},
+  "func3": {"tipo": "dizionari", "concetti": ["conteggi", "insiemi"], "difficolta": 1, "minuti": 10, "breve": "Parole con abbastanza caratteri di un insieme"},
+  "func4": {"tipo": "file di testo", "concetti": ["raggruppare", "insiemi", "scrittura su file"], "difficolta": 3, "minuti": 30, "breve": "Righe in cui compare ogni parola frequente"},
+  "func5": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "raggruppare"], "difficolta": 3, "minuti": 30, "breve": "Trovare e raccogliere i piccoli rombi colorati"},
+  "ex1": {"tipo": "alberi n-ari", "concetti": ["valore dal padre ai figli", "profondità e livelli", "modifica di alberi"], "difficolta": 2, "minuti": 20, "breve": "Aggiornare i nodi in base a profondità e posizione"},
+  "ex2": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi", "unione di dati da più fonti"], "difficolta": 2, "minuti": 25, "breve": "Conteggi dei file, cartella per cartella"}
+ },
+ "2024-2025__2025-02-17-MZ-ACSAI": {
+  "func1": {"tipo": "stringhe", "concetti": ["conteggi", "maiuscole e punteggiatura", "aritmetica"], "difficolta": 1, "minuti": 10, "breve": "Frequenza relativa di ogni lettera di un testo"},
+  "func2": {"tipo": "liste", "concetti": ["conteggi", "insiemi", "ordinamento con più criteri"], "difficolta": 2, "minuti": 15, "breve": "Interi che stanno in una sola delle liste"}
+ },
+ "2024-2025__2025-04-02": {
+  "func1": {"tipo": "liste", "concetti": ["insiemi", "ordinamento con più criteri"], "difficolta": 1, "minuti": 10, "breve": "Stringhe non condivise, ordinate per lunghezza"},
+  "func2": {"tipo": "file di testo", "concetti": ["conteggi"], "difficolta": 1, "minuti": 5, "breve": "Contare ogni carattere di un file"},
+  "func3": {"tipo": "liste", "concetti": ["modifica sul posto", "massimo e minimo"], "difficolta": 1, "minuti": 10, "breve": "Togliere da una lista massimi e minimi"},
+  "func4": {"tipo": "file di testo", "concetti": ["raggruppare", "ordinamento con più criteri", "maiuscole e punteggiatura"], "difficolta": 2, "minuti": 25, "breve": "Parole di un file raggruppate per iniziale"},
+  "func5": {"tipo": "immagini", "concetti": ["massimo e minimo", "conteggi", "coordinate e bordi"], "difficolta": 2, "minuti": 25, "breve": "Ricolorare i segmenti più corti"},
+  "ex1": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi", "accumulo nella ricorsione"], "difficolta": 2, "minuti": 25, "breve": "Peso totale delle cartelle che hanno una estensione"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["valore dal padre ai figli", "profondità e livelli", "aritmetica"], "difficolta": 1, "minuti": 10, "breve": "Nodi dispari meno nodi pari"}
+ },
+ "2024-2025__2025-06-23": {
+  "func1": {"tipo": "dizionari", "concetti": ["ordinamento con più criteri", "conversioni di tipo"], "difficolta": 1, "minuti": 5, "breve": "Lettere ripetute quante volte dice la chiave"},
+  "func2": {"tipo": "liste", "concetti": ["simulazione a passi", "conteggi"], "difficolta": 1, "minuti": 10, "breve": "Profondità di liste incapsulate una nell'altra"},
+  "func3": {"tipo": "stringhe", "concetti": ["maiuscole e punteggiatura", "ordinamento con più criteri", "parsing di righe"], "difficolta": 1, "minuti": 10, "breve": "Parole che iniziano per vocale, ordinate"},
+  "func4": {"tipo": "file di testo", "concetti": ["raggruppare", "conteggi", "maiuscole e punteggiatura"], "difficolta": 2, "minuti": 25, "breve": "Parole diverse contate per ultima lettera"},
+  "func5": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "conteggi"], "difficolta": 2, "minuti": 20, "breve": "Trovare e cancellare i blocchi 2x2"},
+  "ex1": {"tipo": "alberi binari", "concetti": ["valore dai figli al padre", "valore dal padre ai figli", "modifica di alberi"], "difficolta": 2, "minuti": 15, "breve": "Scrivere asterischi per livello e dare l'altezza"},
+  "ex2": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "evitare doppioni", "conteggi"], "difficolta": 3, "minuti": 25, "breve": "Stringhe con esattamente k vocali, una lettera per lista"}
+ },
+ "2024-2025__2025-07-21": {
+  "func1": {"tipo": "liste", "concetti": ["massimo e minimo", "ordinamento con più criteri", "aritmetica"], "difficolta": 2, "minuti": 20, "breve": "Coppia di parole con i vettori più simili"},
+  "func2": {"tipo": "dizionari", "concetti": ["conteggi", "ordinamento con più criteri", "parsing di righe"], "difficolta": 2, "minuti": 25, "breve": "Sentimento medio e frasi più positive"},
+  "func3": {"tipo": "liste", "concetti": ["modifica sul posto", "insiemi", "maiuscole e punteggiatura"], "difficolta": 2, "minuti": 15, "breve": "Eliminare le frasi con parole vietate"},
+  "func4": {"tipo": "dizionari", "concetti": ["conteggi", "ordinamento con più criteri"], "difficolta": 1, "minuti": 10, "breve": "Le n parole più frequenti"},
+  "func5": {"tipo": "dizionari", "concetti": ["raggruppare", "insiemi", "maiuscole e punteggiatura"], "difficolta": 1, "minuti": 10, "breve": "Gruppi di anagrammi senza badare alle maiuscole"},
+  "ex1": {"tipo": "alberi binari", "concetti": ["percorsi", "valore dai figli al padre", "massimo e minimo"], "difficolta": 2, "minuti": 25, "breve": "Percorso fino all'occorrenza più profonda"},
+  "ex2": {"tipo": "immagini", "concetti": ["simulazione a passi", "coordinate e bordi", "caso base"], "difficolta": 2, "minuti": 20, "breve": "Riempire una regione di un colore"}
+ },
+ "2024-2025__2025-09-15": {
+  "func1": {"tipo": "dizionari", "concetti": ["slicing e indici", "ordinamento con più criteri"], "difficolta": 2, "minuti": 10, "breve": "Unire lettere saltando la posizione della chiave"},
+  "func2": {"tipo": "liste", "concetti": ["conteggi"], "difficolta": 1, "minuti": 5, "breve": "Contare le liste vuote in ogni lista"},
+  "func3": {"tipo": "stringhe", "concetti": ["parsing di righe", "ordinamento con più criteri", "maiuscole e punteggiatura"], "difficolta": 1, "minuti": 10, "breve": "Parole con lunghezza in un intervallo"},
+  "func4": {"tipo": "file di testo", "concetti": ["raggruppare", "conteggi", "ordinamento con più criteri"], "difficolta": 3, "minuti": 35, "breve": "Parole raggruppate per lettera più frequente"},
+  "func5": {"tipo": "immagini", "concetti": ["conteggi", "massimo e minimo", "modifica sul posto"], "difficolta": 2, "minuti": 25, "breve": "Tenere in ogni riga solo il colore dominante"},
+  "ex1": {"tipo": "alberi binari", "concetti": ["percorsi", "valore dal padre ai figli", "ordinamento con più criteri"], "difficolta": 2, "minuti": 20, "breve": "Percorsi radice foglia con somma data"},
+  "ex2": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "evitare doppioni", "insiemi"], "difficolta": 3, "minuti": 25, "breve": "Stringhe lunghe k unendo più pezzi di una lista"}
+ },
+ "2024-2025__2025-11-05": {
+  "func1": {"tipo": "liste", "concetti": ["modifica sul posto", "slicing e indici"], "difficolta": 1, "minuti": 10, "breve": "Togliere le parole con una coppia di lettere"},
+  "func2": {"tipo": "file di testo", "concetti": ["parsing di righe", "raggruppare", "aritmetica"], "difficolta": 1, "minuti": 10, "breve": "Media dei numeri di ogni matricola"},
+  "func3": {"tipo": "file di testo", "concetti": ["ordinamento con più criteri", "scrittura su file"], "difficolta": 2, "minuti": 15, "breve": "Stringhe ordinate per lunghezza e scritte su file"},
+  "func4": {"tipo": "stringhe", "concetti": ["conteggi", "formato dell'output", "maiuscole e punteggiatura"], "difficolta": 2, "minuti": 20, "breve": "Istogramma di parole con asterischi allineati"},
+  "func5": {"tipo": "immagini", "concetti": ["rotazioni e copie", "slicing e indici"], "difficolta": 2, "minuti": 20, "breve": "Ruotare a sinistra e riflettere un'immagine"},
+  "ex1": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conversioni di tipo", "ordinamento con più criteri"], "difficolta": 2, "minuti": 25, "breve": "Testo decodificato dai numeri nei file di ogni cartella"},
+  "ex2": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "evitare doppioni"], "difficolta": 3, "minuti": 30, "breve": "Espressioni con numeri e operatori consumabili"}
+ },
+ "2024-2025__SYM1-TEL": {
+  "func1": {"tipo": "dizionari", "concetti": ["modifica sul posto"], "difficolta": 1, "minuti": 10, "breve": "Togliere le chiavi la cui lista contiene una parola"},
+  "func2": {"tipo": "dizionari", "concetti": ["slicing e indici", "ordinamento con più criteri"], "difficolta": 1, "minuti": 10, "breve": "Da ogni lista, l'elemento nella posizione della chiave"},
+  "func3": {"tipo": "stringhe", "concetti": ["ordinamento con più criteri", "conversioni di tipo", "aritmetica"], "difficolta": 1, "minuti": 10, "breve": "Somme dei codici, in ordine di stringa"},
+  "func4": {"tipo": "stringhe", "concetti": ["unione di dati da più fonti", "ordinamento con più criteri", "slicing e indici"], "difficolta": 2, "minuti": 15, "breve": "Stringhe che ne contengono un'altra, anche rovesciata"},
+  "func5": {"tipo": "liste", "concetti": ["ordinamento con più criteri", "aritmetica", "massimo e minimo"], "difficolta": 2, "minuti": 20, "breve": "Baricentro dei tre punti più vicini all'origine"},
+  "func6": {"tipo": "stringhe", "concetti": ["conteggi", "maiuscole e punteggiatura", "raggruppare"], "difficolta": 2, "minuti": 10, "breve": "Per ogni iniziale, parole che contengono la lettera"}
+ },
+ "2025-2026__2026-01-29-mattina": {
+  "func1": {"tipo": "dizionari", "concetti": ["ordinamento con più criteri", "aritmetica"], "difficolta": 1, "minuti": 10, "breve": "I tre pokemon col punteggio più alto"},
+  "func2": {"tipo": "stringhe", "concetti": ["maiuscole e punteggiatura", "simulazione a passi", "slicing e indici"], "difficolta": 2, "minuti": 20, "breve": "Censurare parole vietate lasciando il resto"},
+  "func3": {"tipo": "dizionari", "concetti": ["aritmetica", "unione di dati da più fonti"], "difficolta": 2, "minuti": 10, "breve": "Moltiplicatore di danno fra tipi"},
+  "func4": {"tipo": "matrici", "concetti": ["simulazione a passi", "coordinate e bordi", "slicing e indici"], "difficolta": 3, "minuti": 30, "breve": "Leggere una matrice a spirale"},
+  "func5": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "massimo e minimo"], "difficolta": 2, "minuti": 25, "breve": "Rettangolo pieno di area massima"},
+  "ex1": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "caso base", "aritmetica"], "difficolta": 2, "minuti": 15, "breve": "Esiste un gruppo di n numeri con somma s"},
+  "ex2": {"tipo": "dizionari", "concetti": ["caso base", "profondità e livelli"], "difficolta": 2, "minuti": 15, "breve": "Profondità raggiunta seguendo una catena di chiavi"}
+ },
+ "2025-2026__2026-01-30-mattina": {
+  "func1": {"tipo": "stringhe", "concetti": ["aritmetica", "conversioni di tipo"], "difficolta": 1, "minuti": 5, "breve": "Il k-esimo bit di un numero"},
+  "func2": {"tipo": "liste", "concetti": ["conteggi", "evitare doppioni"], "difficolta": 1, "minuti": 5, "breve": "Numeri presenti esattamente due volte"},
+  "func3": {"tipo": "dizionari", "concetti": ["raggruppare", "ordinamento con più criteri"], "difficolta": 1, "minuti": 10, "breve": "Raggruppare anagrammi"},
+  "func4": {"tipo": "file di testo", "concetti": ["unione di dati da più fonti", "parsing di righe", "formato dell'output"], "difficolta": 1, "minuti": 10, "breve": "Differenze riga per riga fra due file"},
+  "func5": {"tipo": "immagini", "concetti": ["massimo e minimo", "coordinate e bordi"], "difficolta": 1, "minuti": 15, "breve": "Riquadro che racchiude un colore"},
+  "ex1": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "caso base", "aritmetica"], "difficolta": 2, "minuti": 15, "breve": "Nessun gruppo di n numeri dà la somma s"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["caso base", "valore dai figli al padre", "formato dell'output"], "difficolta": 2, "minuti": 10, "breve": "Serializzare un albero in pre-ordine"}
+ },
+ "2025-2026__2026-01-30-pomeriggio": {
+  "func1": {"tipo": "stringhe", "concetti": ["simulazione a passi", "caso base"], "difficolta": 2, "minuti": 15, "breve": "Parentesi di tre tipi bilanciate"},
+  "func2": {"tipo": "liste", "concetti": ["conversioni di tipo"], "difficolta": 1, "minuti": 5, "breve": "Nomi degli studenti con media alta"},
+  "func3": {"tipo": "file di testo", "concetti": ["parsing di righe", "formato dell'output"], "difficolta": 1, "minuti": 10, "breve": "Elenco delle righe diverse di due file"},
+  "func4": {"tipo": "liste", "concetti": ["generare tutte le combinazioni", "coordinate e bordi"], "difficolta": 1, "minuti": 5, "breve": "Coordinate di una griglia con somma pari"},
+  "func5": {"tipo": "immagini", "concetti": ["coordinate e bordi", "aritmetica", "disegno di figure"], "difficolta": 3, "minuti": 30, "breve": "Effetto mosaico a blocchi col colore medio"},
+  "ex1": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "evitare doppioni"], "difficolta": 3, "minuti": 25, "breve": "Combinazioni di numeri che sommano a un obiettivo"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["caso base", "valore dai figli al padre", "formato dell'output"], "difficolta": 2, "minuti": 10, "breve": "Serializzare un albero in post-ordine"}
+ },
+ "2025-2026__2026-02-11-ALMZ": {
+  "func1": {"tipo": "stringhe", "concetti": ["conteggi", "formato dell'output"], "difficolta": 2, "minuti": 10, "breve": "Compressione a blocchi di caratteri uguali"},
+  "func2": {"tipo": "liste", "concetti": ["conteggi", "insiemi"], "difficolta": 2, "minuti": 10, "breve": "Intersezione di liste contando le copie"},
+  "func3": {"tipo": "liste", "concetti": ["simulazione a passi", "conversioni di tipo", "aritmetica"], "difficolta": 2, "minuti": 20, "breve": "Calcolare un'espressione in notazione postfissa"},
+  "func4": {"tipo": "file di testo", "concetti": ["parsing di righe", "raggruppare", "aritmetica"], "difficolta": 1, "minuti": 15, "breve": "Somme di quantità per nome da un file"},
+  "func5": {"tipo": "immagini", "concetti": ["conteggi", "massimo e minimo"], "difficolta": 1, "minuti": 15, "breve": "Colore non nero più frequente"},
+  "ex1": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "caso base", "simulazione a passi"], "difficolta": 3, "minuti": 25, "breve": "Parentesi bilanciate con caratteri jolly"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["valore dal padre ai figli", "profondità e livelli", "aritmetica"], "difficolta": 1, "minuti": 10, "breve": "Somma dei nodi ai livelli dispari"}
+ },
+ "2025-2026__2026-02-16-ALMZ": {
+  "func1": {"tipo": "stringhe", "concetti": ["conteggi", "slicing e indici"], "difficolta": 2, "minuti": 10, "breve": "Punteggio con mosse speciali"},
+  "func2": {"tipo": "liste", "concetti": ["conteggi"], "difficolta": 1, "minuti": 5, "breve": "Contare coppie e tris in una mano"},
+  "func3": {"tipo": "stringhe", "concetti": ["parsing di righe", "aritmetica", "conversioni di tipo"], "difficolta": 3, "minuti": 25, "breve": "Danno massimo da una formula di dadi"},
+  "func4": {"tipo": "liste", "concetti": ["simulazione a passi", "slicing e indici", "parsing di righe"], "difficolta": 2, "minuti": 25, "breve": "Mescolare un mazzo seguendo comandi da file"},
+  "func5": {"tipo": "immagini", "concetti": ["coordinate e bordi", "conteggi"], "difficolta": 1, "minuti": 15, "breve": "Scambiare due colori in un'immagine"},
+  "ex1": {"tipo": "combinazioni e giochi", "concetti": ["generare tutte le combinazioni", "caso base", "conteggi"], "difficolta": 3, "minuti": 25, "breve": "Numero di modi per raggiungere una somma"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["valore dai figli al padre", "percorsi", "massimo e minimo"], "difficolta": 2, "minuti": 15, "breve": "Massima somma dalla radice a una foglia"}
+ },
+ "2025-2026__2026-04-08-ALMZ": {
+  "func1": {"tipo": "stringhe", "concetti": ["conversioni di tipo", "conteggi"], "difficolta": 1, "minuti": 5, "breve": "Quanti bit a uno ha un numero"},
+  "func2": {"tipo": "stringhe", "concetti": ["slicing e indici", "simulazione a passi"], "difficolta": 2, "minuti": 15, "breve": "Sostituire i tag colore con i codici"},
+  "func3": {"tipo": "dizionari", "concetti": ["conteggi"], "difficolta": 1, "minuti": 5, "breve": "Controllare se i materiali bastano"},
+  "func4": {"tipo": "dizionari", "concetti": ["unione di dati da più fonti", "aritmetica"], "difficolta": 2, "minuti": 15, "breve": "Applicare bonus sommati e poi moltiplicati"},
+  "func5": {"tipo": "immagini", "concetti": ["rotazioni e copie", "coordinate e bordi", "aritmetica"], "difficolta": 3, "minuti": 30, "breve": "Ruotare una macchia attorno al suo baricentro"},
+  "ex1": {"tipo": "alberi binari", "concetti": ["valore dai figli al padre", "caso base", "profondità e livelli"], "difficolta": 2, "minuti": 15, "breve": "Verificare se un albero è bilanciato"},
+  "ex2": {"tipo": "ricorsione su sequenze", "concetti": ["caso base", "accumulo nella ricorsione"], "difficolta": 1, "minuti": 10, "breve": "Somma dei pari in liste annidate"}
+ },
+ "2025-2026__2026-06-23": {
+  "func1": {"tipo": "dizionari", "concetti": ["ordinamento con più criteri", "aritmetica"], "difficolta": 1, "minuti": 10, "breve": "Classifica degli studenti per totale"},
+  "func2": {"tipo": "liste", "concetti": ["insiemi"], "difficolta": 1, "minuti": 5, "breve": "Stringhe di una sola delle due liste, in ordine"},
+  "func3": {"tipo": "dizionari", "concetti": ["raggruppare", "ordinamento con più criteri", "maiuscole e punteggiatura"], "difficolta": 2, "minuti": 15, "breve": "Glossario per iniziale con definizioni lunghe"},
+  "func4": {"tipo": "file di testo", "concetti": ["conteggi", "ordinamento con più criteri", "scrittura su file"], "difficolta": 2, "minuti": 15, "breve": "Parole di un file ordinate per numero di vocali"},
+  "func5": {"tipo": "immagini", "concetti": ["disegno di figure", "massimo e minimo", "raggruppare"], "difficolta": 3, "minuti": 30, "breve": "Disegnare il riquadro di ogni colore"},
+  "ex1": {"tipo": "alberi binari", "concetti": ["valore dai figli al padre", "profondità e livelli", "massimo e minimo"], "difficolta": 2, "minuti": 20, "breve": "Foglia più profonda e suo valore"},
+  "ex2": {"tipo": "ricorsione su sequenze", "concetti": ["profondità e livelli", "valore dal padre ai figli", "accumulo nella ricorsione"], "difficolta": 2, "minuti": 15, "breve": "Interi di una lista annidata alle profondità pari"}
+ },
+ "2025-2026__2026-07-22": {
+  "func1": {"tipo": "liste", "concetti": ["unione di dati da più fonti", "aritmetica"], "difficolta": 1, "minuti": 5, "breve": "Il minore in valore assoluto, posizione per posizione"},
+  "func2": {"tipo": "dizionari", "concetti": ["raggruppare", "conteggi"], "difficolta": 1, "minuti": 10, "breve": "Parole raggruppate per numero di consonanti"},
+  "func3": {"tipo": "file di testo", "concetti": ["parsing di righe", "aritmetica", "formato dell'output"], "difficolta": 3, "minuti": 30, "breve": "Rapporto delle vendite con ricavo totale"},
+  "func4": {"tipo": "file di testo", "concetti": ["raggruppare", "ordinamento con più criteri", "maiuscole e punteggiatura"], "difficolta": 2, "minuti": 20, "breve": "Stringhe alfanumeriche raggruppate per primo carattere"},
+  "func5": {"tipo": "immagini", "concetti": ["coordinate e bordi", "conteggi", "rotazioni e copie"], "difficolta": 3, "minuti": 30, "breve": "Filtrare i pixel in base a colore e vicini"},
+  "ex1": {"tipo": "alberi binari", "concetti": ["valore dal padre ai figli", "valore dai figli al padre", "massimo e minimo"], "difficolta": 2, "minuti": 20, "breve": "Minimo e massimo dei pesi per profondità"},
+  "ex2": {"tipo": "ricorsione su sequenze", "concetti": ["caso base", "accumulo nella ricorsione"], "difficolta": 1, "minuti": 10, "breve": "Unire tutte le stringhe di una lista annidata"}
+ },
+ "2025-2026__SYM1-AL": {
+  "func1": {"tipo": "dizionari", "concetti": ["modifica sul posto", "insiemi"], "difficolta": 1, "minuti": 10, "breve": "Togliere chiavi con stringhe che contengono una parola"},
+  "func2": {"tipo": "dizionari", "concetti": ["slicing e indici", "ordinamento con più criteri"], "difficolta": 2, "minuti": 15, "breve": "Due elementi speculari da ogni lista ordinata"},
+  "func3": {"tipo": "stringhe", "concetti": ["ordinamento con più criteri", "conversioni di tipo", "aritmetica"], "difficolta": 2, "minuti": 10, "breve": "Somme dei codici, dalle stringhe più lunghe"},
+  "func4": {"tipo": "stringhe", "concetti": ["unione di dati da più fonti", "ordinamento con più criteri", "slicing e indici"], "difficolta": 2, "minuti": 15, "breve": "Stringhe che ne contengono una dell'altra lista"},
+  "func5": {"tipo": "liste", "concetti": ["ordinamento con più criteri", "aritmetica", "massimo e minimo"], "difficolta": 2, "minuti": 20, "breve": "Baricentro dei tre punti più lontani"},
+  "func6": {"tipo": "stringhe", "concetti": ["conteggi", "maiuscole e punteggiatura", "raggruppare"], "difficolta": 2, "minuti": 10, "breve": "Per ogni iniziale, parole senza quella lettera"}
+ },
+ "2025-2026__SYM1-MZ": {
+  "func1": {"tipo": "dizionari", "concetti": ["modifica sul posto", "maiuscole e punteggiatura", "slicing e indici"], "difficolta": 2, "minuti": 15, "breve": "Togliere dalle liste le stringhe con certi estremi"},
+  "func2": {"tipo": "dizionari", "concetti": ["ordinamento con più criteri", "slicing e indici"], "difficolta": 2, "minuti": 10, "breve": "Stringhe lunghe quanto dice la chiave"},
+  "func3": {"tipo": "stringhe", "concetti": ["conteggi", "ordinamento con più criteri", "maiuscole e punteggiatura"], "difficolta": 1, "minuti": 5, "breve": "Numero di vocali di ogni stringa, decrescente"},
+  "func4": {"tipo": "liste", "concetti": ["insiemi", "ordinamento con più criteri"], "difficolta": 1, "minuti": 10, "breve": "Differenza fra liste ordinata per caratteri diversi"},
+  "func5": {"tipo": "liste", "concetti": ["ordinamento con più criteri", "aritmetica"], "difficolta": 2, "minuti": 20, "breve": "Baricentro dei tre punti più in alto"},
+  "func6": {"tipo": "stringhe", "concetti": ["conteggi", "maiuscole e punteggiatura"], "difficolta": 1, "minuti": 10, "breve": "Frequenza totale di ogni consonante"}
+ },
+ "2025-2026__SYM2-ALMZ": {
+  "func1": {"tipo": "file di testo", "concetti": ["parsing di righe", "unione di dati da più fonti", "raggruppare"], "difficolta": 2, "minuti": 25, "breve": "Fondere due file di parole in un dizionario"},
+  "func2": {"tipo": "file di testo", "concetti": ["parsing di righe", "formato dell'output", "scrittura su file"], "difficolta": 2, "minuti": 20, "breve": "Riscrivere una matrice di un file fra quadre"},
+  "func3": {"tipo": "file di testo", "concetti": ["ordinamento con più criteri", "parsing di righe", "scrittura su file"], "difficolta": 2, "minuti": 15, "breve": "Parole lunghe con certe lettere, ordinate"},
+  "func4": {"tipo": "file di testo", "concetti": ["ordinamento con più criteri", "conversioni di tipo", "scrittura su file"], "difficolta": 2, "minuti": 20, "breve": "Numeri ordinati per quantità di cifre, su file"},
+  "func5": {"tipo": "matrici", "concetti": ["rotazioni e copie", "slicing e indici", "parsing di righe"], "difficolta": 2, "minuti": 20, "breve": "Trasposta rispetto alla diagonale secondaria"}
+ },
+ "2025-2026__SYM3-ALMZ": {
+  "func1": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "raggruppare"], "difficolta": 2, "minuti": 25, "breve": "Contare le stelline di ogni colore"},
+  "func2": {"tipo": "immagini", "concetti": ["disegno di figure", "coordinate e bordi", "parsing di righe"], "difficolta": 2, "minuti": 25, "breve": "Disegnare diagonali anche oltre il bordo"},
+  "func3": {"tipo": "immagini", "concetti": ["massimo e minimo", "conteggi", "coordinate e bordi"], "difficolta": 2, "minuti": 25, "breve": "Ricolorare i segmenti più lunghi"},
+  "func4": {"tipo": "immagini", "concetti": ["disegno di figure", "coordinate e bordi", "parsing di righe"], "difficolta": 2, "minuti": 25, "breve": "Disegnare rettangoli pieni contando i pixel"}
+ },
+ "2025-2026__SYM4-ALMZ": {
+  "ex1": {"tipo": "ricorsione su sequenze", "concetti": ["caso base", "aritmetica"], "difficolta": 1, "minuti": 5, "breve": "Un termine della successione di Lucas"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["valore dai figli al padre", "massimo e minimo", "aritmetica"], "difficolta": 3, "minuti": 30, "breve": "Massima differenza fra nodo e sottoalbero"},
+  "ex3": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi", "valore dai figli al padre"], "difficolta": 3, "minuti": 30, "breve": "Cartelle con abbastanza file di certe estensioni"},
+  "ex4": {"tipo": "alberi binari", "concetti": ["profondità e livelli", "accumulo nella ricorsione"], "difficolta": 2, "minuti": 15, "breve": "Elenco delle somme per profondità"}
+ },
+ "2025-2026__SYM5-ALMZ__2025-12-17": {
+  "func1": {"tipo": "dizionari", "concetti": ["unione di dati da più fonti", "ordinamento con più criteri"], "difficolta": 1, "minuti": 10, "breve": "Concatenazioni seguendo tre dizionari"},
+  "func2": {"tipo": "liste", "concetti": ["insiemi", "conteggi"], "difficolta": 1, "minuti": 10, "breve": "Elementi in una sola lista o in tutte"},
+  "func3": {"tipo": "matrici", "concetti": ["parsing di righe", "scrittura su file", "aritmetica"], "difficolta": 3, "minuti": 30, "breve": "Matrice triangolare ricavata da un file"},
+  "func4": {"tipo": "immagini", "concetti": ["ricerca di figure", "coordinate e bordi", "conteggi"], "difficolta": 3, "minuti": 30, "breve": "Contare fiocchi di neve e alberi di Natale"},
+  "ex1": {"tipo": "cartelle", "concetti": ["esplorazione di cartelle", "conteggi", "unione di dati da più fonti"], "difficolta": 2, "minuti": 25, "breve": "In quanti file compare ogni parola"},
+  "ex2": {"tipo": "alberi binari", "concetti": ["modifica di alberi", "profondità e livelli", "accumulo nella ricorsione"], "difficolta": 2, "minuti": 15, "breve": "Scambiare i sottoalberi nei livelli dispari"}
+ }
+}

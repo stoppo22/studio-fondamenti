@@ -291,6 +291,8 @@ dt { color: var(--tenue); }
 .prove .in-corso.riga-esercizio button { flex: none; height: 28px; }
 .prove .in-corso ~ details.altri { margin-top: 0; }
 .apri-prova { border: 0; padding: 0; text-align: left; font-weight: 600; }
+/* larghezza zero: le frasi lunghe si accorciano invece di allargare la tabella */
+.suoi-esercizi { width: 0; min-width: 100%; box-sizing: border-box; }
 .suoi-esercizi li { display: flex; gap: 12px; align-items: center; padding: 2px 0; }
 .suoi-esercizi li > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .suoi-esercizi button { flex: none; height: 28px; }
