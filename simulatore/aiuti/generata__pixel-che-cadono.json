@@ -1,0 +1,13 @@
+{
+ "func5": {
+  "domanda": "Nella colonna con rosso sopra e verde sotto, quale dei due finisce più in basso? Un pixel già appoggiato al fondo va contato fra quelli spostati?",
+  "idea": "Ogni colonna si risolve da sola. Percorrendola dal basso verso l'alto, ogni pixel colorato va nel primo posto libero rimasto in fondo, e l'ordine fra loro si conserva.",
+  "schema": [
+   "Prepara un'immagine tutta nera delle stesse dimensioni.",
+   "Per ogni colonna tieni la quota del prossimo posto libero, partendo dall'ultima riga.",
+   "Risalendo, copia ogni pixel colorato in quella quota e poi alzala di uno.",
+   "Conta solo quelli la cui riga di arrivo è diversa da quella di partenza.",
+   "Salva nel file di uscita e restituisci il conteggio."
+  ]
+ }
+}

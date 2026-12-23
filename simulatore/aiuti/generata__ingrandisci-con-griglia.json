@@ -1,0 +1,13 @@
+{
+ "func5": {
+  "domanda": "Quante linee di griglia ci sono fra tre pixel affiancati? E quale delle due misure della nuova immagine va restituita per prima?",
+  "idea": "Conviene creare la tela già tutta del colore della griglia e disegnarci sopra soltanto i quadrati: le linee restano da sole. Ogni quadrato occupa il suo lato più una casella di linea.",
+  "schema": [
+   "La nuova larghezza è il lato k per il numero di colonne, più una linea in meno delle colonne; l'altezza segue la stessa regola sulle righe.",
+   "Riempi l'immagine con il colore dato.",
+   "Il quadrato di un pixel comincia a un multiplo del lato aumentato di uno, in entrambe le direzioni.",
+   "Colora le caselle del quadrato con il pixel di origine.",
+   "Salva e restituisci prima la larghezza e poi l'altezza, in una tupla."
+  ]
+ }
+}

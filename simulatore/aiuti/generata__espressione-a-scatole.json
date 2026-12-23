@@ -1,0 +1,12 @@
+{
+ "ex1": {
+  "domanda": "Che risultato danno 'meno' con tre argomenti e 'meno' con uno solo? Calcola a mano anche un 'massimo' fra numeri tutti negativi.",
+  "idea": "Un intero vale se stesso. Per una lista calcola prima il valore di ogni argomento con la ricorsione, poi applica l'operazione a una semplice lista di numeri.",
+  "schema": [
+   "Se ricevi un intero, restituiscilo.",
+   "Leggi il nome dell'operazione e valuta ogni elemento che lo segue, senza cambiare la lista.",
+   "Per 'meno' togli dal primo valore la somma di tutti gli altri.",
+   "Per 'prodotto' parti da uno; per 'somma' e 'massimo' bastano le funzioni che Python offre già."
+  ]
+ }
+}

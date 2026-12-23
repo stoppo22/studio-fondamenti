@@ -1,0 +1,13 @@
+{
+ "func4": {
+  "domanda": "Gli a capo del file di partenza vanno rispettati? Con larghezza 5, le parole 'aa' e 'bb' stanno sulla stessa riga?",
+  "idea": "Leggi tutto il testo come un unico elenco di parole e riempi una riga alla volta. Prima di aggiungere una parola controlla se la riga, con lo spazio in più, resta nel limite.",
+  "schema": [
+   "Separa il contenuto su qualsiasi spazio bianco: split senza argomenti lo fa e scarta i vuoti.",
+   "La prima parola di una riga entra sempre, anche se è troppo lunga.",
+   "Aggiungi le successive finché lunghezza attuale, spazio e parola non superano il limite; arrivarci esattamente va bene.",
+   "Quando non ci sta, chiudi la riga e comincia la prossima con quella parola.",
+   "Ricorda l'ultima riga rimasta aperta e l'a capo dopo ognuna; senza parole non scrivi niente."
+  ]
+ }
+}

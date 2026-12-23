@@ -70,7 +70,19 @@ def test_catena_passi():
     assert (c["passo"], c["scadenza"]) == (0, il(6))
 
 
+def test_variante_sbagliata_torna_lei():
+    cat = mini()
+    s = [sessione(cat, "P", quando(0), "func1"), sessione(cat, "P", quando(1), "func2", ripasso=("P", "func1"))]
+    c = al.catene(al.tentativi(s, quando(2)))[("P", "func1")]
+    assert c["esercizio"] == ("P", "func2")
+    voci = al.da_fare(s, cat, {}, quando(2))[0]
+    assert (voci[0]["esercizio"], voci[0]["frase"]) == ("func2", "Sbagliato ieri")
+    assert catena((0, False, {}), (1, False, {}))["scadenza"] == il(3)
+
+
 def test_catena_oltre_il_nove():
+    assert catena((17, False, {}))["scadenza"] == il(18)  # sbagliato il 9: torna il 10
+    assert catena((18, False, {}))["scadenza"] is None
     assert catena((16, False, {}))["scadenza"] == al.ULTIMO_RIPASSO
     assert catena((14, False, {}), (15, True, {}))["scadenza"] == al.ULTIMO_RIPASSO
     assert catena((16, False, {}), (17, True, {}))["scadenza"] is None
@@ -83,25 +95,52 @@ def test_ripasso_di_e_giorno_di_notte():
     assert list(c) == [("P", "func1")] and c[("P", "func1")]["scadenza"] == il(2)
 
 
-@pytest.mark.parametrize("args, attesa", [
-    (({"tipo": "SyntaxError", "riga": 3}, "errore_import", ["non_eseguito"], True, False, []), ("sintassi", True)),
-    ((None, "timeout", ["ok", "timeout"], True, False, []), ("tempo", True)),
-    ((None, "ok", ["fallito"], False, False, []), ("tempo", False)),
-    ((None, "ok", ["fallito"], True, True, []), ("lettura", False)),
-    ((None, "ok", ["fallito"], True, False, ["Il risultato è una stringa invece di un dizionario."]), ("lettura", False)),
-    ((None, "ok", ["fallito"], True, False, ["La funzione stampa il risultato ma non lo ritorna: serve return."]),
-     ("lettura", False)),
-    ((None, "ok", ["fallito"], True, False, ["Il file a.txt non è stato creato."]), ("lettura", False)),
-    ((None, "ok", ["ok", "ok", "fallito"], True, False, ["Il risultato è 3 invece di 4."]), ("caso_limite", False)),
-    ((None, "ok", ["ok", "fallito", "fallito"], True, False, ["Il risultato è 'x' invece di 'una y'."]),
-     ("logica", False)),
-])
-def test_classifica(args, attesa):
-    errore, tipo, stati, scritta, non_ric, frasi = args
-    confronti = [{"stato": "fallito", "frase": f, "parti": [], "chiamate": []} for f in frasi]
-    classe, certa, perche = al.classifica(errore, tipo, [{"stato": s} for s in stati], scritta, non_ric,
-                                          lambda: confronti)
-    assert (classe, certa) == attesa and perche.endswith((".", "?"))
+def confronto(frase="Il risultato è 1 invece di 0.", stato="fallito", argomento=None, parti=()):
+    chiamate = [{"argomenti": [{"nome": "x", "valore": {"testo": argomento}}]}] if argomento else []
+    return {"stato": stato, "frase": frase, "parti": list(parti), "chiamate": chiamate}
+
+
+def righe(mio, atteso):
+    return [{"tipo": "righe", "uguale": False, "mio_tipo": "str", "atteso_tipo": "str",
+             "righe": [{"mio": mio, "atteso": atteso, "stato": "diversa"}]}]
+
+
+def classe(stati, confronti=(), passati=(), tipo="ok", errore=None, scritta=True, non_ric=False, **altro):
+    return al.classifica(errore, tipo, [{"stato": x} for x in stati], scritta, non_ric,
+                         lambda: list(confronti), lambda: list(passati), **altro)
+
+
+def test_classifica():
+    r = classe(["non_eseguito"], tipo="errore_import", errore={"tipo": "SyntaxError", "riga": 3})
+    assert r[:2] == ("sintassi", True)
+    assert classe(["fallito"], scritta=False) == ("logica", False, "Non l'hai scritta.")
+    assert classe(["fallito"], scritta=False, tempo_usato=0.9)[0] == "tempo"
+    assert "stesso valore" in classe(["ok", "fallito"], costante=True)[2]
+    assert classe(["ok", "timeout"], tipo="timeout")[:2] == ("logica", False)
+    assert classe(["fallito"], non_ric=True)[0] == "lettura"
+    for frase in ("Il risultato è una stringa invece di un dizionario.",
+                  "La funzione stampa il risultato ma non lo ritorna: serve return.", "Il file a.txt non è stato creato."):
+        assert classe(["fallito"], [confronto(frase)])[0] == "lettura", frase
+    for mio, atteso in (("['1', '2']", "[1, 2]"), ("0.3333333", "0.333"), ("3", "3.0")):
+        assert classe(["fallito"], [confronto(parti=righe(mio, atteso))])[0] == "lettura", (mio, atteso)
+    diverso = confronto("Il risultato è un numero intero invece di un numero con la virgola.", parti=righe("3", "3.5"))
+    assert classe(["fallito"], [diverso])[0] == "logica"
+    perche = classe(["ok", "ok", "ok", "fallito"], [confronto()])[2]
+    assert perche == "Passano 3 test su 4. Il risultato è 1 invece di 0." and "regge" not in perche
+
+
+def test_caso_limite_solo_con_la_prova():
+    corto, lungo = confronto(argomento="['a']"), confronto(stato="ok", argomento="[1, 2, 3]")
+    assert classe(["ok", "fallito"], [corto], [lungo]) == (
+        "caso_limite", False, "Passano 1 test su 2: falliscono quelli con un solo elemento.")
+    # passa anche un test con un solo elemento: non è quello il motivo
+    assert classe(["ok", "fallito"], [corto], [confronto(stato="ok", argomento="[7]")])[0] == "logica"
+
+
+def test_solo_costante():
+    f = lambda corpo: al.ast.parse(f"def f(x):\n    {corpo}").body[0]
+    assert al.solo_costante(f("return []")) and al.solo_costante(f("return 0"))
+    assert not any(al.solo_costante(f(c)) for c in ("return x", "return None", "pass"))
 
 
 def test_ricorsione_interna_spiegata():
@@ -111,11 +150,57 @@ def test_ricorsione_interna_spiegata():
     assert "dentro un'altra" in perche  # la ricorsione c'è: dire che manca sarebbe falso
 
 
-def test_classifica_argomenti_vuoti():
-    c = {"stato": "fallito", "frase": "Il risultato è 1 invece di 0.", "parti": [],
-         "chiamate": [{"argomenti": [{"valore": {"testo": "[]"}}]}]}
-    r = al.classifica(None, "ok", [{"stato": s} for s in ("ok", "fallito")], True, False, lambda: [c])
-    assert r == ("caso_limite", False, "Passano 1 test su 2: falliscono quelli con la lista vuota.")
+def test_visto_solo_se_avuto_davanti():
+    cat = mini()
+    s = sessione(cat, "P", quando(0))
+    s.update(stato="abbandonata", trascorso_s=20)
+    assert al.visti([s], cat) == set()
+    s["aiuti"] = {"func2": {"livello": 1, "soluzione_vista": None}}
+    assert al.visti([s], cat) == {("P", "func2")}
+    s["trascorso_s"] = 300
+    assert al.visti([s], cat) == {("P", "func1"), ("P", "func2")}
+    senza = sessione(cat, "P", quando(0))  # vecchia consegna senza dati: non è un tentativo, ma è vista
+    senza["esito"]["tipo"] = "dati_mancanti"
+    assert al.tentativi([senza], quando(1)) == [] and len(al.visti([senza], cat)) == 2
+
+
+def test_prossima_simulazione_dopo_un_esercizio_aperto_per_sbaglio():
+    cat = mini()
+    cat["P"]["formato_attuale"] = True
+    s = sessione(cat, "P", quando(0), "func1")
+    s.update(stato="abbandonata", trascorso_s=10)
+    assert al.prossima_simulazione([s], cat, quando(1))["prova_id"] == "P"
+    s["trascorso_s"] = 500
+    assert al.prossima_simulazione([s], cat, quando(1)) is None  # metà dei punti già vista
+
+
+def test_esame_e_vigilia():
+    cat = mini(ids=("func1", "func2", "func3", "func4"))
+    sbagliati = [sessione(cat, "P", quando(16, 10 + i), f"func{i + 1}") for i in range(4)]
+    etichette = {"P": {f"func{i + 1}": {"tipo": "liste", "minuti": 25, "breve": "x", "difficolta": 1,
+                                        "concetti": []} for i in range(4)}}
+    vigilia = al.oggi(sbagliati, cat, etichette, {}, quando(18))["da_fare"]
+    assert [v["motivo"] for v in vigilia] == ["ripasso", "ripasso"]  # solo ripassi, 60 minuti
+    for g, giorni in ((19, 0), (20, -1)):
+        o = al.oggi(sbagliati, cat, etichette, {}, quando(g))
+        assert (o["da_fare"], o["anticipare"], o["prossima_simulazione"], o["giorni"]) == ([], [], None, giorni)
+
+
+def test_minuti_di_oggi_e_ripassi_limitati():
+    cat = mini(ids=tuple(f"func{i}" for i in range(12)))
+    s = [sessione(cat, "P", quando(0), "func0")]
+    assert al.minuti_oggi(s, {}, quando(0)) == 15  # 10 impiegati, 15 attesi
+    s = [sessione(cat, "P", quando(0), f"func{i}") for i in range(8)]
+    voci = al.da_fare(s, cat, {}, quando(1))[0]
+    ripassi = [v for v in voci if v["ripasso_di"]]
+    assert len(ripassi) == 4 and sum(v["minuti"] for v in voci) <= al.MINUTI
+
+
+def test_tipi_contano_il_primo_tentativo():
+    cat = mini()
+    s = [sessione(cat, "P", quando(0), "func1"), sessione(cat, "P", quando(1), "func1", True)]
+    t = al.tipi(s, cat, {}, quando(2))[0]
+    assert (t["punti"], t["massimo"], t["tentati"]) == (0, 4, 1)
 
 
 def test_previsione():
@@ -151,77 +236,86 @@ def test_previsione_solo_esercizi_mai_visti():
     assert [p["voto"] for p in al.previsione(s, cat, quando(4))["punti"]] == [32, 0]
 
 
-def test_studente_finto_19_giorni(cat):
-    etichette, caso = catalogo.etichette(), random.Random(3)
-    storia, saltati, esempi = [], {4, 5, 6, 12}, []
+@pytest.mark.parametrize("bravura", [0.3, 0.6, 0.9])
+def test_studente_finto_19_giorni(cat, bravura):
+    """Segue Oggi per 19 giorni, due ore al giorno, sul catalogo vero."""
+    etichette, caso, grafo = catalogo.etichette(), random.Random(7), al.grafo_simili(cat)
+    pesi = al.pesi(cat, etichette)
+    tipo = lambda k: al.etichetta(etichette, k)["tipo"]
+    storia, provati, proposte, riproposte, per_tipo = [], {}, set(), set(), {}
     for g in range(19):
         adesso, giorno = quando(g, 9), il(g)
+        sbagliati_ieri = {t["esercizio"] for t in al.tentativi(storia, adesso)
+                          if t["giorno"] == giorno - timedelta(1) and not t["riuscito"]}
+        gia = al.allarga(al.visti(storia, cat), grafo)
         o = al.oggi(storia, cat, etichette, {}, adesso)
-        voci = o["da_fare"]
-        chiavi = [(v["prova_id"], v["esercizio"]) for v in voci]
-        assert 1 <= len(voci) <= 6 and len(set(chiavi)) == len(chiavi), (giorno, voci)
-        assert o["minuti_oggi"] == 0 and o["anticipare"] == []
-        assert len(voci) == 1 or sum(v["minuti"] for v in voci) <= al.TOLLERANZA
-        fatte = {s["prova_id"] for s in storia}
-        assert not [k for k in chiavi if k[0] in al.SIGILLATE and k[0] not in fatte], giorno
-        prossima = o["prossima_simulazione"]
+        voci, prossima = o["da_fare"], o["prossima_simulazione"]
+        assert voci or giorno > al.ULTIMO_RIPASSO, giorno
+        nuovi_oggi = {}
+        for v in voci:
+            k = (v["prova_id"], v["esercizio"])
+            if v["frase"] == "Sbagliato ieri":
+                assert k in sbagliati_ieri, (giorno, v)
+            if v["ripasso_di"]:
+                riproposte.add((v["ripasso_di"]["prova_id"], v["ripasso_di"]["esercizio"]))
+            elif v["motivo"] in ("nuovo", "debole"):
+                assert k not in gia, (giorno, v)
+                nuovi_oggi[v["tipo"]] = nuovi_oggi.get(v["tipo"], 0) + 1
+            assert v["prova_id"] not in al.SIGILLATE or v["prova_id"] in {x["prova_id"] for x in storia}
+        assert all(n <= 2 for n in nuovi_oggi.values()), (giorno, nuovi_oggi)
+        assert len(voci) <= 1 or sum(v["minuti"] for v in voci) <= al.MINUTI, giorno
         if prossima:
-            assert giorno >= al.APERTURA_SIGILLATE or not prossima["sigillata"] or prossima["quando"] != "oggi"
-            if prossima["quando"] == "oggi":
-                assert prossima["prova_id"] not in {k[0] for k in chiavi}
-        assert all(c["scadenza"] is None or c["scadenza"] <= al.ULTIMO_RIPASSO
-                   for c in al.catene(al.tentativi(storia, adesso)).values())
-        esempi.append((giorno.isoformat(), o["simulazioni"],
-                       [(v["motivo"], v["tipo"], v["minuti"], v["frase"]) for v in voci]))
-        if g in saltati:
-            continue
+            assert not prossima["sigillata"] or giorno < al.APERTURA_SIGILLATE
+            assert not prossima["sigillata"] or prossima["quando"] != "oggi"
+            if prossima["quando"] == "oggi" and prossima["prova_id"] in al.SIGILLATE:
+                assert giorno >= al.APERTURA_SIGILLATE
+                proposte.add(prossima["prova_id"])
+        oggi_fatte = []
         if prossima and prossima["quando"] == "oggi":
-            ok = [e["id"] for e in cat[prossima["prova_id"]]["esercizi"] if caso.random() < 0.5]
-            storia.append(sessione(cat, prossima["prova_id"], quando(g, 10), riusciti=ok))
-        nuovi = []
+            ok = [e["id"] for e in cat[prossima["prova_id"]]["esercizi"] if caso.random() < bravura]
+            oggi_fatte.append(sessione(cat, prossima["prova_id"], quando(g, 10), riusciti=ok))
         for v in voci:
             r = v["ripasso_di"]
-            nuovi.append(sessione(cat, v["prova_id"], quando(g, 15), v["esercizio"],
-                                  (v["esercizio"],) if caso.random() < 0.65 else (),
-                                  livello=2 if caso.random() < 0.15 else 0,
-                                  ripasso=r and (r["prova_id"], r["esercizio"])))
-        storia += nuovi
-        sera = al.oggi(storia, cat, etichette, {}, quando(g, 23))
-        if sera["da_fare"]:
-            assert sera["anticipare"] == []
-        else:
-            assert sera["minuti_oggi"] >= 120 and len(sera["anticipare"]) <= 3, (giorno, sera["minuti_oggi"])
-        dopo = al.catene(al.tentativi(storia, quando(g, 23)))
-        ultimi = {t["catena"]: t for t in al.tentativi(storia, quando(g, 23))}
-        for k, t in ultimi.items():
-            if t["giorno"] == giorno and not t["riuscito"]:
-                assert dopo[k]["scadenza"] == min(giorno + timedelta(1), al.ULTIMO_RIPASSO), k
-    assert any(v[0] == "variante" for _, _, voci in esempi for v in voci)
-    assert sum(s["prova_id"] in al.SIGILLATE and not s["esercizio"] for s in storia) == 3
-    assert all(s["consegnata"][:10] <= "2027-01-09" for s in storia
-               if s["prova_id"] in al.SIGILLATE and not s["esercizio"])
-    print("\nESEMPI", json.dumps([esempi[0], esempi[2], esempi[11]], ensure_ascii=False))
-    print("SERA", sera["minuti_oggi"], [(v["motivo"], v["frase"]) for v in sera["da_fare"]],
-          [(v["motivo"], v["frase"]) for v in sera["anticipare"]])
-    print("PREVISIONE", al.previsione(storia, cat, quando(18))["frase"])
+            oggi_fatte.append(sessione(cat, v["prova_id"], quando(g, 15), v["esercizio"],
+                                       (v["esercizio"],) if caso.random() < bravura else (),
+                                       ripasso=r and (r["prova_id"], r["esercizio"])))
+        for x in oggi_fatte:
+            for e in x["esito"]["esercizi"]:
+                t = tipo((x["prova_id"], e["id"]))
+                provati.setdefault(t, g)
+                per_tipo[t] = per_tipo.get(t, 0) + 1
+        storia += oggi_fatte
+    tardi = sorted(t for t, p in pesi.items() if p > 0.03 and provati.get(t, 99) >= 8)
+    catene = al.catene(al.tentativi(storia, quando(18, 23)))
+    aperte_presto = {t["catena"] for t in al.tentativi(storia, quando(18, 23))
+                     if not t["riuscito"] and t["giorno"] < date(2027, 1, 5)}
+    mai_riproposte = sorted(aperte_presto - riproposte)
+    print(f"\nSTUDENTE {bravura}: {dict(sorted(per_tipo.items()))}; catene {len(catene)}, "
+          f"aperte prima del 5 {len(aperte_presto)}, mai riproposte {len(mai_riproposte)}")
+    assert not tardi, tardi
+    assert proposte == set(al.SIGILLATE), proposte
+    assert not mai_riproposte, mai_riproposte
 
 
 def test_giornata_finita_e_numeri_italiani():
-    cat, etichette = mini(ids=("func1", "func2", "func3", "func4"), massimo=19 / 6), {}
+    cat = mini(ids=("func1", "func2", "func3", "func4"), massimo=19 / 6)
+    # func3 e func4 di un altro tipo: il limite di 2 nuovi al giorno vale anche per gli anticipi
+    etichette = {"P": {i: {"tipo": "liste", "minuti": 15, "breve": i, "difficolta": 1, "concetti": []}
+                       for i in ("func3", "func4")}}
     fatte = [sessione(cat, "P", quando(0, 10), "func1", True), sessione(cat, "P", quando(0, 11), "func2", True)]
     o = al.oggi(fatte, cat, etichette, {}, quando(0, 20))
-    assert o["minuti_oggi"] == 20 and o["da_fare"] and o["anticipare"] == []  # meno di 120 minuti
+    assert o["minuti_oggi"] == 30 and o["da_fare"] and o["anticipare"] == []  # meno di 120 minuti
     for s in fatte:
         s["trascorso_s"] = 3600
     o = al.oggi(fatte, cat, etichette, {}, quando(0, 20))
     assert o["minuti_oggi"] == 120 and o["da_fare"] == [] and 1 <= len(o["anticipare"]) <= 3
-    # con qualcosa di scaduto la giornata non è finita
+    # a 120 minuti è finita anche con un arretrato, che diventa il primo degli anticipi
     scadute = [sessione(cat, "P", quando(-1), "func3"), *fatte]
     o = al.oggi(scadute, cat, etichette, {}, quando(0, 20))
-    assert [v["motivo"] for v in o["da_fare"]][:1] == ["ripasso"] and o["anticipare"] == []
+    assert o["da_fare"] == [] and [v["motivo"] for v in o["anticipare"]][:1] == ["ripasso"]
     zoppe = [sessione(cat, "P", quando(0), "func1"), sessione(cat, "P", quando(0), "func2", True)]
     zoppe[0]["esito"]["esercizi"][0]["punti"] = 19 / 6 / 2
-    frasi = [v["frase"] for v in al.oggi(zoppe, cat, etichette, {}, quando(0, 20))["da_fare"]]
+    frasi = [v["frase"] for v in al.oggi(zoppe, cat, {}, {}, quando(1))["da_fare"]]
     assert "Altro: 4,8 punti su 6,3" in frasi, frasi
 
 
@@ -261,10 +355,10 @@ def test_errori_e_oggi(api):
     base = f"/api/sessioni/{s['id']}/errori"
     errori = c.get(base).json()
     assert set(errori) == {"func1", "func2"}
-    assert (errori["func1"]["proposta"], errori["func2"]["proposta"]) == ("tempo", "lettura"), errori
+    assert (errori["func1"]["proposta"], errori["func2"]["proposta"]) == ("logica", "lettura"), errori
     assert errori["func1"]["torna"] == "2026-12-24" and errori["func1"]["confermata"] is None
     r = c.put(f"{base}/func1", json={"classe": "logica"}).json()
-    assert (r["confermata"], r["proposta"]) == ("logica", "tempo")
+    assert (r["confermata"], r["proposta"]) == ("logica", "logica")
     assert c.put(f"{base}/func1", json={"classe": "boh"}).status_code == 400
     assert c.put(f"{base}/func3", json={"classe": "logica"}).status_code == 404
 
@@ -301,6 +395,7 @@ def test_breve_tipo_e_sigillata(api, finta, monkeypatch, tmp_path):
         assert p["sigillata"] is False and [(e["breve"], e["tipo"]) for e in p["esercizi"][:2]] == [
             ("Doppi", "liste"), (None, None)]
     monkeypatch.setattr(al, "SIGILLATE", (FINTA,))
+    assert c.get(f"/api/prove/{FINTA}").json()["sigillata"] is True
     for corpo in ({}, {"esercizio": "func1"}):
         r = c.post("/api/sessioni", json={"prova_id": FINTA, **corpo})
         assert r.status_code == 409 and r.json()["codice"] == "sigillata", r.json()
@@ -308,6 +403,7 @@ def test_breve_tipo_e_sigillata(api, finta, monkeypatch, tmp_path):
     c.adesso[0] = datetime(2027, 1, 2, 9, tzinfo=FUSO)
     r = c.post("/api/sessioni", json={"prova_id": FINTA, "esercizio": "func2"})
     assert r.json()["codice"] == "prova_in_corso"  # aperta non è più "sigillata"
+    assert c.get(f"/api/prove/{FINTA}").json()["sigillata"] is False
 
 
 def test_migrazione_da_fase_2(finta):

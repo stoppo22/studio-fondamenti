@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "Che estensione ha un file chiamato 'y.tar.gz'? E fra due file della stessa estensione ugualmente profondi in cartelle diverse, quale stringa intera viene prima?",
+  "idea": "Visitando le cartelle porta con te quante ne hai attraversate. Per ogni estensione tieni il campione in carica con la sua profondità e sostituiscilo se il nuovo è più profondo, oppure profondo uguale e alfabeticamente prima.",
+  "schema": [
+   "Scorri il contenuto della cartella con os.listdir e costruisci ogni percorso unendo con la barra.",
+   "Se è una cartella, richiama la funzione ricorsiva con un livello in più e lo stesso raccoglitore.",
+   "Se è un file con almeno un punto, prendi ciò che segue l'ultimo.",
+   "Confronta profondità e poi percorso completo: non fidarti dell'ordine in cui il disco elenca i nomi.",
+   "Alla fine il dizionario deve contenere solo i percorsi, senza le profondità."
+  ]
+ }
+}

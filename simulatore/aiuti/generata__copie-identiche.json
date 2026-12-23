@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "Due file che differiscono solo per l'andata a capo finale sono copie? E tre file identici formano uno o più gruppi?",
+  "idea": "Il contenuto stesso del file può fare da chiave: chi ha testo uguale finisce nello stesso mucchio. Prima raccogli da tutte le cartelle, poi scarta i mucchi con un file solo e ordina.",
+  "schema": [
+   "Visita ricorsivamente la cartella, passando alle chiamate lo stesso dizionario.",
+   "Leggi ogni file per intero, senza ripulire spazi o righe.",
+   "Aggiungi il percorso alla lista associata a quel contenuto.",
+   "Tieni le liste con almeno due percorsi e ordina ciascuna al suo interno.",
+   "Solo dopo ordina i gruppi, dal più numeroso e a parità dal primo percorso."
+  ]
+ }
+}

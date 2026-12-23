@@ -188,8 +188,7 @@ class Sessioni:
     def crea(self, prova_id: str, esercizio: str | None = None, da: str | None = None,
              origine: str | None = None, ripasso_di: dict | None = None, apri_sigillata: bool = False) -> dict:
         prova = self._prova(prova_id)
-        if prova_id in allenamento.SIGILLATE and not apri_sigillata \
-                and self.orologio().astimezone().date() < allenamento.APERTURA_SIGILLATE:
+        if not apri_sigillata and allenamento.sigillata(prova_id, self.orologio().astimezone().date()):
             raise Errore(409, "sigillata", "Questa prova è messa da parte per le ultime simulazioni: si apre il "
                          "2 gennaio. Aprirla ora la toglie dalle prove mai viste.")
         if ripasso_di is not None:
@@ -341,7 +340,13 @@ class Sessioni:
             copia = self.cartella(sid) / "consegna"
             if copia.exists():  # resto di un voto interrotto
                 shutil.rmtree(copia)
-            esito = runner.valuta(self._prova(r["prova_id"]), self.codice(sid), cartella=copia, solo=r["esercizio"])
+            prova, codice = self._prova(r["prova_id"]), self.codice(sid)
+            senza_dati = not r["esercizio"] and not runner.dati_compilati(codice)
+            if senza_dati:  # grade.py darebbe zero: si valuta con dati fittizi, per non perdere il lavoro
+                codice += '\nnome = name = "Mario"\ncognome = surname = "Rossi"\nmatricola = student_id = "1234567"\n'
+            esito = runner.valuta(prova, codice, cartella=copia, solo=r["esercizio"])
+            if senza_dati:
+                esito.update(dati_mancanti=True, totale_con_dati=esito["totale"], totale=0, superato=False)
             self._q("UPDATE sessione SET esito = ? WHERE id = ?",
                     json.dumps({**esito, "versione": r["versione"]}), sid)
 
@@ -454,10 +459,13 @@ class Sessioni:
         test = [t for t in esito["test"] if t["esercizio"] == es]
         nome = re.search(r"def\s+(\w+)", voce.get("firma") or "")
         funzione = confronto._definizione(s["codice"], nome[1] if nome else es)[0]
-        falliti = [t["nome"] for t in test if t["stato"] != "ok" and t["nome"] in voce["test"]][:3]
+        primi = lambda ok: [self.confronto(s["id"], t["nome"]) for t in
+                            [t for t in test if (t["stato"] == "ok") == ok and t["nome"] in voce["test"]][:3]]
+        tempo = 0 if s["esercizio"] else 1 if s["scaduta"] else s["trascorso_s"] / (s["durata_s"] or 1)
         classe, certa, perche = allenamento.classifica(
             esito["errore"], esito["tipo"], test, not (funzione and confronto._vuota(funzione)),
-            es in esito["non_ricorsivi"], lambda: [self.confronto(s["id"], t) for t in falliti])
+            es in esito["non_ricorsivi"], lambda: primi(False), lambda: primi(True),
+            bool(funzione) and allenamento.solo_costante(funzione), tempo)
         self._q("INSERT OR IGNORE INTO errore VALUES (?, ?, ?, ?, ?, NULL, ?)",
                 s["id"], es, classe, int(certa), perche, _iso(self.orologio()))
 

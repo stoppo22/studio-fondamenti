@@ -1,0 +1,12 @@
+{
+ "func2": {
+  "domanda": "Con (1, 10), (2, 3) e (5, 6), dove finisce il blocco unito? E (1, 3) con (3, 5) si fondono?",
+  "idea": "Se ordini per inizio, ogni intervallo può toccare soltanto l'ultimo blocco che hai costruito. La fine del blocco è la più lontana vista, non quella dell'ultimo arrivato.",
+  "schema": [
+   "Ordina una copia, lasciando intatta la lista ricevuta.",
+   "Se l'inizio nuovo non supera la fine dell'ultimo blocco, allunga quel blocco quanto serve.",
+   "Altrimenti apri un blocco nuovo.",
+   "Restituisci i blocchi come tuple; la lista vuota deve dare lista vuota."
+  ]
+ }
+}

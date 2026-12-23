@@ -1,0 +1,13 @@
+{
+ "func4": {
+  "domanda": "Se chiedi le colonne in ordine diverso dall'intestazione, quale ordine vince? E 'Mela' corrisponde a 'mela'?",
+  "idea": "Dall'intestazione ricavi a quale posizione sta ogni nome. Con quelle posizioni filtri i record e ricomponi sia l'intestazione sia le righe scelte nello stesso modo.",
+  "schema": [
+   "Leggi le righe senza il carattere di a capo e dividile sul punto e virgola.",
+   "Trova la posizione di ogni nome chiesto, seguendo l'elenco colonne anche se ripete.",
+   "Trova la posizione della colonna chiave e tieni i record con valore identico, senza ripulirlo.",
+   "Scrivi la nuova intestazione e poi le righe scelte, ognuna con l'a capo.",
+   "Il numero da restituire non comprende l'intestazione."
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "Il percorso più lungo deve per forza partire dalla radice? Disegna un albero in cui le mosse alternate cominciano due livelli più in basso.",
+  "idea": "Da un nodo, la discesa che comincia a sinistra vale un passo più quella che dal figlio sinistro comincia a destra, e in modo speculare dall'altra parte. Intanto tieni il primato trovato ovunque nel sottoalbero, anche se non passa dal nodo in cima.",
+  "schema": [
+   "Fai restituire a ogni chiamata tre lunghezze: partendo a sinistra, partendo a destra e la migliore di tutto il sottoalbero.",
+   "Per un sottoalbero vuoto scegli valori tali che una foglia risulti lunga zero in entrambe le direzioni.",
+   "La partenza a sinistra usa solo la partenza a destra del figlio sinistro, non la sua migliore.",
+   "La migliore del nodo è il massimo fra le sue due partenze e le migliori dei due figli.",
+   "Si contano le mosse e non i nodi, e la funzione chiesta restituisce soltanto la terza lunghezza."
+  ]
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "Un figlio negativo che ha sotto di sé due nodi grandi si stacca oppure no? E quando cade un sottoalbero intero, quanti nodi vanno nel conto?",
+  "idea": "Il padre può decidere solo se conosce la somma di ciascun figlio, quindi i conti salgono dal basso. Oltre alla somma ti serve sapere quanti nodi ha il sottoalbero, perché se lo stacchi li perdi tutti insieme.",
+  "schema": [
+   "Un sottoalbero vuoto ha somma zero, nessun nodo e nessuna perdita.",
+   "Per ogni figlio fatti restituire somma, numero di nodi e nodi già staccati più in basso.",
+   "Somma e numero di nodi di chi sta sopra includono anche ciò che stai per togliere.",
+   "Se la somma del figlio è sotto zero, scollegalo e conta tutti i suoi nodi, altrimenti tieni le perdite che ti ha riferito.",
+   "La radice non ha un padre che la stacchi: alla fine restituisci solo il totale dei nodi persi, zero compreso."
+  ]
+ }
+}

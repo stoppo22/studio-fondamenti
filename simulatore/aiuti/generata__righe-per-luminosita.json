@@ -1,0 +1,13 @@
+{
+ "func5": {
+  "domanda": "Dopo il riordino, i pixel neri dove si trovano? Due colori diversi con la stessa luminosità, in che ordine vanno?",
+  "idea": "In ogni riga separa dove stanno i pixel colorati da quali colori ci sono. Ordini i colori e li rimetti, uno alla volta, nelle stesse posizioni di prima.",
+  "schema": [
+   "Per ogni riga segna le colonne in cui il pixel non è nero.",
+   "Prendi i colori di quelle colonne e ordinali per somma delle tre componenti, poi per tupla.",
+   "Riassegnali da sinistra a destra alle colonne segnate.",
+   "Conta una posizione solo se il colore nuovo è diverso da quello che c'era.",
+   "Salva l'immagine e restituisci il totale di tutte le righe."
+  ]
+ }
+}

@@ -2,10 +2,11 @@ import ast
 import json
 import re
 
-from simulatore import percorsi
+from simulatore import catalogo, percorsi
 
 AIUTI = percorsi.RADICE / "simulatore" / "aiuti"
-CATALOGO = json.loads((percorsi.RADICE / "dati" / "catalogo.json").read_text(encoding="utf-8"))
+VARIANTI = catalogo.varianti()
+CATALOGO = {**json.loads((percorsi.RADICE / "dati" / "catalogo.json").read_text(encoding="utf-8")), **VARIANTI}
 ESAMI = percorsi.RADICE / "materiale" / "PythonExercises" / "Esami"
 
 SEGNI = re.compile(
@@ -19,7 +20,7 @@ figure insieme lista lunghezza larghezza livello massimo matrice minimo nero nom
 posizione profondita punti punteggio resto riga righe risultato segno somma sinistra destra termine testo tipo totale
 valore valori valide visti giuste foglie scambi stringa operatore destro file errore albero vocali percorso percorsi
 segmenti comando carta carte stack risposta aperte col prima quanto quanti tutti elemento nuova iniziali consonanti
-raccogli lunghezze cifre lettere iniziale criterio terna""".split())
+raccogli lunghezze cifre lettere iniziale criterio terna posizioni presenti arrivo figlio voti oltre mosse tetto""".split())
 
 
 def carica():
@@ -32,7 +33,8 @@ def parole(testo):
 
 def identificatori(prova_id):
     nomi = set()
-    for f in (ESAMI / prova_id.replace("__", "/")).glob("program*.py"):
+    cartella = percorsi.VARIANTI / prova_id.removeprefix(percorsi.GENERATA) if prova_id in VARIANTI else ESAMI / prova_id.replace("__", "/")
+    for f in [*cartella.glob("program*.py"), *cartella.glob("sbagliate/*.py")]:
         try:
             albero = ast.parse(f.read_text(encoding="utf-8"))
         except (SyntaxError, UnicodeDecodeError):
@@ -51,6 +53,11 @@ def test_prove_formato_attuale_presenti():
     attese = {p for p, v in CATALOGO.items() if (v["formato_attuale"] or v["anno"] == "2025-2026") and v["stato"] == "verificata"}
     assert len(attese) == 29
     assert not attese - set(carica())
+
+
+def test_varianti_verificate_presenti():
+    assert VARIANTI
+    assert not set(VARIANTI) - set(carica())
 
 
 def test_livelli_e_lunghezze():

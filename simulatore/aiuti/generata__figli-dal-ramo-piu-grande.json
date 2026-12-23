@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "La grandezza di un figlio è il numero dei suoi figli diretti o di tutto ciò che ha sotto? E due figli con pari grandezza e pari valore, in che ordine restano?",
+  "idea": "Ogni chiamata riordina il proprio sottoalbero e intanto restituisce quanti nodi contiene: il padre riceve così il criterio per ordinare senza ricontare. La grandezza va in ordine decrescente e il valore in ordine crescente.",
+  "schema": [
+   "Chiama la funzione su ogni figlio e tieni accanto a ciascuno il numero che restituisce.",
+   "Ordina le coppie per numero dal più alto e, a parità, per valore del figlio dal più basso.",
+   "Usa un ordinamento stabile come quello di sorted, e non confrontare mai direttamente due nodi.",
+   "Rimetti nel nodo la lista dei figli nel nuovo ordine.",
+   "Restituisci la somma delle grandezze dei figli più uno per il nodo stesso, anche quando è una foglia."
+  ]
+ }
+}

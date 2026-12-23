@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "Che cosa deve uscire per una griglia di una sola casella libera, e che cosa se quella casella è un muro? Le due risposte non sono uguali.",
+  "idea": "Da una casella le strade sono quelle che partono dal vicino in basso precedute da B, più quelle del vicino a destra precedute da D. Un vicolo cieco restituisce nessuna strada, l'arrivo ne restituisce una vuota.",
+  "schema": [
+   "Fai ricevere alla funzione ricorsiva la griglia e la posizione attuale.",
+   "Fuori dalla griglia o su un muro restituisci una lista vuota: questo controllo viene prima di quello sull'arrivo.",
+   "Sull'ultima casella, riga e colonna insieme, restituisci la lista che contiene la sola stringa vuota.",
+   "Altrimenti metti la lettera della mossa davanti a ogni strada tornata da sotto e da destra.",
+   "Consegna le stringhe in ordine alfabetico."
+  ]
+ }
+}

@@ -93,7 +93,7 @@ def test_voto_interrotto_si_recupera(dati):
     s = Sessioni(Orologio())
     sid = s.crea(PROVA)["id"]
     s._chiudi(sid)  # server morto tra consegna e voto
-    assert Sessioni(Orologio()).ottieni(sid)["esito"]["tipo"] == "dati_mancanti"
+    assert Sessioni(Orologio()).ottieni(sid)["esito"]["dati_mancanti"] is True
 
 
 def test_modifica_dal_terminale_non_si_perde(dati):

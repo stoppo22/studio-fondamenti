@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "Se un figlio vale quanto il suo antenato più grande, è un record? E un nodo che supera il padre ma non il nonno?",
+  "idea": "Scendendo non ti servono tutti gli antenati: basta il valore più alto incontrato finora. Passalo ai figli come argomento e raccogli i record in un'unica lista condivisa.",
+  "schema": [
+   "Scrivi una funzione ricorsiva che riceve il sottoalbero, il tetto da superare e la lista da riempire.",
+   "All'inizio non c'è nessun tetto, così la radice entra anche quando è negativa.",
+   "Se il valore supera strettamente il tetto, aggiungilo e usalo come nuovo tetto per chi sta sotto.",
+   "Prosegui prima a sinistra e poi a destra con il tetto aggiornato.",
+   "La lista segue l'ordine di visita, quindi non riordinarla e non togliere i valori ripetuti."
+  ]
+ }
+}

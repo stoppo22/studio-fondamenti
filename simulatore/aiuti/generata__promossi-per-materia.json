@@ -1,0 +1,12 @@
+{
+ "func4": {
+  "domanda": "Un 18 conta? Una materia in cui tutti hanno meno di 18 deve comparire con una lista vuota?",
+  "idea": "Il dizionario di partenza è organizzato per studente e quello richiesto per materia: devi rovesciarlo. Conserva per ogni promosso anche il voto finché non hai ordinato.",
+  "schema": [
+   "Scorri gli studenti e, per ciascuno, le sue materie con i voti.",
+   "Solo quando il voto basta, crea la materia se manca e aggiungi la coppia voto e nome.",
+   "Ordina ogni elenco per voto dal più alto e a parità per nome; cambiare segno al voto permette un solo ordinamento.",
+   "Nel risultato lascia soltanto i nomi."
+  ]
+ }
+}

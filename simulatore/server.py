@@ -93,10 +93,10 @@ async def _corpo(request: Request, **campi) -> dict:
     return corpo
 
 
-def _etichettata(prova, etichette):
+def _etichettata(prova, etichette, giorno):
     """La prova con `sigillata` e, per esercizio, `breve` e `tipo` (null se manca l'etichetta)."""
     di = etichette.get(prova["id"], {})
-    return {**prova, "sigillata": prova["id"] in allenamento.SIGILLATE,
+    return {**prova, "sigillata": allenamento.sigillata(prova["id"], giorno),
             "esercizi": [{**e, **{k: di.get(e["id"], {}).get(k) for k in ("breve", "tipo")}} for e in prova["esercizi"]]}
 
 
@@ -122,13 +122,14 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
 
     def prove(_):
         etichette = catalogo.etichette()
-        return [_senza_testo(_etichettata(p, etichette)) for p in catalogo.carica().values()]
+        giorno = s.orologio().astimezone().date()
+        return [_senza_testo(_etichettata(p, etichette, giorno)) for p in catalogo.carica().values()]
 
     def prova(p):
         trovata = catalogo.carica().get(p["id"])
         if not trovata:
             raise Errore(404, "prova_sconosciuta", "Questa prova non esiste.")
-        return _etichettata(trovata, catalogo.etichette())
+        return _etichettata(trovata, catalogo.etichette(), s.orologio().astimezone().date())
 
     async def classifica(r):
         corpo = await _corpo(r, classe=str)

@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "Quale carattere può stare al primo posto del risultato? Conta poi quanti intrecci diversi nascono da 'a' e 'a'.",
+  "idea": "Il primo carattere è per forza l'inizio di una delle due stringhe. Scelto quello, resta lo stesso problema con una stringa accorciata di uno. Le due scelte possono produrre risultati uguali.",
+  "schema": [
+   "Se una stringa è vuota, l'unico intreccio è quello che rimane dell'altra.",
+   "Prendi il primo carattere di a e mettilo davanti a ogni intreccio del suo resto con b intera.",
+   "Fai lo stesso cominciando da b, lasciando a intera.",
+   "Unisci i due gruppi in un insieme e consegna una lista ordinata.",
+   "Ogni chiamata deve ritornare il proprio gruppo intero: con yield il grader non riconosce la ricorsione."
+  ]
+ }
+}

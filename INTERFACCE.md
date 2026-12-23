@@ -344,6 +344,7 @@ Previsione = { stato: "nessun_dato" | "pochi_dati" | "ok", voto, basso, alto: fl
   `volte` = esercizi di quel tipo già fatti o già in lista oggi + metà di quelli dei 3 giorni prima. Si sceglie il bisogno più alto, si aggiorna, si ripete; uno su due è un tipo mai provato, finché ce
   ne sono. Al massimo 2 esercizi dello stesso tipo al giorno, ripassi esclusi. Con meno del 15% di punti persi la frase non parla di punti persi: "Mantieni alberi binari".
 - **Ripassi**: al massimo 4 al giorno e 80 minuti, così resta spazio per il nuovo. Ordine: punti dell'esercizio * (1 + giorni di ritardo, al massimo 3) / minuti.
+  Una catena mai riproposta e in ritardo di 3 giorni passa davanti a tutte.
   Se si sbaglia la variante, il giorno dopo torna la variante sbagliata, non l'originale; la catena resta una. Dopo 2 errori di fila sullo stesso esercizio torna dopo 2 giorni con la frase
   "Sbagliato 2 volte: riguarda la soluzione, poi rifallo". Sbagliato il 9: torna il 10. Sbagliato dal 10 in poi: la catena si chiude.
 - **Causa dell'errore**, nell'ordine:

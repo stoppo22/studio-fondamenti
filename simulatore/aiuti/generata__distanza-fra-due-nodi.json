@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "Nell'esempio, fra 4 e 14 il cammino passa dalla radice, ma fra 4 e 1 no. Dove si inverte la marcia, e che cosa rispondi se cerchi due volte un valore che manca?",
+  "idea": "Ricava per ciascun valore la strada che scende dalla radice fino a lui. Le due strade hanno un tratto iniziale in comune che non va percorso: contano solo i pezzi che restano dopo il punto in cui si separano.",
+  "schema": [
+   "Con una funzione ricorsiva costruisci la lista dei valori dalla radice al valore cercato, o segnala che non c'è.",
+   "Fallo per a e per b: se una delle due strade manca, la risposta è meno uno.",
+   "Conta quanti valori iniziali le due strade hanno identici.",
+   "La distanza in rami è quanto avanza della prima strada più quanto avanza della seconda, dopo la parte comune.",
+   "Controlla che con a uguale a b venga zero senza un caso scritto apposta."
+  ]
+ }
+}

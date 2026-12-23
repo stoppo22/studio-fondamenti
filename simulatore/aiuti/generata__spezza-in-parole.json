@@ -1,0 +1,14 @@
+{
+ "ex1": {
+  "domanda": "Se il primo pezzo che riconosci porta in un vicolo cieco, che cosa fai? E in che cosa differiscono una frase vuota e nessuna frase?",
+  "idea": "Prova come prima parola ogni inizio della stringa che sta nell'insieme e chiedi alla ricorsione tutte le letture di ciò che rimane. Un resto che non si può leggere restituisce zero frasi, quindi quell'inizio sparisce da solo.",
+  "schema": [
+   "Se la stringa è vuota esiste una lettura sola, senza parole.",
+   "Scorri tutte le lunghezze possibili del primo pezzo, compresa la stringa intera.",
+   "Quando il pezzo è una parola, uniscilo davanti a ogni lettura del resto, lasciando l'insieme completo.",
+   "Attacca gli spazi solo fra una parola e l'altra, mai in fondo.",
+   "Ordina le frasi finite come stringhe.",
+   "Fai ritornare a ogni chiamata la sua lista completa, perché un generatore non passa il controllo del grader."
+  ]
+ }
+}

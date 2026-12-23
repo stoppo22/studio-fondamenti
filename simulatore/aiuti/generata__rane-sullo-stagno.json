@@ -1,0 +1,15 @@
+{
+ "ex1": {
+  "domanda": "Con 'RR.T', chi si può muovere all'inizio e dove porta ciascuna scelta? Una posizione può essere finale anche se non tutti gli animali sono arrivati in fondo?",
+  "idea": "Separa due compiti: elencare le posizioni raggiungibili con una mossa sola, e seguire ognuna fino in fondo. Una posizione senza mosse è il caso base. Strade diverse arrivano spesso allo stesso punto, quindi raccogli i risultati in un insieme.",
+  "schema": [
+   "Per ogni animale stabilisci il verso: la rana guarda a destra, il rospo a sinistra.",
+   "Se il posto subito davanti è libero, quella è la mossa; se c'è l'altra specie e oltre è libero, salta.",
+   "Controlla di restare dentro la stringa, perché un indice negativo ripartirebbe dal fondo senza dare errore.",
+   "Costruisci ogni nuova posizione come stringa nuova, senza toccare quella di partenza.",
+   "Senza mosse restituisci la posizione stessa, altrimenti unisci ciò che trovano le chiamate su tutte le mosse.",
+   "In uscita serve una lista ordinata.",
+   "Niente yield né cache automatiche sulle funzioni: ogni chiamata restituisce direttamente ciò che ha trovato."
+  ]
+ }
+}

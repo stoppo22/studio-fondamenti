@@ -1,0 +1,13 @@
+{
+ "func2": {
+  "domanda": "Chi riceve dei soldi può spenderli in un bonifico successivo? Si può versare a sé stessi avendo il saldo esatto?",
+  "idea": "Simula i bonifici uno dopo l'altro direttamente sul dizionario, così ogni controllo vede i saldi aggiornati. Di quelli rifiutati ti serve solo la posizione.",
+  "schema": [
+   "Scorri la lista tenendo il numero di posizione a partire da zero.",
+   "Accetta se il mittente esiste e ha almeno l'importo.",
+   "Togli dal mittente prima di accreditare il destinatario, creandolo se manca.",
+   "Negli altri casi annota la posizione senza toccare i saldi.",
+   "Restituisci le posizioni annotate: la modifica del dizionario resta a chi ti ha chiamato."
+  ]
+ }
+}

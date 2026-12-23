@@ -1,0 +1,13 @@
+{
+ "func4": {
+  "domanda": "Che cosa succede a una persona che esce due volte di seguito, o che entra due volte? Chi accumula zero minuti compare nel riepilogo?",
+  "idea": "Ti bastano due dizionari mentre leggi una volta il registro: chi è dentro con il suo orario di ingresso, e quanto ha totalizzato ciascuno. Converti subito ogni orario in minuti dalla mezzanotte.",
+  "schema": [
+   "Dividi ogni riga sulle virgole dopo aver tolto l'a capo.",
+   "A un ingresso memorizza l'orario, anche se ce n'era già uno in attesa.",
+   "A un'uscita, solo se quella persona risulta dentro, aggiungi la differenza e toglila dai presenti.",
+   "Tieni chi ha un totale positivo e ordina per minuti dal più alto, poi per nome.",
+   "Scrivi una riga per persona, ciascuna chiusa dall'a capo, e restituisci quante sono."
+  ]
+ }
+}

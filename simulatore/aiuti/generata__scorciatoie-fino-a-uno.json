@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "Partendo da 2, quante sequenze diverse esistono? E da 3, dove puoi andare con un solo passo?",
+  "idea": "Le sequenze di un numero sono il numero stesso messo davanti a tutte le sequenze di ciascun numero raggiungibile. Se raccogli i numeri raggiungibili senza ripetizioni, i doppioni non nascono proprio.",
+  "schema": [
+   "Con 1 restituisci una sola sequenza fatta solo di 1.",
+   "Raccogli in un insieme i numeri a un passo: quello precedente, la metà se è pari, il terzo se è multiplo di tre.",
+   "Per ognuno chiedi le sue sequenze e metti il numero di partenza in testa a ciascuna.",
+   "Ordina alla fine prima per lunghezza e poi per contenuto: l'ordine normale fra liste da solo non basta.",
+   "Il grader vuole vedere la ricorsione: non affidare la memoria dei risultati a un decoratore che conserva le risposte al posto tuo."
+  ]
+ }
+}

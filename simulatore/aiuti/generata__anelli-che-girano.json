@@ -1,0 +1,13 @@
+{
+ "func4": {
+  "domanda": "Di quante posizioni si sposta davvero un anello di dieci elementi se k vale 23? Quale elemento finisce nell'angolo in alto a sinistra dopo un passo?",
+  "idea": "Trasforma ogni anello in un elenco di coordinate percorse in senso orario. Su quell'elenco la rotazione è quella di una lista, e poi ricopi i valori nelle stesse caselle.",
+  "schema": [
+   "Il numero di anelli è la metà del lato più corto.",
+   "Per ogni anello elenca i quattro lati senza ripetere gli angoli.",
+   "Leggi tutti i valori dell'anello prima di scriverne uno.",
+   "Ogni casella riceve il valore che stava k posizioni indietro, contando in modo circolare sulla lunghezza di quell'anello.",
+   "Cambia la matrice ricevuta e restituisci il numero di anelli."
+  ]
+ }
+}

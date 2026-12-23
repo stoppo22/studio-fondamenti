@@ -1,0 +1,13 @@
+{
+ "ex1": {
+  "domanda": "Dopo che un nodo ha assorbito il suo unico figlio, quanti figli si ritrova? Prova con una catena di quattro nodi in fila.",
+  "idea": "Sistema prima il nodo in cima finché continua ad avere un figlio solo, poi occupati dei figli che gli sono rimasti. Ogni chiamata riporta quanti nodi ha cancellato nel suo pezzo di albero.",
+  "schema": [
+   "Ripeti finché il nodo ha esattamente un figlio: somma il valore del figlio e prendi i suoi figli al posto del tuo.",
+   "Ogni assorbimento aumenta di uno il conto degli eliminati.",
+   "Quando il nodo ha zero figli o almeno due, chiama la funzione su ciascuno di loro.",
+   "Aggiungi al tuo conto quello che ogni chiamata restituisce e riportalo.",
+   "L'albero va cambiato sul posto: creare una copia corretta lascerebbe intatto quello ricevuto."
+  ]
+ }
+}
