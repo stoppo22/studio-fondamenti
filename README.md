@@ -33,7 +33,7 @@ uv tool install https://github.com/stoppo22/studio-fondamenti/archive/main.zip
 simulatore
 ```
 
-La prima volta scarica le prove d'esame e le controlla: aspetta un minuto o due, poi si apre da solo nel browser. **Le volte dopo basta il comando `simulatore`.** Per chiuderlo premi `Ctrl+C` nel terminale.
+La prima volta scarica le prove d'esame e le controlla: aspetta un minuto o due (di più se il computer è lento), poi si apre da solo nel browser. **Le volte dopo basta il comando `simulatore`.** Per chiuderlo premi `Ctrl+C` nel terminale.
 
 <details>
 <summary>Qualcosa non va?</summary>

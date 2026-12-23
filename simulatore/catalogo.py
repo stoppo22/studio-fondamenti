@@ -4,6 +4,7 @@ import ast
 import hashlib
 import inspect
 import json
+import os
 import re
 import shutil
 import sys
@@ -20,7 +21,8 @@ CARTELLE_DA_CREARE = {
     "2024-2025__2025-07-21": ["ex2_test_data/output_images"],
     "2021-2022__Esame-6__examPY": ["test"],
 }
-PARALLELI = 6
+PARALLELI = min(6, os.cpu_count() or 1)
+ATTESA_SOLUZIONE = 300  # le soluzioni ufficiali finiscono sempre: qui conta solo non perdere prove su un computer lento
 FORMATO_ATTUALE = ["func1", "func2", "func3", "func4", "func5", "ex1", "ex2"]
 DEF_ESERCIZIO = re.compile(r"^def[ \t]+((?:func|ex|es)\d+)\b", re.M)
 VARIABILI = re.compile(r"(?m)^(nome|cognome|matricola|name|surname|student_id)[ \t]*=[^\r\n]*")
@@ -216,7 +218,7 @@ def _base(cartella) -> dict:
 
 def _prova_soluzione(prova, file):
     try:
-        return runner.valuta({**prova, "debug_acceso": False}, con_dati_fittizi(_leggi(file)), attesa=60)
+        return runner.valuta({**prova, "debug_acceso": False}, con_dati_fittizi(_leggi(file)), attesa=ATTESA_SOLUZIONE)
     except runner.SandboxAssente:
         raise
     except Exception as e:  # mai il messaggio: può contenere codice della soluzione
@@ -385,7 +387,7 @@ def prepara():
     """Tutto ciò che serve prima di aprire l'app."""
     if not (percorsi.DATI / "catalogo.json").is_file():
         scarica()
-        print("Controllo le prove (circa un minuto, solo la prima volta)...", flush=True)
+        print("Controllo le prove (uno o due minuti, solo la prima volta)...", flush=True)
         importa()
 
 

@@ -28,7 +28,7 @@ def cat():
     inizio = time.monotonic()
     c = catalogo.importa()
     durata = time.monotonic() - inizio
-    assert durata < (60 if runner.MAC else 240), f"import in {durata:.0f} s"
+    assert durata < 60 or not runner.MAC, f"import in {durata:.0f} s"
     print(f"\nimport: {durata:.1f} s")
     return c
 
