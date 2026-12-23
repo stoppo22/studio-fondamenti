@@ -3,7 +3,7 @@ import socket
 import subprocess
 import time
 
-from conftest import PROVA
+from conftest import PROVA, non_windows, solo_mac
 from simulatore import catalogo, percorsi, runner
 
 
@@ -32,16 +32,17 @@ def test_soluzione_piena(cat, soluzione):
 
 def test_ciclo_infinito(cat, soluzione, monkeypatch):
     avviati, uccidi = [], runner._uccidi_gruppo  # solo i propri: altri test possono girare in parallelo
-    monkeypatch.setattr(runner, "_uccidi_gruppo", lambda pid: (avviati.append(pid), uccidi(pid)))
+    monkeypatch.setattr(runner, "_uccidi_gruppo", lambda p: (avviati.append(p.pid), uccidi(p)))
     e = valuta(cat, soluzione() + "\ndef func1(moves):\n    while True:\n        pass\n", attesa=5)
     assert (e["tipo"], e["ricostruito"], e["totale"]) == ("timeout", True, 30)
     assert per_esercizio(e)["func1"] == 0
     assert {t["stato"] for t in e["test"] if t["esercizio"] == "func1"} == {"timeout"}
     assert len(avviati) > 1
     time.sleep(0.2)
-    assert not any(gruppo_vivo(pid) for pid in avviati)
+    assert runner.WINDOWS or not any(gruppo_vivo(pid) for pid in avviati)
 
 
+@non_windows
 def test_figlio_non_sopravvive(cat, soluzione):
     codice = soluzione() + ("\nimport subprocess\nsubprocess.Popen(['/bin/sleep', '471'])\n")
     assert valuta(cat, codice)["tipo"] == "ok"
@@ -96,12 +97,14 @@ def prova_a(cat, istruzione):
     return "ESITO-BLOCCATO" in out
 
 
+@solo_mac
 def test_rete_negata(cat):
     with socket.create_server(("127.0.0.1", 0)) as s:
         porta = s.getsockname()[1]
         assert prova_a(cat, f"import socket; socket.create_connection(('127.0.0.1', {porta}), timeout=2)")
 
 
+@solo_mac
 def test_scrittura_fuori_cartella(cat, tmp_path):
     fuori = tmp_path / "fuori.txt"
     assert prova_a(cat, f"open({str(fuori)!r}, 'w').write('x')")
@@ -109,6 +112,7 @@ def test_scrittura_fuori_cartella(cat, tmp_path):
     assert not prova_a(cat, "open('dentro.txt', 'w').write('x')")
 
 
+@solo_mac
 def test_lettura_materiale_e_dati_negata(cat):
     soluzione = catalogo.soluzioni(percorsi.sorgente(PROVA))[0]
     assert prova_a(cat, f"open({str(soluzione)!r}).read()")
@@ -116,6 +120,7 @@ def test_lettura_materiale_e_dati_negata(cat):
     assert prova_a(cat, f"import os; os.listdir({str(percorsi.MATERIALE)!r})")
 
 
+@solo_mac
 def test_non_si_uccide_il_server(cat):
     assert prova_a(cat, f"import os; os.kill({os.getpid()}, 0)")
 
@@ -127,6 +132,7 @@ def test_voto_severo(cat, soluzione):
     assert sum(x["punti_severi"] for x in e["esercizi"]) == 28
 
 
+@solo_mac
 def test_senza_sandbox_non_esegue(cat, monkeypatch):
     monkeypatch.setattr(runner, "_sandbox_funziona", lambda: False)
     try:

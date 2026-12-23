@@ -2,9 +2,10 @@ import os
 from pathlib import Path
 
 RADICE = Path(__file__).resolve().parent.parent
-MATERIALE = RADICE / "materiale"
+DA_GIT = (RADICE / "pyproject.toml").is_file()  # il progetto da git; altrimenti è installato con uv
+DATI = Path(os.environ.get("SIMULATORE_DATI") or (RADICE / "dati" if DA_GIT else Path.home() / "SimulatoreFondamenti")).resolve()
+MATERIALE = RADICE / "materiale" if DA_GIT else DATI / "materiale"
 ESAMI = MATERIALE / "PythonExercises" / "Esami"
-DATI = Path(os.environ.get("SIMULATORE_DATI") or RADICE / "dati").resolve()
 COMPAT = RADICE / "simulatore" / "compat"
 ETICHETTE = RADICE / "simulatore" / "etichette.json"
 VARIANTI = RADICE / "simulatore" / "varianti"

@@ -5,6 +5,7 @@ import Codice from './Codice'
 import { numero } from './logica/formato'
 import { cambiate, chiamate, nascita, partenza, RIENTRO_MASSIMO, stessoLivello, visibili } from './logica/passi'
 import { useRichiesta } from './richiesta'
+import { tasti } from './logica/tasti'
 
 const ALTA = 22
 const migliaia = (n: number) => n.toLocaleString('it-IT', { useGrouping: 'always' })
@@ -101,10 +102,10 @@ function Traccia_({ t, codice }: { t: Traccia; codice: string }) {
           onChange={(e) => va(Number(e.target.value))} />
         <b>Passo {migliaia(i + 1)} di {migliaia(ultimo + 1)}</b>
         <button onClick={() => va(0)} disabled={i === 0} title="Home">Inizio</button>
-        <button onClick={() => va(i - 1)} disabled={i === 0} title="← (⇧← stesso livello)">Indietro</button>
-        <button onClick={() => va(i + 1)} disabled={i === ultimo} title="→ (⇧→ stesso livello)">Avanti</button>
+        <button onClick={() => va(i - 1)} disabled={i === 0} title={tasti('← (⇧← stesso livello)')}>Indietro</button>
+        <button onClick={() => va(i + 1)} disabled={i === ultimo} title={tasti('→ (⇧→ stesso livello)')}>Avanti</button>
         <button onClick={() => va(ultimo)} disabled={i === ultimo} title="End">Fine</button>
-        <span className="tenue">{numero(t.frame.length)} {t.frame.length === 1 ? 'chiamata' : 'chiamate'}. ⇧← ⇧→ restano allo stesso livello.</span>
+        <span className="tenue">{numero(t.frame.length)} {t.frame.length === 1 ? 'chiamata' : 'chiamate'}. {tasti('⇧← ⇧→')} restano allo stesso livello.</span>
       </div>
     </div>
   )

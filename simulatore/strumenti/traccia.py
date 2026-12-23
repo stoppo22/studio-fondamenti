@@ -27,6 +27,13 @@ stampato = []
 lunghezza = [0]
 
 
+def sveglia(secondi, azione=None):
+    if hasattr(signal, "SIGALRM"):  # su Windows non c'è: lì il tempo lo controlla solo Traccia.passo
+        if azione:
+            signal.signal(signal.SIGALRM, azione)
+        signal.setitimer(signal.ITIMER_REAL, secondi)
+
+
 def scrivi(nome, dati):
     tmp = os.path.join(SIM, nome + ".tmp")
     with io.open(tmp, "w", encoding="utf-8", errors="replace") as f:
@@ -315,7 +322,7 @@ def elenco_file():
         sotto[:] = [s for s in sotto if s not in (".sim", "__pycache__")]
         for n in nomi:
             p = os.path.join(cartella, n)
-            rel = os.path.relpath(p, QUI)
+            rel = os.path.relpath(p, QUI).replace(os.sep, "/")
             if rel in ("program.py", "grade.csv", "_sim_strumento.py", ".sim-righe") or n.endswith(".pyc"):
                 continue
             with contextlib.suppress(OSError):
@@ -388,7 +395,7 @@ class Traccia:
 
     def stop(self, fine):
         sys.settrace(None)
-        signal.alarm(0)
+        sveglia(0)
         with contextlib.suppress(Exception):
             scrivi("passi.json", self.dati(fine))
         os._exit(0)
@@ -516,8 +523,7 @@ def _segui(nome, controllo, f, args, kwargs):
             t.radice = a
             break
     sys.setrecursionlimit(limite + 200)  # spazio per le funzioni del tracciamento
-    signal.signal(signal.SIGALRM, lambda *_: t.stop("tempo"))
-    signal.setitimer(signal.ITIMER_REAL, MAX_SECONDI)
+    sveglia(MAX_SECONDI, lambda *_: t.stop("tempo"))
     try:
         with cattura():
             sys.settrace(t.globale)
@@ -531,7 +537,7 @@ def _segui(nome, controllo, f, args, kwargs):
         t.fine = "eccezione"
         raise
     finally:
-        signal.setitimer(signal.ITIMER_REAL, 0)
+        sveglia(0)
         sys.setrecursionlimit(limite)
         with contextlib.suppress(Exception):
             scrivi("passi.json", t.dati(t.fine or "eccezione"))

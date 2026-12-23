@@ -2,14 +2,15 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import time
 
 import pytest
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from conftest import PROVA
-from simulatore import catalogo, percorsi
+from conftest import PROVA, non_windows
+from simulatore import catalogo, percorsi, runner
 from simulatore.server import crea_app
 from test_catalogo import _righe, _stringhe, frammenti_soluzione
 
@@ -68,6 +69,7 @@ def test_api_e_nessuno_spoiler(ambiente, cat):
     assert not len(tutte & _righe(_stringhe(risposte))), "righe di soluzione nelle risposte API"
 
 
+@non_windows
 def test_file_non_esce_da_lavoro(ambiente):
     c = ambiente
     sid = c.post("/api/sessioni", json={"prova_id": PROVA}).json()["id"]
@@ -102,6 +104,7 @@ def vivo(pid):
         return False
 
 
+@non_windows
 def test_terminale(ambiente, soluzione):
     c = ambiente
     sid = c.post("/api/sessioni", json={"prova_id": PROVA}).json()["id"]
@@ -119,7 +122,7 @@ def test_terminale(ambiente, soluzione):
         invia("stty size; echo DIM-$((1+1))\n")
         assert "30 123" in leggi_fino(ws, r"DIM-2")
         invia(f"cat '{segreto}' >/dev/null && echo LETTO-$((1+1)) || echo NEGATO-$((1+1))\n")
-        assert "NEGATO-2" in leggi_fino(ws, r"(NEGATO|LETTO)-2")
+        assert ("NEGATO-2" if runner.MAC else "LETTO-2") in leggi_fino(ws, r"(NEGATO|LETTO)-2")
         invia("sleep 472 & echo PID $$ $! FINE\n")
         pids = [int(x) for x in re.search(r"PID (\d+) (\d+) FINE", leggi_fino(ws, r"PID \d+ \d+ FINE")).groups()]
         assert all(map(vivo, pids))
@@ -128,3 +131,23 @@ def test_terminale(ambiente, soluzione):
             break
         time.sleep(0.1)
     assert not any(map(vivo, pids))
+
+
+@pytest.mark.skipif(not runner.WINDOWS, reason="PowerShell")
+def test_terminale_windows(ambiente, soluzione):
+    c = ambiente
+    sid = c.post("/api/sessioni", json={"prova_id": PROVA}).json()["id"]
+    c.put(f"/api/sessioni/{sid}/codice", json={"codice": soluzione(), "versione": 0})
+    with c.websocket_connect(f"ws://127.0.0.1:{PORTA}/api/sessioni/{sid}/terminale",
+                             headers={"cookie": f"sim_token={c.cookies['sim_token']}", "origin": BASE}) as ws:
+        invia = lambda d: ws.send_text(json.dumps({"t": "i", "d": d}))
+        ws.send_text(json.dumps({"t": "r", "c": 123, "r": 30}))
+        invia('python grade.py; python -V; echo "FINE-$(1+1)"\r')
+        out = leggi_fino(ws, r"FINE-2")
+        assert "Python 3.13" in out and re.search(r"Total score:.*32", out), out[-1500:]
+        invia('echo "DIM-$($Host.UI.RawUI.WindowSize.Width)-FINE"\r')
+        assert "DIM-123-FINE" in leggi_fino(ws, r"DIM-\d+-FINE")
+        invia('echo "PID $PID FINE"\r')
+        pid = re.search(r"PID (\d+) FINE", leggi_fino(ws, r"PID \d+ FINE"))[1]
+    time.sleep(1)
+    assert pid not in subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout

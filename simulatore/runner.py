@@ -22,6 +22,7 @@ from . import allenamento, percorsi
 # Gli avvisi su codice compilato qui potrebbero stampare a video righe di una soluzione.
 warnings.filterwarnings("ignore", category=SyntaxWarning)
 
+MAC, WINDOWS = sys.platform == "darwin", os.name == "nt"
 SANDBOX = "/usr/bin/sandbox-exec"
 PYTHON = os.path.realpath(sys._base_executable)  # il 3.13 di base, non il venv
 LIMITE_OUTPUT = 200_000
@@ -53,6 +54,9 @@ def _sandbox_funziona() -> bool:
 
 
 def comando_sandbox(cartella, argomenti, terminale=False) -> list[str]:
+    if not MAC:
+        # shortcut: fuori dal Mac nessun isolamento, il codice gira come lanciato a mano; per averlo, bubblewrap su Linux
+        return list(argomenti)
     if not _sandbox_funziona():
         raise SandboxAssente("La sandbox di macOS (sandbox-exec) non è disponibile: non eseguo il codice.")
     q = lambda p: json.dumps(os.path.realpath(p), ensure_ascii=False)
@@ -77,10 +81,20 @@ def comando_sandbox(cartella, argomenti, terminale=False) -> list[str]:
 
 def ambiente(cartella) -> dict:
     c = os.path.realpath(cartella)
+    if WINDOWS:
+        sistema = {k: v for k, v in os.environ.items()
+                   if k.upper() in ("SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "PROGRAMFILES", "PSMODULEPATH")}
+        s32 = os.path.join(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32")
+        return {
+            **sistema, "PATH": ";".join([os.path.dirname(PYTHON), s32, os.path.join(s32, "WindowsPowerShell", "v1.0")]),
+            "HOME": c, "USERPROFILE": c, "APPDATA": c, "LOCALAPPDATA": c, "TEMP": c, "TMP": c,
+            "PYTHONPATH": str(percorsi.COMPAT), "PYTHONUTF8": "1",
+            "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1",
+        }
     return {
         "PATH": f"{os.path.dirname(PYTHON)}:/usr/bin:/bin:/usr/sbin:/sbin",
         "HOME": c, "TMPDIR": c, "TMPPREFIX": f"{c}/.zsh",
-        "LANG": "en_US.UTF-8", "TERM": "xterm-256color",
+        "LANG": "en_US.UTF-8" if MAC else "C.UTF-8", "TERM": "xterm-256color",
         "PYTHONPATH": str(percorsi.COMPAT),
         "PYTHONUNBUFFERED": "1", "PYTHONDONTWRITEBYTECODE": "1",
     }
@@ -152,14 +166,24 @@ def copia_pulita(prova: dict, destinazione, codice: str | None):
     for extra in prova.get("cartelle_da_creare", []):
         (destinazione / extra).mkdir(parents=True, exist_ok=True)
     (destinazione / "program.py").write_text(vuoto if codice is None else codice,
-                                             encoding="utf-8", errors="replace")
+                                             encoding="utf-8", errors="replace", newline="")
 
 
 # ---------------------------------------------------------------- esecuzione
 
-def _uccidi_gruppo(pid):
+def uccidi_albero(pid):
+    """Windows: il processo e i suoi figli."""
+    # shortcut: i figli di un processo già finito restano vivi; servirebbe un Job Object
+    subprocess.run(["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True)
+
+
+def _uccidi_gruppo(p):
+    if WINDOWS:
+        if p.poll() is None:
+            uccidi_albero(p.pid)
+        return
     try:
-        os.killpg(pid, signal.SIGKILL)
+        os.killpg(p.pid, signal.SIGKILL)
     except (ProcessLookupError, PermissionError):
         pass
 
@@ -193,12 +217,14 @@ def esegui(cartella, argomenti, attesa, ferma=None) -> tuple[int, str, bool]:
                     break
     finally:
         # shortcut: un processo che fa setsid() sfugge al gruppo; servirebbe scorrere tutto l'albero
-        _uccidi_gruppo(p.pid)
+        _uccidi_gruppo(p)
         p.wait()
     lettore.join(timeout=5)
     if ferma and ferma.is_set():
         raise Interrotto
     testo = bytes(testa + coda).decode("utf-8", errors="replace")
+    if WINDOWS:
+        testo = testo.replace("\r\n", "\n")
     return p.returncode, ANSI.sub("", testo), scaduto
 
 

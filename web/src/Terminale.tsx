@@ -3,6 +3,7 @@ import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
 import '@xterm/xterm/css/xterm.css'
 import { alCambio, token } from './tema'
+import { mac } from './logica/tasti'
 
 function colori() {
   const [ink, tenue, ok, ko, tempo, kw, str, alto, linea] = ['ink', 'tenue', 'ok', 'ko', 'tempo', 'kw', 'str', 'alto', 'linea'].map(token)
@@ -31,6 +32,8 @@ export default function Terminale({ sid, attivo, visibile, fuoco, primaDiInvio }
       theme: colori(), cursorBlink: false, scrollback: 5000, minimumContrastRatio: 4.5,
     })
     term.current = t
+    // Ctrl+V incolla e, con del testo selezionato, Ctrl+C copia: lo fa il browser
+    t.attachCustomKeyEventHandler((e) => mac || !e.ctrlKey || e.shiftKey || !(e.key === 'v' || (e.key === 'c' && t.hasSelection())))
     const misura = new FitAddon()
     t.loadAddon(misura)
     t.open(nodo.current!)

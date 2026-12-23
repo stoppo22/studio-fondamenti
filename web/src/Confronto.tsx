@@ -5,6 +5,7 @@ import { chiamataScritta, colore, differenze, numerate, pezzi, testate, type Pix
 import { useRichiesta } from './richiesta'
 import { alCambio, token } from './tema'
 import { Lungo } from './ui'
+import { tasti as scorciatoia } from './logica/tasti'
 
 /** Perché un test è fallito. `tasti`: N e ⇧N vanno alla differenza successiva e precedente. */
 export default function Confronto({ sid, test, tasti, versione, vaiAllaRiga }: {
@@ -69,7 +70,7 @@ export default function Confronto({ sid, test, tasti, versione, vaiAllaRiga }: {
       {dati.parti.some((p) => !p.uguale) && tasti && (
         <p className="tenue salti">
           <button className="piccolo" onClick={() => vai(1)}>Differenza successiva <kbd>N</kbd></button>{' '}
-          <button className="piccolo" onClick={() => vai(-1)}>Precedente <kbd>⇧N</kbd></button>
+          <button className="piccolo" onClick={() => vai(-1)}>Precedente <kbd>{scorciatoia('⇧N')}</kbd></button>
         </p>
       )}
       {dati.parti.map((p, i) => (

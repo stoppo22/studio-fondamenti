@@ -1,0 +1,4 @@
+# prodotto da `npm run build`: non si legge e non si confronta
+simulatore/pagina/** -diff linguist-generated
+# le prove e le varianti si confrontano byte per byte, anche su Windows
+* -text

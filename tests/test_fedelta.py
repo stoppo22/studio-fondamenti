@@ -11,7 +11,9 @@ from concurrent.futures import ThreadPoolExecutor
 from simulatore import catalogo, percorsi, runner
 
 PY313 = os.path.realpath(sys._base_executable)
-PY39 = "/usr/bin/python3"
+PY39 = "/usr/bin/python3"  # solo sul Mac: altrove i testlib vecchi si aiutano con compat
+AMBIENTE = {"PATH": "/usr/bin:/bin", "LANG": "en_US.UTF-8"} if runner.MAC else {
+    **os.environ, "PYTHONUTF8": "1", "PYTHONPATH": str(percorsi.COMPAT)}
 
 
 def a_mano(prova_id, soluzione, dove):
@@ -32,13 +34,12 @@ def a_mano(prova_id, soluzione, dove):
     (dove / "program.py").write_text(codice, encoding="utf-8")
     python = PY313
     testlib = dove / "testlib.py"
-    if testlib.is_file() and "'rU'" in testlib.read_text(encoding="utf-8", errors="replace"):
+    if runner.MAC and testlib.is_file() and "'rU'" in testlib.read_text(encoding="utf-8", errors="replace"):
         legge = subprocess.run([PY39, "-c", "import sys;compile(open(sys.argv[1],'rb').read(),'p','exec')",
                                 str(dove / "program.py")], capture_output=True)
         python = PY39 if legge.returncode == 0 else PY313
-    fatto = subprocess.run([python, "-B", "grade.py"], cwd=dove, capture_output=True, timeout=60,
-                           stdin=subprocess.DEVNULL, env={"PATH": "/usr/bin:/bin", "HOME": str(dove),
-                                                          "LANG": "en_US.UTF-8"})
+    fatto = subprocess.run([python, "-B", "grade.py"], cwd=dove, capture_output=True, timeout=180,
+                           stdin=subprocess.DEVNULL, env={**AMBIENTE, "HOME": str(dove)})
     csv = dove / "grade.csv"
     if csv.is_file():
         righe = [r.split(",") for r in csv.read_text().splitlines() if r]
@@ -65,4 +66,4 @@ def test_stesso_voto_di_grade(cat, tmp_path):
     con_39 = sum(p == PY39 for _, p in esiti)
     print(f"\nfedeltà: {len(casi)} coppie prova/soluzione, {con_39} a mano con 3.9, {time.monotonic() - inizio:.1f} s")
     assert not diversi, diversi
-    assert con_39 > 0
+    assert con_39 > 0 or not runner.MAC

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Esito, Test } from './api'
 import { numero, puntiEsame, raggruppa, scontato } from './logica/formato'
 import { Lungo, Quadrati } from './ui'
+import { tasti } from './logica/tasti'
 
 export function messaggioTimeout(esito: Esito): string | null {
   const bloccati = esito.test.filter((t) => t.stato === 'timeout').map((t) => t.nome)
@@ -79,7 +80,7 @@ export function PannelloTest({ esito, ids, nonSvolti, vaiAllaRiga, analisi, sott
   const voto = [...puntiEsame(esito).values()].reduce((s, x) => s + x, 0)
   return (
     <div className="pannello-test">
-      {vecchio && <p role="status">Il codice è cambiato dopo questi test. Rilancia con ⌘↵.</p>}
+      {vecchio && <p role="status">Il codice è cambiato dopo questi test. Rilancia con {tasti('⌘↵')}.</p>}
       <p><b>{numero(scontato(esito) ? esito.totale_severo! : voto)} su {numero(esito.massimo)} punti</b>{esito.ricostruito && ', voto ricostruito'}</p>
       {esito.tipo === 'dati_mancanti' && <p className="errore">Compila nome, cognome e matricola: senza, il voto è zero.</p>}
       <ErroreGenerale esito={esito} vaiAllaRiga={vaiAllaRiga} />

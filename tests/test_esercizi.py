@@ -9,7 +9,7 @@ import time
 import pytest
 from starlette.testclient import TestClient
 
-from conftest import FINTA, programma
+from conftest import FINTA, programma, solo_mac
 from simulatore import percorsi, runner, soluzioni
 from simulatore.server import crea_app
 from simulatore.sessioni import Errore, Sessioni
@@ -184,6 +184,7 @@ def test_immagine_via_api(api, finta):
     assert codici(c.get(f"{base}/confronto.json"), c.get(f"{base}/atteso-7.png")) == [(404, "file_non_trovato")] * 2
 
 
+@solo_mac
 def test_la_sandbox_non_legge_attesi_ne_aiuti(finta):
     codice = programma(func1="def func1(lista):\n    for p in ({!r}, {!r}):\n        try:\n            open(p).read()\n"
                              "            return 'letto'\n        except OSError:\n            pass\n    return [2, 4, 6]")

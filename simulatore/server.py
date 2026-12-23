@@ -18,9 +18,12 @@ from . import allenamento, catalogo, percorsi, runner, terminale
 from .sessioni import CODICE_MASSIMO, Errore, Sessioni
 
 COOKIE = "sim_token"
-WEB = percorsi.RADICE / "web" / "dist"
+WEB = percorsi.RADICE / "simulatore" / "pagina"
+# su Windows il registro può dire text/plain, e il browser rifiuta gli script
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 PAGINA_PROVVISORIA = """<!doctype html><html lang="it"><meta charset="utf-8"><title>Simulatore</title>
-<p>Il motore è acceso. L'interfaccia non c'è ancora: usa <code>uv run simulatore apri &lt;id&gt;</code>.</p>"""
+<p>Il motore è acceso. L'interfaccia non c'è ancora: usa <code>simulatore apri &lt;id&gt;</code>.</p>"""
 
 
 def _token() -> str:
@@ -176,7 +179,7 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
             for n in nomi:
                 f = os.path.join(cartella, n)
                 if not os.path.islink(f) and os.path.isfile(f):
-                    res.append({"percorso": os.path.relpath(f, radice), "byte": os.path.getsize(f)})
+                    res.append({"percorso": os.path.relpath(f, radice).replace(os.sep, "/"), "byte": os.path.getsize(f)})
         return sorted(res, key=lambda x: x["percorso"])
 
     def un_file(r: Request):

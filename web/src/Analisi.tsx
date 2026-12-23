@@ -6,6 +6,7 @@ import { lancioSalvato } from './memoria'
 import Passi from './Passi'
 import Soluzione from './Soluzione'
 import { Attesa, Finestra, Quadrati, Regolo, Tema, vai } from './ui'
+import { tasti } from './logica/tasti'
 
 const LINGUETTE = [['confronto', 'Confronto'], ['passo', 'Passo passo'], ['soluzione', 'Soluzione']] as const
 
@@ -104,7 +105,7 @@ export default function Analisi({ sid, test, linguetta }: { sid: string; test: s
   return (
     <div className="schermata analisi">
       <header className="testa">
-        <Regolo soglia={s.esercizio ? Infinity : dati.prova.soglia} aperto={suo.id} scegli={scegli} tasto="⌃"
+        <Regolo soglia={s.esercizio ? Infinity : dati.prova.soglia} aperto={suo.id} scegli={scegli} tasto={tasti('⌃')}
           esercizi={esercizi.map((e) => ({ id: e.id, massimo: e.massimo, presi: punti && esito!.test.some((t) => t.esercizio === e.id && t.stato !== 'non_eseguito') ? (punti.get(e.id) ?? 0) : null }))} />
         <div className="ora"><b>{durata(s.trascorso_s)}</b><span>{nomeProva(dati.prova.id).split('/').at(-1)}</span></div>
       </header>
@@ -137,7 +138,7 @@ export default function Analisi({ sid, test, linguetta }: { sid: string; test: s
           <dl>
             {[['⌃1-7', 'vai all’esercizio'], ['N, ⇧N', 'differenza successiva, precedente'], ['← →', 'passo indietro, avanti (linguette: cambia)'],
               ['⇧← ⇧→', 'stesso livello, senza entrare nelle chiamate'], ['Home, End', 'primo e ultimo passo'], ['?', 'questo elenco']]
-              .map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{v}</dd></div>)}
+              .map(([k, v]) => <div key={k}><dt><kbd>{tasti(k)}</kbd></dt><dd>{v}</dd></div>)}
           </dl>
           <Tema />
           <div className="azioni"><button data-fuoco onClick={() => setAiuto(false)}>Chiudi</button></div>

@@ -6,6 +6,7 @@ from . import catalogo, percorsi, runner
 
 
 def _importa(_):
+    catalogo.scarica()
     cat = catalogo.importa()
     stati = [p["stato"] for p in cat.values()]
     print(", ".join(f"{stati.count(s)} {s}" for s in ("verificata", "parziale", "esclusa", "doppione")))
@@ -30,7 +31,7 @@ def _prove(_):
 def _trova(prova_id):
     prova = catalogo.carica().get(prova_id)
     if not prova:
-        sys.exit(f"Prova sconosciuta: {prova_id}. L'elenco: uv run simulatore prove")
+        sys.exit(f"Prova sconosciuta: {prova_id}. L'elenco: simulatore prove")
     return prova
 
 
@@ -43,7 +44,7 @@ def _apri(args):
         print("La cartella c'è già, il tuo lavoro non è stato toccato.")
     else:
         runner.copia_pulita(prova, cartella, None)
-    print(f"Cartella: {cartella}\nAprila in VS Code, scrivi in program.py, poi:\n  uv run simulatore vota '{cartella}'")
+    print(f"Cartella: {cartella}\nAprila in VS Code, scrivi in program.py, poi:\n  simulatore vota '{cartella}'")
 
 
 def _vota(args):
@@ -91,6 +92,8 @@ def main():
     v.set_defaults(fai=_vota)
     args = p.parse_args()
     try:
+        if args.fai is not _importa:
+            catalogo.prepara()
         args.fai(args)
     except (FileNotFoundError, runner.SandboxAssente) as e:
         sys.exit(str(e))

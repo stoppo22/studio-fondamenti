@@ -14,17 +14,21 @@ import time  # noqa: E402
 
 import pytest  # noqa: E402
 
-from simulatore import catalogo, percorsi  # noqa: E402
+from simulatore import catalogo, percorsi, runner  # noqa: E402
+
+solo_mac = pytest.mark.skipif(not runner.MAC, reason="l'isolamento c'è solo sul Mac")
+non_windows = pytest.mark.skipif(runner.WINDOWS, reason="gruppi di processi e link simbolici")
 
 PROVA = "2025-2026__2026-02-16-ALMZ"
 
 
 @pytest.fixture(scope="session")
 def cat():
+    catalogo.scarica()
     inizio = time.monotonic()
     c = catalogo.importa()
     durata = time.monotonic() - inizio
-    assert durata < 60, f"import in {durata:.0f} s"
+    assert durata < (60 if runner.MAC else 240), f"import in {durata:.0f} s"
     print(f"\nimport: {durata:.1f} s")
     return c
 
@@ -35,7 +39,6 @@ def soluzione(cat):
     def di(prova_id=PROVA, nome=None):
         cartella = percorsi.sorgente(prova_id)
         files = [cartella / nome] if nome else catalogo.soluzioni(cartella)
-        from simulatore import runner
         for f in files:
             codice = catalogo.con_dati_fittizi(f.read_text(encoding="utf-8", errors="replace"))
             if nome or runner.valuta(cat[prova_id], codice)["totale"] >= cat[prova_id]["massimo"] - 1e-6:

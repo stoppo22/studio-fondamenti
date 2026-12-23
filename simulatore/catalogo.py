@@ -5,8 +5,13 @@ import hashlib
 import inspect
 import json
 import re
+import shutil
 import sys
+import tempfile
+import urllib.request
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from . import percorsi, runner
 
@@ -354,6 +359,36 @@ def scrivi_report(prove) -> str:
     return "\n".join(r) + "\n"
 
 
+# versione fissa: le etichette, gli aiuti e i controlli sono stati fatti su queste prove
+PROVE = "https://github.com/struggling-student/PythonExercises/archive/477f523dd002ab231977dffd51724290e982e73b.zip"
+
+
+def scarica():
+    """Le prove d'esame, se mancano."""
+    if percorsi.ESAMI.is_dir():
+        return
+    print("Scarico le prove d'esame (circa 30 MB, solo la prima volta)...", flush=True)
+    percorsi.MATERIALE.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=percorsi.MATERIALE, ignore_cleanup_errors=True) as tmp:
+        try:
+            with urllib.request.urlopen(PROVE, timeout=60) as r, open(Path(tmp) / "prove.zip", "wb") as f:
+                shutil.copyfileobj(r, f)
+        except OSError as e:
+            raise FileNotFoundError(f"Non riesco a scaricare le prove: controlla la connessione e riprova. ({e})")
+        with zipfile.ZipFile(Path(tmp) / "prove.zip") as z:
+            z.extractall(tmp, [n for n in z.namelist() if n.split("/")[1] == "Esami"])
+        percorsi.ESAMI.parent.mkdir(exist_ok=True)
+        next(Path(tmp).glob("*/Esami")).replace(percorsi.ESAMI)
+
+
+def prepara():
+    """Tutto ciò che serve prima di aprire l'app."""
+    if not (percorsi.DATI / "catalogo.json").is_file():
+        scarica()
+        print("Controllo le prove (circa un minuto, solo la prima volta)...", flush=True)
+        importa()
+
+
 def importa() -> dict:
     cartelle = sorted((g.parent for g in percorsi.ESAMI.rglob("grade.py")),
                       key=lambda c: (len(c.relative_to(percorsi.ESAMI).parts), c))
@@ -387,7 +422,7 @@ def importa() -> dict:
 def carica() -> dict[str, dict]:
     file = percorsi.DATI / "catalogo.json"
     if not file.is_file():
-        raise FileNotFoundError("Il catalogo non c'è ancora: esegui `uv run simulatore importa`.")
+        raise FileNotFoundError("Il catalogo non c'è ancora: esegui `simulatore importa`.")
     return {**json.loads(file.read_text(encoding="utf-8")), **varianti()}
 
 

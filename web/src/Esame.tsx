@@ -14,6 +14,7 @@ import Terminale from './Terminale'
 import Testo from './Testo'
 import { fraseSevera, PannelloTest } from './Test'
 import { Attesa, Finestra, Regolo, ripiego, Tema, vai } from './ui'
+import { comando, tasti as scorciatoia } from './logica/tasti'
 
 const IMMAGINE = /\.(png|jpe?g|gif|bmp|webp)$/i
 const dopo = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -408,7 +409,7 @@ export default function Esame({ sid }: { sid: string }) {
     if (t) return void analizza(t.nome)
     setSotto('test')
     apriSotto()
-    setNota(lancio ? 'Nessun test fallito da seguire passo passo.' : 'Prima lancia grade.py con ⌘↵.')
+    setNota(lancio ? 'Nessun test fallito da seguire passo passo.' : `Prima lancia grade.py con ${scorciatoia('⌘↵')}.`)
   }
 
   async function analizza(test: string) {
@@ -429,17 +430,17 @@ export default function Esame({ sid }: { sid: string }) {
     const finestra = !!document.querySelector('dialog[open]')
     const cifra = /^Digit([1-7])$/.exec(e.code)?.[1]
     let azione: (() => void) | undefined
-    if (e.metaKey && e.key.toLowerCase() === 's') azione = () => void coda.current?.salva()
+    if (comando(e) && e.key.toLowerCase() === 's') azione = () => void coda.current?.salva()
     else if (finestra) return
-    else if (e.metaKey && e.key === 'Enter') azione = e.shiftKey ? consegnaChiesta : () => void lanciaGrade()
+    else if (comando(e) && e.key === 'Enter') azione = e.shiftKey ? consegnaChiesta : () => void lanciaGrade()
     else if ((e.metaKey || e.ctrlKey) && cifra) {
       const id = ids.current[Number(cifra) - 1]
       if (id) azione = () => vaiAEsercizio(id)
     } else if (soloEsercizio.current && e.ctrlKey && e.shiftKey && !e.metaKey && !e.altKey && (e.code === 'KeyH' || e.code === 'KeyY'))
       azione = e.code === 'KeyH' ? prossimoAiuto : passoDelPrimo
     else if (e.ctrlKey && (e.code === 'Backquote' || e.key === '`')) azione = terminale
-    else if (e.metaKey && e.key.toLowerCase() === 'j') azione = () => { apriSotto(!sottoChiuso); if (!sottoChiuso) alFuoco() }
-    else if (e.metaKey && e.key.toLowerCase() === 'b') azione = () => setTestoVisibile((v) => !v)
+    else if (comando(e) && e.key.toLowerCase() === 'j') azione = () => { apriSotto(!sottoChiuso); if (!sottoChiuso) alFuoco() }
+    else if (comando(e) && e.key.toLowerCase() === 'b') azione = () => setTestoVisibile((v) => !v)
     else if (e.key === '?' && !(e.target as Element).closest('.monaco-editor, .xterm, input, textarea, select'))
       azione = () => setAiuto(true)
     if (!azione) return
@@ -499,7 +500,7 @@ export default function Esame({ sid }: { sid: string }) {
       <header className="testa">
         {solo && <button className="torna" title="L’esercizio resta in corso"
           onClick={() => void (coda.current?.salva() ?? Promise.resolve()).then(() => vai('/prove'))}>Prove</button>}
-        <Regolo esercizi={segmenti} soglia={solo ? Infinity : dati?.prova.soglia ?? 18} aperto={esercizio?.id ?? null} scegli={vaiAEsercizio} tasto="⌃" />
+        <Regolo esercizi={segmenti} soglia={solo ? Infinity : dati?.prova.soglia ?? 18} aperto={esercizio?.id ?? null} scegli={vaiAEsercizio} tasto={scorciatoia('⌃')} />
         <div className={`ora${resta !== null && resta < 300 ? ' ultimi' : resta !== null && resta < 900 ? ' poco' : ''}`} role="timer" aria-label={solo ? 'Tempo trascorso' : 'Tempo rimasto'}>
           <b>{!dati ? '' : solo ? durata(Math.floor(passato())) : durata(Math.ceil(resta!))}</b>
           <span>{dati?.prova.tipo === 'generata' && 'Generata, '}{!dati ? '' : solo ? `${esito ? `${numero(voto!)} su ` : ''}${punti(miei[0].massimo)}` : esito ? `${punti(voto!)} su ${numero(esito.massimo)}, soglia ${numero(dati.prova.soglia)}` : `${punti(dati.prova.massimo)}, soglia ${numero(dati.prova.soglia)}`}</span>
@@ -507,7 +508,7 @@ export default function Esame({ sid }: { sid: string }) {
       </header>
 
       {finito && <p className="avviso" role="status">Tempo scaduto: consegno e calcolo il voto.</p>}
-      {spento && <p className="avviso errore" role="alert">Il server non risponde. Il codice resta in questo browser e si salva appena torna: riavvialo con uv run simulatore.</p>}
+      {spento && <p className="avviso errore" role="alert">Il server non risponde. Il codice resta in questo browser e si salva appena torna: riavvialo dal terminale.</p>}
       {c?.stato === 'errore' && !spento && <p className="avviso errore" role="alert">Salvataggio fallito: {c.errore} Il codice resta in questo browser.</p>}
       {c?.memoriaPiena && <p className="avviso errore" role="alert">La memoria del browser è piena: la copia locale non è aggiornata.</p>}
       {c?.stato === 'chiusa' && <p className="avviso errore" role="alert">La sessione è chiusa. <button className="link" onClick={() => vai(`/report/${sid}`)}>Vai al report</button></p>}
@@ -599,7 +600,7 @@ export default function Esame({ sid }: { sid: string }) {
             </div>
             <span className="fine">
               {daParte.length > 0 && <button onClick={() => setMessi(true)} aria-label={`Testi messi da parte: ${daParte.length}`}>Messi da parte ({daParte.length})</button>}
-              <button disabled={!dati || inEsecuzione !== null} onClick={() => void lanciaGrade()}>Lancia grade.py <kbd>⌘↵</kbd></button>
+              <button disabled={!dati || inEsecuzione !== null} onClick={() => void lanciaGrade()}>Lancia grade.py <kbd>{scorciatoia('⌘↵')}</kbd></button>
             </span>
           </div>
           <div className="sotto" style={{ height: altezza }} hidden={sottoChiuso}>
@@ -683,7 +684,7 @@ export default function Esame({ sid }: { sid: string }) {
               ['⌘B', 'mostra o nascondi il testo'], ['⌘J', 'apre o chiude terminale e test'], ['⌘⇧↵', solo ? 'ho finito' : 'consegna'], ['⌘/', 'commenta'], ['⌘F, ⌥⌘F', 'cerca, sostituisci'],
               ['⌃⇧M', 'nell’editor, Tab rientra oppure esce'],
               ...(solo ? [['⌃⇧H', 'apre il prossimo aiuto'], ['⌃⇧Y', 'passo passo del primo test fallito']] : []), ['?', 'questo elenco']]
-              .map(([k, v]) => <div key={k}><dt><kbd>{k}</kbd></dt><dd>{v}</dd></div>)}
+              .map(([k, v]) => <div key={k}><dt><kbd>{scorciatoia(k)}</kbd></dt><dd>{v}</dd></div>)}
           </dl>
           <p className="corpo-codice">
             Corpo del codice {corpo}{' '}

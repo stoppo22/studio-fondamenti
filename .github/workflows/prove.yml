@@ -1,0 +1,53 @@
+name: Prove su Windows, Linux e Mac
+on:
+  push:
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  installata:  # come fa un collega: niente Node, niente Git
+    strategy:
+      fail-fast: false
+      matrix: {os: [windows-latest, ubuntu-latest, macos-latest]}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults: {run: {shell: bash}}
+    env: {PYTHONUTF8: "1"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv tool install "https://github.com/${{ github.repository }}/archive/${{ github.sha }}.zip"
+      - run: uv run --no-project --python 3.13 python tests/prova_installata.py simulatore
+      - name: Fotografa la pagina
+        run: |
+          simulatore --porta 8898 --no-browser &
+          sleep 12
+          case "$RUNNER_OS" in
+            Windows) C="/c/Program Files/Google/Chrome/Application/chrome.exe"; F="$(cygpath -w "$PWD/pagina.png")";;
+            Linux) C=google-chrome; F="$PWD/pagina.png";;
+            macOS) C="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; F="$PWD/pagina.png";;
+          esac
+          "$C" --headless=new --no-sandbox --hide-scrollbars --window-size=1440,900 --virtual-time-budget=9000 --screenshot="$F" http://127.0.0.1:8898/ || true
+      - uses: actions/upload-artifact@v4
+        with: {name: "pagina-${{ matrix.os }}", path: pagina.png}
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        gruppo:
+          - tests/test_runner.py tests/test_catalogo.py tests/test_esercizi.py tests/test_etichette.py
+          - tests/test_server.py tests/test_sessioni.py tests/test_allenamento.py tests/test_aiuti.py
+          - tests/test_confronto.py tests/test_passi.py tests/test_fedelta.py
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: {run: {shell: bash}}
+    env: {PYTHONUTF8: "0"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run simulatore importa
+      - run: uv run pytest -q --tb=short ${{ matrix.gruppo }}

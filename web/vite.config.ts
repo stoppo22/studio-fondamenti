@@ -27,5 +27,6 @@ export default defineConfig({
     cors: false,
     proxy: { '/api': proxy, '/_entra': { ...proxy, ws: false, rewrite: () => '/' } },
   },
-  build: { chunkSizeWarningLimit: 5000 },
+  // dentro il pacchetto Python: chi installa l'app non deve avere Node
+  build: { outDir: '../simulatore/pagina', emptyOutDir: true, chunkSizeWarningLimit: 5000 },
 })
