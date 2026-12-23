@@ -45,11 +45,11 @@ try:
     generate = sum(p["tipo"] == "generata" for p in prove)
     print({s: stati.count(s) for s in set(stati)}, "generate:", generate)
     assert stati.count("verificata") == 47 and generate == 24
-    assert "piano" in api("/api/oggi") or api("/api/oggi")
+    assert api("/api/oggi")
 
     prova = "2025-2026__2026-02-16-ALMZ"
-    s = api("/api/sessioni", "POST", {"prova_id": prova, "esercizio": "func1"})
-    base = f"/api/sessioni/{s['id']}"
+    base = f"/api/sessioni/{api('/api/sessioni', 'POST', {'prova_id': prova, 'esercizio': 'func1'})['id']}"
+    s = api(base)
     codice = s["codice"] + "\n\ndef func1(moves):\n    totale = 0\n    for m in moves:\n        totale += 1\n    return totale, 0\n"
     api(base + "/codice", "PUT", {"codice": codice, "versione": s["versione"]})
     esito = api(base + "/esegui", "POST", {})

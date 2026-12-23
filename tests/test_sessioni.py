@@ -101,12 +101,12 @@ def test_modifica_dal_terminale_non_si_perde(dati):
     sid = s.crea(PROVA)["id"]
     v = s.salva(sid, "x = 1\n", 0)["versione"]
     file = s.lavoro(sid) / "program.py"
-    file.write_text("x = 2\n")
+    file.write_bytes(b"x = 2\n")
     with pytest.raises(Errore) as e:  # la pagina non sa ancora nulla
         s.salva(sid, "x = 3\n", v)
     assert e.value.codice == "versione_vecchia" and s.ottieni(sid)["codice"] == "x = 2\n"
     assert file.read_text() == "x = 2\n"
-    file.write_text("x = 4\n")
+    file.write_bytes(b"x = 4\n")
     assert s.battito(sid, None)["versione"] == v + 2 and s.codice(sid) == "x = 4\n"
     file.write_text("")  # svuotato per sbaglio
     assert s.battito(sid, None)["versione"] == v + 2

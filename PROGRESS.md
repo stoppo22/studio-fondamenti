@@ -26,14 +26,18 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
 - **Fase 2 chiusa (tag `fase-2`)**: confronto, passo passo, aiuti in tre livelli, soluzione dopo la consegna. Critico passato, 25 correzioni.
 - **Fase 3 chiusa (tag `fase-3`)** la mattina del 23/12/2026: schermata Oggi, ripasso distanziato, causa degli errori, voto previsto con intervallo, 24 varianti generate con aiuti.
   Critico passato, 25 difetti corretti (regole in `INTERFACCE.md`, "Correzioni dopo il critico"). Varianti risolte da un secondo agente partendo solo dal testo.
-- **Attiva nella cartella principale** (`main`), su richiesta dello studente. Si aggiorna con `git merge --ff-only` e `npm run build` in `web/`.
+- **Attiva nella cartella principale** (`main`), su richiesta dello studente. Si aggiorna con `git merge --ff-only`.
+
+- **Windows e Linux (23/12/2026)**: si installa con `uv tool install <zip di main>` e si apre con `simulatore`. Fuori dal Mac niente sandbox (scelta voluta, scritta nel README);
+  terminale in `terminale_posix.py` e `terminale_windows.py`; `catalogo.scarica()` prende le prove a una versione fissa. Prove automatiche sui tre sistemi in `.github/workflows/prove.yml`.
+  Installata, tiene tutto in `~/SimulatoreFondamenti`; da git, in `dati/` e `materiale/` come prima.
 
 ## Prossimo passo
 Niente di obbligatorio: lo studente usa l'app. Le modifiche si fanno in un worktree, mai nella cartella principale mentre studia.
 Se serve: i 5 esercizi dell'eserciziario che falliscono (60, 63, 67, 71, 80); pulizia del worktree `fase2` e dei rami già uniti.
 
 ## Note
-- Avvio: `uv run simulatore`. Dopo modifiche a `web/src`: `cd web && npm run build`.
+- Avvio: `uv run simulatore`. Dopo modifiche a `web/src`: `cd web && npm run build`, e il risultato in `simulatore/pagina/` va nel commit: chi installa non ha Node.
 - Test: al massimo due gruppi insieme (ogni gruppo importa il catalogo, limite 60 s) e Mac sveglio. `cd web && npx vitest run`.
 - Prove da tenere per le ultime simulazioni: `2026-07-22`, `2026-06-23`, `2026-04-08-ALMZ` (`SIGILLATE` in `simulatore/allenamento.py`).
 - `dati/` è dello studente: per provare usare `SIMULATORE_DATI` in una cartella temporanea.

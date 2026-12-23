@@ -1,5 +1,7 @@
 # Python 3.11 ha rimosso il modo 'U' di open(), usato dai testlib più vecchi.
+# Windows scrive \r\n nei file di testo, ma i test confrontano byte per byte con file che hanno \n.
 import builtins
+import os
 
 _open = builtins.open
 
@@ -7,6 +9,8 @@ _open = builtins.open
 def _apri(file, mode="r", *args, **kwargs):
     if isinstance(mode, str):
         mode = mode.replace("U", "")
+        if os.name == "nt" and "b" not in mode and set(mode) & set("wax") and len(args) < 4:
+            kwargs.setdefault("newline", "\n")
     return _open(file, mode, *args, **kwargs)
 
 

@@ -220,7 +220,7 @@ class Raccolta(io.RawIOBase):
         return n
 
 
-raccolta = io.TextIOWrapper(Raccolta(), encoding="utf-8", errors="replace", write_through=True)
+raccolta = io.TextIOWrapper(Raccolta(), encoding="utf-8", errors="replace", newline="", write_through=True)
 
 
 @contextlib.contextmanager
