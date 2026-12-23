@@ -259,3 +259,69 @@ Traccia = {
 - `Confronto.parti`: la prima parte con `uguale: false` è quella che ha fatto fallire il test; `frase` parla di quella. Le differenze che
   il grader ignora non sono `uguale: false`.
 - Parte "albero" anche quando il grader confronta la stampa di un albero modificato sul posto.
+
+# Fase 3
+
+Tutto si ricava dalle sessioni consegnate, dal catalogo e da `simulatore/etichette.json` (tipo, concetti, difficoltà, minuti, breve): si salva solo ciò che
+lo studente conferma. Le funzioni di `simulatore/allenamento.py` sono pure: ricevono sessioni, catalogo, etichette e adesso; niente database, niente orologio.
+Costanti lì: `DATA_ESAME = 2027-01-11`, `ULTIMO_RIPASSO = 2027-01-09`, `SIGILLATE = (2025-2026__2026-04-08-ALMZ, 2025-2026__2026-06-23, 2025-2026__2026-07-22)`,
+`APERTURA_SIGILLATE = 2027-01-02`. Le date sono giorni locali. "Riuscito" = punti pieni con `punti_severi`. Le sessioni abbandonate non contano.
+
+## Errori
+Classi: `logica`, `caso_limite`, `lettura`, `tempo`, `sintassi`.
+- `GET /api/sessioni/{id}/errori` → `{ "<es>": Errore }`, solo per sessioni consegnate (altrimenti 409 `non_consegnata`) e solo per esercizi non riusciti.
+  `Errore = { proposta: classe, certa: bool, perche: str, confermata: classe | null, torna: "2026-12-24" | null }`.
+  `perche` è una frase: "Passano 3 test su 5: falliscono quelli con la lista vuota."
+- `PUT /api/sessioni/{id}/errori/{es}` `{classe}` → `Errore`. Cambiabile sempre.
+- Regole, nell'ordine: errore di sintassi o all'import → `sintassi`, certa. Test bloccato → `tempo`, certa. Funzione non scritta → `tempo` ("Non l'hai scritta: ti è
+  mancato il tempo?"). Tipo sbagliato, `print` al posto di `return`, file non creato, differenza solo di spazi o formato, argomento non modificato, ricorsione non usata →
+  `lettura`. Passa almeno un test e quelli falliti sono una minoranza, o hanno argomenti vuoti, `None`, di un solo elemento → `caso_limite`. Il resto → `logica`.
+- La proposta usa i confronti della fase 2 (al massimo 3 test falliti per esercizio) e si salva in tabella `errore(sessione_id, esercizio, proposta, certa, perche, confermata, istante)`.
+
+## Ripasso
+- `POST /api/sessioni` accetta anche `ripasso_di: {prova_id, esercizio}` (colonna `ripasso`): il tentativo vale per la catena di quell'esercizio, non ne apre una sua.
+- Una catena nasce al primo tentativo non riuscito di un esercizio e torna il giorno dopo. Tentativo **pulito** = riuscito, senza idea né schema (aiuti fino al
+  livello 1), e soluzione non vista nello stesso giorno. Pulito alla scadenza o dopo → passo successivo: torna dopo 3 giorni, poi dopo 7, poi la catena è chiusa.
+  Pulito prima della scadenza: non avanza. Riuscito ma non pulito: torna il giorno dopo, stesso passo. Non riuscito: si ricomincia dal giorno dopo, passo 0.
+- Nessuna scadenza oltre `ULTIMO_RIPASSO`: quelle successive si anticipano a quel giorno.
+- Al passo 0 torna lo stesso esercizio. Dal passo 1 torna una **variante**, mai provata: prima una generata con lo stesso tipo e il primo concetto in comune; poi un
+  esercizio vero dello stesso tipo con più concetti in comune, difficoltà vicina, non sigillato e non `simili` a uno già visto; altrimenti lo stesso.
+
+## Oggi
+`GET /api/oggi` →
+```
+Oggi = {
+  data, giorni: int,                         # giorni all'esame
+  simulazioni: int,                          # prove intere consegnate
+  da_fare: [Voce],                           # da 1 a 6 voci, circa 120 minuti in tutto, la più utile per prima
+  calendario: [{ data, ripassi: int }],      # oggi e i 6 giorni dopo; gli arretrati stanno in oggi
+  prossima_simulazione: { prova_id, quando: "oggi" | data, sigillata: bool, frase } | null,
+  previsione: Previsione,
+  tipi: [{ tipo, peso, punti, massimo, tentati, minuti: int | null, minuti_attesi: int | null }],   # peso = quota dei punti nelle prove 2025-26
+  errori: [{ classe, numero, punti_persi }],                                      # confermate, o proposte se non confermate
+  da_classificare: [{ sessione_id, prova_id, esercizio, breve, proposta: classe | null }]
+}
+Voce = { prova_id, esercizio, breve, tipo, difficolta, minuti, motivo: "ripasso" | "variante" | "debole" | "nuovo", frase: str, generata: bool,
+         sessione_id: str | null, ripasso_di: { prova_id, esercizio } | null }
+Previsione = { stato: "nessun_dato" | "pochi_dati" | "ok", voto, basso, alto: float | null, massimo: 32, soglia: 18, frase: str,
+               punti: [{ data, prova_id, voto }] }
+```
+- `frase` dice perché: "Sbagliato ieri", "Riuscito il 24: ora una variante", "Alberi binari: 4 punti su 18", "Non hai ancora provato immagini".
+- **da_fare**: prima i ripassi scaduti (più punti e più ritardo prima), poi un esercizio mai visto del tipo in cui si perdono più punti pesati per `peso` (almeno 2
+  tentativi), poi un tipo mai provato con `peso` alto. Difficoltà 1-2 se in quel tipo si prende meno del 40%. Mai esercizi di prove sigillate, mai quelli di una prova intera
+  consigliata a breve. Se c'è una sessione di esercizio già aperta su quella voce, `sessione_id` la indica.
+- **prossima_simulazione**: subito se non ce n'è nessuna; poi ogni 3 giorni. Formato attuale, mai vista, non `simili` a prove viste, le più recenti prima. Dal 2 gennaio le sigillate:
+  una ogni 3 giorni circa, l'ultima entro il 9.
+- **Sigillate**: prima del 2 gennaio `POST /api/sessioni` risponde 409 `sigillata` con la spiegazione, salvo `apri_sigillata: true`. Vale anche per i loro singoli esercizi.
+  `Prova.sigillata: bool` in `/api/prove`.
+- **Previsione**: solo prove intere alla prima volta, contando i punti degli esercizi mai visti (esclusi i `simili` a esercizi già tentati), riportati a 32. Intervallo all'80%
+  per la prossima prova: `media ± t * s * sqrt(1 + 1/n)`, con `s` almeno 4. Sotto 3 simulazioni `pochi_dati`, `s` = 7, e la frase dice quante ne mancano. Pesano di più
+  le recenti (metà ogni 7 giorni). Limiti dentro 0-32, arrotondati a 0,5. Mai una probabilità di superamento.
+- `minuti`: media sui riusciti; `minuti_attesi`: media delle etichette degli stessi esercizi.
+
+## Varianti generate
+`simulatore/varianti/<slug>/`: `variante.json` (`{ esercizio, tipo, concetti, difficolta, minuti, breve }`), `program.vuoto.py`, `program.soluzione.py`, `sbagliate/*.py` (almeno
+2), `grade.py`, `testlib.py` e i file dei test. Stessa forma di una prova con un solo esercizio. Id: `generata__<slug>`; `percorsi.sorgente` la trova.
+`catalogo.carica()` le aggiunge come prove `tipo: "generata"`, `stato: "verificata"`, `formato_attuale: false`; non entrano in REPORT.md, nella previsione, né nelle prove
+intere (422 `prova_non_usabile` senza `esercizio`). Una variante entra nel catalogo solo se è nell'elenco `simulatore/varianti/verificate.json` (slug → impronta dei file), scritto da
+`uv run simulatore varianti`, che esegue davvero i controlli: la soluzione prende tutto, il file vuoto zero, ogni soluzione sbagliata fallisce almeno un test.

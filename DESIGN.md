@@ -130,12 +130,33 @@ test fallito mostra il Confronto lì sotto, e "Passo passo" apre l'Analisi.
 **Aiuti.** Tre righe, una per livello: domanda, idea, schema. Si apre una alla volta: "Mostra la domanda", poi "Mostra l'idea", poi
 "Mostra lo schema". Il testo resta aperto. Nessun colore: sono testo.
 
+## Schermate della fase 3
+
+**Navigazione.** In cima a Oggi e Prove due voci di testo, "Oggi" e "Prove"; quella aperta ha peso 560 e la barra `--ink` di 4 px. Oggi è `/`, Prove è `/prove`.
+
+**Oggi.** Risponde a una domanda: cosa faccio adesso. Due colonne, come il report.
+A sinistra, larga: "Da fare oggi" con minuti totali e una tabella densa (cosa, tipo, minuti, perché). La prima riga ha l'unico pulsante primario, "Comincia"; le altre
+lo hanno secondario. Una voce generata porta la parola "Generata" in `--tenue` accanto al nome. Sotto, la prossima simulazione, una riga.
+A destra: il voto previsto sul **regolo** di 32 punti: tacca alla soglia, fascia `--ink` da `basso` ad `alto`, tacca spessa sul voto, le simulazioni come tacche sottili. Il numero
+non compare mai da solo: "Fra 14 e 23, al centro 18,5". Con pochi dati la fascia è tratteggiata `--tenue` e la frase dice cosa manca. Poi "Dove perdi punti":
+una riga per tipo, con una barra larga quanto il peso all'esame, piena `--ok` per i punti presi e tratteggiata `--ko` per quelli persi, vuota se mai provato; tempo medio e
+atteso a destra, `--tempo` solo se supera l'atteso di oltre metà. Poi gli errori per classe, e i prossimi 7 giorni come una riga di numeri.
+In alto a destra, piccolo: "19 giorni all'esame". Mai conti alla rovescia vistosi, serie di giorni, obiettivi, complimenti.
+
+**Perché hai perso i punti** (nel report, nel dettaglio di un esercizio non riuscito). Una riga: la frase della proposta, poi cinque scelte di testo in fila: Logica, Caso limite,
+Lettura del testo, Tempo, Sintassi. La proposta è già scelta; `1`-`5` cambia, `Invio` conferma. Sotto: "Torna domani" o la data. Nessun colore.
+
+**Prove.** Una prova sigillata lo dice nello stato: "sigillata fino al 2 gennaio, serve per il voto previsto". Cominciarla chiede conferma. Le varianti generate stanno in fondo,
+chiuse, sotto "Esercizi generati". Negli elenchi degli esercizi si usa `breve`.
+
 ## Stati
 
 | Stato | Cosa si vede |
 |---|---|
 | Caricamento | la struttura vera con righe vuote; testo solo dopo 400 ms |
 | Nessuna sessione | "Non hai ancora fatto prove. Comincia dalla prima della lista." |
+| Oggi, primo giorno | "Nessun dato ancora. Comincia da una prova intera: dice da dove partire." e un solo pulsante |
+| Oggi, tutto fatto | "Per oggi hai finito. Domani tornano 3 esercizi." e, tenue, cosa anticipare |
 | Salvataggio | "Salvato alle 10:24", "Salvataggio…", "Non salvato: riprovo tra 3 s" in `--ko` |
 | Server spento | avviso sotto il regolo; il codice resta nel browser e si salva al ritorno |
 | Esecuzione | "In esecuzione, 4 s"; si continua a scrivere, l'esito arriva nella linguetta Test |
