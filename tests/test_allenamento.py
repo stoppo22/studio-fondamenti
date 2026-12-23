@@ -104,6 +104,13 @@ def test_classifica(args, attesa):
     assert (classe, certa) == attesa and perche.endswith((".", "?"))
 
 
+def test_ricorsione_interna_spiegata():
+    visti = [{"stato": "fallito", "frase": "Il risultato è 1 invece di 2.", "parti": [], "chiamate": []},
+             {"stato": "non_ricorsivo", "frase": "La funzione ricorsiva è definita dentro un'altra.", "parti": [], "chiamate": []}]
+    perche = al.classifica(None, "ok", [{"stato": "fallito"}] * 2, True, True, lambda: visti)[2]
+    assert "dentro un'altra" in perche  # la ricorsione c'è: dire che manca sarebbe falso
+
+
 def test_classifica_argomenti_vuoti():
     c = {"stato": "fallito", "frase": "Il risultato è 1 invece di 0.", "parti": [],
          "chiamate": [{"argomenti": [{"valore": {"testo": "[]"}}]}]}

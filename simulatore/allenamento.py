@@ -189,7 +189,8 @@ def classifica(errore: dict | None, tipo_esito: str, test: list, scritta: bool, 
     if non_ricorsivo or any(c["stato"] == "non_ricorsivo" or LETTURA.search(c["frase"]) or _solo_spazi(c)
                             for c in visti if c["stato"] != "ok"):
         if non_ricorsivo:
-            frase = "La ricorsione richiesta non c'è: all'esame vale zero."
+            frase = next((c["frase"] for c in visti if c["stato"] == "non_ricorsivo"),
+                         "Il grader non vede la ricorsione richiesta: all'esame vale zero.")
         return "lettura", False, f"{conta}. {frase}"
     if passati and falliti:
         nomi = []
