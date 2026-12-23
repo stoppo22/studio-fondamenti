@@ -3,7 +3,7 @@ import { api, nomeProva, type Oggi as Dati, type Previsione, type Prova, type Se
 import { useAvvio } from './Avvio'
 import { durata, minuti, numero, punti } from './logica/formato'
 import { CLASSI, dataBreve, dataLunga, giorno, intervallo, lento, titoloEsame } from './logica/oggi'
-import { Attesa, frecce, Navigazione, Tema, vai } from './ui'
+import { Attesa, frecce, Navigazione, Regolo, Tema, vai } from './ui'
 
 type Tutto = { oggi: Dati; prove: Prova[]; sessioni: Sessione[] }
 
@@ -59,6 +59,8 @@ export default function Oggi() {
   const daProporre = dati?.prove.find((p) => p.id === prossima?.prova_id)
   const esame = oggi ? titoloEsame(oggi.giorni) : null
   const simOggi = prossima?.quando === 'oggi' && !inCorso
+  const comincia = (v: Voce) => (v.sessione_id ? vai(`/esame/${v.sessione_id}`)
+    : void avvio.esercizio(v.prova_id, { esercizio: v.esercizio, ripasso_di: v.ripasso_di ?? undefined }))
   const simulazione = prossima && (
     <p className={simOggi ? 'prossima sopra' : 'prossima'}>
       <span><b>{simOggi ? 'Simulazione di oggi' : `Prossima simulazione ${prossima.quando === 'oggi' ? 'oggi' : `il ${dataLunga(prossima.quando)}`}`}</b>: {nomeProva(prossima.prova_id)}. {prossima.frase}</span>
@@ -94,19 +96,12 @@ export default function Oggi() {
           <Tipi tipi={oggi!.tipi} />
         </div>
       ) : primoGiorno ? (
-        <section className="primo">
-          <p>Nessun dato ancora. Comincia da una prova intera: dice da dove partire.</p>
-          {daProporre ? <button className="primario" onClick={() => avvio.chiedi(daProporre)}>Comincia {nomeProva(daProporre.id)}</button>
-            : <button className="primario" onClick={() => vai('/prove')}>Scegli una prova</button>}
-          <p className="tenue">Dura 3 ore. Se oggi non le hai, da <button className="link" onClick={() => vai('/prove')}>Prove</button> puoi fare un solo esercizio.</p>
-        </section>
+        <PrimoGiorno prova={daProporre} voci={oggi!.da_fare} attende={avvio.attende} simula={avvio.chiedi} comincia={comincia} />
       ) : oggi && (
         <div className={inCorso ? 'colonne-oggi secondo' : 'colonne-oggi'}>
           <div>
             {simOggi && simulazione}
-            <DaFare oggi={oggi} principale={!inCorso && !simOggi} invece={simOggi} attende={avvio.attende}
-              comincia={(v) => (v.sessione_id ? vai(`/esame/${v.sessione_id}`)
-                : void avvio.esercizio(v.prova_id, { esercizio: v.esercizio, ripasso_di: v.ripasso_di ?? undefined }))} />
+            <DaFare oggi={oggi} principale={!inCorso && !simOggi} invece={simOggi} attende={avvio.attende} comincia={comincia} />
             {!simOggi && simulazione}
           </div>
           <div>
@@ -145,6 +140,33 @@ export default function Oggi() {
   )
 }
 
+/** Chi apre l'app per la prima volta: cos'è, com'è fatto l'esame, da dove cominciare. */
+function PrimoGiorno({ prova, voci, attende, simula, comincia }: { prova?: Prova; voci: Voce[]; attende: boolean; simula(p: Prova): void; comincia(v: Voce): void }) {
+  const unaPerTipo = voci.filter((v, i) => voci.findIndex((w) => w.tipo === v.tipo) === i).slice(0, 3).sort((a, b) => a.minuti - b.minuti)
+  const data = prova?.id.match(/\d{4}-\d{2}-\d{2}/)?.[0]
+  return (
+    <div className="primo">
+      <h2 className="titolo">Allenati sulle prove vere di Fondamenti di Programmazione</h2>
+      <p>Scrivi il codice qui, lo corregge il <code>grade.py</code> della prova e vedi dove hai perso punti. Dal giorno dopo, in questa pagina trovi gli esercizi da ripassare.</p>
+      {prova && (
+        <>
+          <h2>L’esame: {prova.esercizi.length} esercizi, {numero(prova.massimo)} punti, {numero(prova.durata_min / 60)} ore. Si supera con {numero(prova.soglia)}.</h2>
+          <div inert aria-hidden="true"><Regolo esercizi={prova.esercizi.map((e) => ({ id: e.id, massimo: e.massimo, presi: null }))} soglia={prova.soglia} aperto={null} scegli={() => {}} /></div>
+        </>
+      )}
+      <h2>Se hai 3 ore, fai una prova intera</h2>
+      <p className="prossima">
+        <span>{data && `È quella del ${dataLunga(data)} ${data.slice(0, 4)}. `}Alla fine hai il voto e sai su cosa lavorare.</span>
+        <button className="primario" onClick={() => (prova ? simula(prova) : vai('/prove'))}>{prova ? 'Comincia la prova' : 'Scegli una prova'}</button>
+      </p>
+      <h2>Se hai meno tempo, fai un esercizio solo</h2>
+      <p>Non c’è limite di tempo, e se ti blocchi hai tre aiuti.</p>
+      {unaPerTipo.length > 0 && <Voci voci={unaPerTipo} principale={false} attende={attende} comincia={comincia} prima />}
+      <p>Se vuoi scegliere tu, trovi tutto in <button className="link" onClick={() => vai('/prove')}>Prove</button>.</p>
+    </div>
+  )
+}
+
 function DaFare({ oggi, principale, invece, attende, comincia }: { oggi: Dati; principale: boolean; invece: boolean; attende: boolean; comincia(v: Voce): void }) {
   const totale = oggi.da_fare.reduce((s, v) => s + v.minuti, 0)
   if (!oggi.da_fare.length) {
@@ -166,10 +188,10 @@ function DaFare({ oggi, principale, invece, attende, comincia }: { oggi: Dati; p
   )
 }
 
-function Voci({ voci, principale, attende, comincia }: { voci: Voce[]; principale: boolean; attende: boolean; comincia(v: Voce): void }) {
+function Voci({ voci, principale, attende, comincia, prima = false }: { voci: Voce[]; principale: boolean; attende: boolean; comincia(v: Voce): void; prima?: boolean }) {
   return (
       <table>
-        <thead><tr><th>Cosa</th><th>Tipo</th><th className="d">Minuti</th><th>Perché</th><th><span className="nascosto">Azione</span></th></tr></thead>
+        <thead><tr><th>Cosa</th><th>Tipo</th><th className="d">Minuti</th>{!prima && <th>Perché</th>}<th><span className="nascosto">Azione</span></th></tr></thead>
         <tbody>
           {voci.map((v, i) => (
             <tr key={`${v.prova_id}.${v.esercizio}`} tabIndex={0} onKeyDown={(e) => {
@@ -177,10 +199,10 @@ function Voci({ voci, principale, attende, comincia }: { voci: Voce[]; principal
               if (e.key === 'Enter' && e.target === e.currentTarget && !e.repeat) { e.preventDefault(); comincia(v) }
             }}>
               <td className="cosa"><b>{v.breve}</b>{v.generata && <span className="tenue"> Generata</span>}
-                <span className="tenue">{v.esercizio}{!v.generata && ` di ${nomeProva(v.prova_id)}`}</span></td>
+                {!prima && <span className="tenue">{v.esercizio}{!v.generata && ` di ${nomeProva(v.prova_id)}`}</span>}</td>
               <td>{v.tipo}</td>
               <td className="d">{v.minuti}</td>
-              <td>{v.frase}</td>
+              {!prima && <td>{v.frase}</td>}
               <td className="d">
                 <button className={principale && i === 0 ? 'primario' : undefined} disabled={attende}
                   aria-label={`${v.sessione_id ? 'Riprendi' : 'Comincia'}: ${v.breve}`} onClick={() => comincia(v)}>

@@ -315,8 +315,13 @@ dt { color: var(--tenue); }
 .prossima { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
 .prossima span { flex: 1; min-width: 0; }
 .prossima button { flex: none; }
-.primo { max-width: 640px; }
-.primo p { margin-bottom: 16px; }
+.primo { max-width: 880px; }
+.primo > p { max-width: 640px; }
+.primo .prossima { max-width: none; margin-top: 0; }
+.oggi .primo h2.titolo { font-size: 20px; line-height: 26px; margin-top: 8px; }
+.oggi .primo h2 { margin-top: 32px; font-size: 16px; line-height: 24px; }
+.primo .regolo { margin-left: 0; }
+.primo table { margin: 8px 0; }
 .densa th { text-align: left; font-weight: 400; }
 .densa th, .densa td { height: 32px; }
 .intervallo { font-size: 20px; line-height: 26px; font-weight: 620; }
