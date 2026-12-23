@@ -30,8 +30,8 @@ def _percorsi_con_la_barra():
 
     def glob_(*args, **kwargs):
         trovati = cerca(*args, **kwargs)
-        # i testlib recenti sanno di essere su Windows e dividono i percorsi con `\\`
-        if sys._getframe(1).f_locals.get("delim") == "\\":
+        # i testlib recenti sanno di essere su Windows e dividono i percorsi con `\\` (variabile delim, assegnata dopo)
+        if "delim" in sys._getframe(1).f_code.co_varnames:
             return [p.replace("/", "\\") for p in trovati]
         return trovati
 
