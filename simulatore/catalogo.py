@@ -216,7 +216,7 @@ def _base(cartella) -> dict:
 
 def _prova_soluzione(prova, file):
     try:
-        return runner.valuta({**prova, "debug_acceso": False}, con_dati_fittizi(_leggi(file)))
+        return runner.valuta({**prova, "debug_acceso": False}, con_dati_fittizi(_leggi(file)), attesa=60)
     except runner.SandboxAssente:
         raise
     except Exception as e:  # mai il messaggio: può contenere codice della soluzione

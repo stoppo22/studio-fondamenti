@@ -111,7 +111,7 @@ def test_modifica_dal_terminale_non_si_perde(dati):
     file.write_text("")  # svuotato per sbaglio
     assert s.battito(sid, None)["versione"] == v + 2
     assert s.salva(sid, "x = 4\n", 0)["versione"] == v + 2  # stesso testo: niente conflitto
-    file.write_text("x = 5\n")
+    file.write_bytes(b"x = 5\n")
     s.consegna(sid)
     assert s.codice(sid) == "x = 5\n"
 

@@ -172,3 +172,14 @@ def test_ciclo_e_voto_severo(cat, soluzione):
     perso = sum(t["massimo"] for t in e["test"] if t["esercizio"] == "func1")
     assert e["tipo"] == "timeout" and e["totale"] == e["totale_severo"] == 32 - perso
     assert e["durata_ms"] < 40_000
+
+
+def test_percorsi_come_all_esame(cat, tmp_path):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "b.txt").write_bytes(b"")
+    prova = ("import glob, os\nprint(os.path.join('a', 'b'), glob.glob('a/*'), [os.path.join(d, f) for d, _, n in os.walk('a') for f in n])\n"
+             "open('c.txt', 'w').write('x\\n')\n"
+             "def f():\n    delim = os.sep\n    print(glob.glob('a/*')[0].split(delim))\nf()")
+    _, out, _ = runner.esegui(tmp_path, [runner.PYTHON, "-c", prova], 20)
+    assert out == "a/b ['a/b.txt'] ['a/b.txt']\n['a', 'b.txt']\n"
+    assert (tmp_path / "c.txt").read_bytes() == b"x\n"
