@@ -15,7 +15,7 @@ export type Esito = {
   tipo: 'ok' | 'timeout' | 'errore_import' | 'dati_mancanti' | 'errore_grader'
   totale: number; massimo: number; superato: boolean; ricostruito: boolean
   totale_severo: number | null; non_ricorsivi: string[]; durata_ms: number
-  versione?: number; dati_mancanti?: boolean
+  versione?: number; dati_mancanti?: boolean; totale_con_dati?: number
   vincoli?: { tipo: 'func' | 'ex'; richiesti: number; risolti: number }[]
   errore: null | { tipo: string; messaggio: string; riga: number | null }
   esercizi: { id: string; punti: number; massimo: number }[]

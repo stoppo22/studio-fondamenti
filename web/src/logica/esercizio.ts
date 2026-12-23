@@ -108,19 +108,25 @@ export function righeEsercizio(codice: string, ids: string[], id: string): { da:
 }
 
 /** Stessa regola del motore (runner.dati_compilati). */
-export function datiCompilati(codice: string): boolean {
+export const datiCompilati = (codice: string) => rigaDati(codice) === null
+
+/** La riga del primo dato anagrafico da compilare (1 se manca del tutto), o null. */
+export function rigaDati(codice: string): number | null {
   const valori: Record<string, string> = {}
   for (const m of codice.matchAll(/^(nome|cognome|matricola|name|surname|student_id)[ \t]*=[ \t]*(.+?)[ \t]*(?:#.*)?$/gm))
     valori[m[1]] = m[2]
-  return [
+  const manca = [
     ['nome', 'name'],
     ['cognome', 'surname'],
     ['matricola', 'student_id'],
-  ].every((alias) => {
+  ].find((alias) => {
     const a = alias.find((x) => x in valori)
     const v = a ? valori[a].replace(/^["' \t]+|["' \t]+$/g, '') : ''
-    return !['', ...alias.map((x) => x.toUpperCase())].includes(v.trim().toUpperCase())
+    return ['', ...alias.map((x) => x.toUpperCase())].includes(v.trim().toUpperCase())
   })
+  if (!manca) return null
+  const n = codice.split('\n').findIndex((r) => manca.some((x) => new RegExp(`^${x}[ \\t]*=`).test(r)))
+  return n < 0 ? 1 : n + 1
 }
 
 /** Tutti i test falliti e la funzione ancora vuota: non svolto, non sbagliato. */

@@ -1,5 +1,5 @@
 import { useEffect, useState, type KeyboardEvent } from 'react'
-import { api, nomeProva, type Errore, type Prova, type Sessione, type SessioneConCodice } from './api'
+import { api, nomeProva, type Errore, type Oggi, type Prova, type Sessione, type SessioneConCodice } from './api'
 import { useAvvio } from './Avvio'
 import PerchePerso from './PerchePerso'
 import { useRichiesta } from './richiesta'
@@ -8,7 +8,7 @@ import { messiDaParte, sfoltisci } from './logica/copie'
 import { datiCompilati, nonSvolti, prossimoNonRisolto, righeEsercizio } from './logica/esercizio'
 import { durata, minuti, numero, ora, punti, puntiEsame, scontato, vincoliMancati, votoEsame } from './logica/formato'
 import Messi from './Messi'
-import { torna } from './logica/oggi'
+import { altroReport, prossimoDaConfermare, torna } from './logica/oggi'
 import { ErroreGenerale, Falliti, fraseSevera, Grezzo } from './Test'
 import Testo from './Testo'
 import { Attesa, Quadrati, Regolo, vai } from './ui'
@@ -26,6 +26,10 @@ export default function Report({ sid }: { sid: string }) {
   const errori = useRichiesta<Record<string, Errore>>(dati?.sessione.esito ? `/sessioni/${sid}/errori` : null)
   const ripassi = useRichiesta<Record<string, { torna: string | null }>>(dati?.sessione.esito ? `/sessioni/${sid}/ripasso` : null)
   const [tutte, setTutte] = useState<Sessione[]>([])
+  const [confermati, setConfermati] = useState<Record<string, Errore>>({})
+  // l'esercizio la cui causa proposta deve prendere il fuoco, per andare avanti solo con la tastiera
+  const [daFuoco, setDaFuoco] = useState(scelto)
+  const [fine, setFine] = useState<{ es: string; prossimo: string | null }>()
 
   useEffect(() => {
     let vivo = true
@@ -61,11 +65,13 @@ export default function Report({ sid }: { sid: string }) {
     )
 
   const { sessione: s, prova } = dati
-  const esito = dati.sessione.esito
+  const grezzo = dati.sessione.esito
+  // senza dati anagrafici il totale è zero, ma il lavoro si legge come se ci fossero
+  const esito = grezzo.totale_con_dati === undefined ? grezzo : { ...grezzo, totale: grezzo.totale_con_dati }
   const ids = prova.esercizi.map((e) => e.id)
   const suoi = prova.esercizi.filter((e) => !s.esercizio || e.id === s.esercizio)
   const saltati = nonSvolti(s.codice, esito.test, ids)
-  const mancanoDati = !s.esercizio && (esito.dati_mancanti ?? !datiCompilati(s.codice))
+  const mancanoDati = !s.esercizio && (esito.dati_mancanti ?? (esito.tipo === 'dati_mancanti' || !datiCompilati(s.codice)))
   const mancati = s.esercizio ? [] : vincoliMancati(esito.vincoli)
   const severi = puntiEsame(esito)
   const righe = suoi.map((e) => {
@@ -89,6 +95,22 @@ export default function Report({ sid }: { sid: string }) {
   const fuori = !!riga && !!intervallo && (riga.n < intervallo.da || riga.n > intervallo.a)
   const mostrato = intervallo && !fuori ? intervallo : { da: 1, a: s.codice.split(/\r?\n/).length }
   const scegliEsercizio = (id: string) => { setScelto(id); setRiga(undefined) }
+
+  const confermato = async (es: string, errore: Errore) => {
+    const tutti = { ...errori.dati, ...confermati, [es]: errore }
+    setConfermati((c) => ({ ...c, [es]: errore }))
+    const prossimo = prossimoDaConfermare(righe.filter((r) => r.persi > 1e-6).map((r) => r.id), tutti, es)
+    if (prossimo) {
+      scegliEsercizio(prossimo)
+      setDaFuoco(prossimo)
+      return
+    }
+    try {
+      setFine({ es, prossimo: altroReport((await api<Oggi>('/oggi')).da_classificare, sid) })
+    } catch {
+      // la conferma è salvata: manca solo l'invito al report seguente
+    }
+  }
 
   const tasto = (e: KeyboardEvent, i: number) => {
     const j = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Enter' ? i : -1
@@ -139,22 +161,26 @@ export default function Report({ sid }: { sid: string }) {
               {prossimo && <p className="nota"><button disabled={avvio.attende} onClick={() => void avvio.esercizio(prova.id, { esercizio: prossimo, origine: s.da ?? undefined })}>
                 Prossimo non risolto: {prossimo}</button></p>}
             </>
+          ) : mancanoDati ? (
+            <div className="senza-dati">
+              <p><b>0: mancano nome, cognome o matricola</b></p>
+              {esito.tipo === 'dati_mancanti' ? <p>I test non sono stati eseguiti.</p>
+                : esito.totale_con_dati !== undefined && <p>Con i dati avresti preso {punti(votoEsame(esito, false))}.</p>}
+            </div>
           ) : <div className="voto">
             <b>{numero(vero)}</b>
             <p>
-              {mancanoDati ? 'Senza nome, cognome e matricola il voto è zero'
-                : mancati.length && scarto >= -1e-6 ? `${punti(vero)}, ma non superato: ${mancati.join(', ')}.`
+              {mancati.length && scarto >= -1e-6 ? `${punti(vero)}, ma non superato: ${mancati.join(', ')}.`
                 : scarto >= -1e-6 ? (scarto > 1e-6 ? `Superato con ${punti(scarto)} sopra la soglia` : 'Superato, esattamente alla soglia')
                   : `Non superato: ${scarto === -1 ? 'manca 1 punto' : `mancano ${numero(-scarto)} punti`} alla soglia`}
               <span>
-                {mancanoDati ? `I test valevano ${punti(esito.totale)}.`
-                  : perdite.length ? `Hai perso ${perdite.slice(0, 3).map((r, i) => `${i ? '' : `${r.persi === 1 ? '1 punto' : `${numero(r.persi)} punti`} su `}${i ? `${numero(r.persi)} su ` : ''}${r.id}`).join(', ')}${perdite.length > 3 ? ' e altri' : ''}`
+                {perdite.length ? `Hai perso ${perdite.slice(0, 3).map((r, i) => `${i ? '' : `${r.persi === 1 ? '1 punto' : `${numero(r.persi)} punti`} su `}${i ? `${numero(r.persi)} su ` : ''}${r.id}`).join(', ')}${perdite.length > 3 ? ' e altri' : ''}`
                     : 'Nessun punto perso'}
               </span>
             </p>
           </div>}
-          {!mancanoDati && scarto < -1e-6 && mancati.length > 0 && <p className="vincoli">E il vincolo non è rispettato: {mancati.join(', ')}.</p>}
-          {!mancanoDati && scontato(esito) && <p className="errore nota">{fraseSevera(esito)}</p>}
+          {mancati.length > 0 && esito.tipo !== 'dati_mancanti' && (mancanoDati || scarto < -1e-6) && <p className="vincoli">{mancanoDati ? 'Il' : 'E il'} vincolo non è rispettato: {mancati.join(', ')}.</p>}
+          {scontato(esito) && <p className="errore nota">{fraseSevera(esito)}</p>}
           {s.scaduta && <p className="nota">Tempo scaduto alle {ora(s.consegnata!)}: consegnata l’ultima versione salvata.</p>}
           {esito.ricostruito && <p className="nota">Voto ricostruito: un test non terminava, gli altri sono stati eseguiti uno alla volta.</p>}
           {!s.esercizio && s.interruzioni.map((x) => (
@@ -171,7 +197,7 @@ export default function Report({ sid }: { sid: string }) {
                     {scontato(esito) && esito.non_ricorsivi.includes(r.id) && <span className="errore"> non ricorsivo</span>}</td>
                   <td className="d">{numero(r.presi)} / {numero(r.massimo)}</td>
                   <td><Quadrati test={r.test} nonSvolto={saltati.has(r.id)} /></td>
-                  <td><i className="barra" style={{ width: (120 * (s.tempi[r.id] ?? 0)) / lungo }} />{minuti(s.tempi[r.id] ?? 0)}</td>
+                  <td><i className="barra" style={{ width: (120 * (s.tempi[r.id] ?? 0)) / lungo }} />{minuti(s.tempi[r.id] ?? (s.esercizio ? s.trascorso_s : 0))}</td>
                 </tr>
               ))}
             </tbody>
@@ -195,7 +221,9 @@ export default function Report({ sid }: { sid: string }) {
             )}
             {primo && <button onClick={() => analizza(primo.nome)}>Apri l’analisi</button>}
           </div>
-          {attivo.persi > 1e-6 && <PerchePerso key={attivo.id} sid={sid} esercizio={attivo.id} errori={errori} />}
+          {attivo.persi > 1e-6 && <PerchePerso key={attivo.id} sid={sid} esercizio={attivo.id} errori={errori} salvato={confermati[attivo.id]}
+            confermato={(e) => void confermato(attivo.id, e)} fuoco={daFuoco === attivo.id} preso={() => setDaFuoco(null)}
+            fine={fine?.es === attivo.id ? fine : undefined} />}
           {attivo.persi <= 1e-6 && ripassi.dati?.[attivo.id] && <p className="tenue">{torna(ripassi.dati[attivo.id].torna, new Date())}</p>}
           {saltati.has(attivo.id) ? <p className="tenue">La funzione non è stata svolta.</p>
             : <Falliti key={attivo.id} test={attivo.test} vaiAllaRiga={(n) => setRiga({ n })} analisi={analizza} />}

@@ -9,7 +9,7 @@ export function durata(secondi: number): string {
   return `${Math.floor(s / 3600)}:${due(Math.floor(s / 60) % 60)}:${due(s % 60)}`
 }
 
-export const minuti = (s: number) => (s > 0 && s < 60 ? 'meno di 1 min' : `${Math.round(s / 60)} min`)
+export const minuti = (s: number) => (s < 60 ? 'meno di 1 min' : `${Math.round(s / 60)} min`)
 
 export const ora = (iso: string | number) =>
   new Date(iso).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })

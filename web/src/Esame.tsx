@@ -4,7 +4,7 @@ import Confronto from './Confronto'
 import { api, ErroreApi, nomeProva, posta, urlFile, type FileLavoro, type Prova, type Sessione, type SessioneConCodice, type Esito } from './api'
 import { Coda } from './logica/coda'
 import { messiDaParte } from './logica/copie'
-import { datiCompilati, esercizioAlRigo, motivoConferma, nonSvolti, rigaCorpo, soloPass } from './logica/esercizio'
+import { datiCompilati, esercizioAlRigo, motivoConferma, nonSvolti, rigaCorpo, rigaDati, soloPass } from './logica/esercizio'
 import { riprendi, sostituisci } from './logica/ripresa'
 import { durata, fattoreIntero, linguetteDati, numero, ora, punti, puntiEsame, scontato, votoEsame } from './logica/formato'
 import { dimenticaLancio, lancioSalvato, memoria, salvaLancio, scheda, type Lancio } from './memoria'
@@ -645,22 +645,34 @@ export default function Esame({ sid }: { sid: string }) {
       )}
       {consegna && dati && !solo && (
         <Finestra titolo="Consegnare la prova?" chiudi={() => consegna.da === undefined && setConsegna(null)}>
+          {!datiCompilati(codice) && <p className="errore">Mancano nome, cognome o matricola: senza, il voto è zero.</p>}
           <dl>
             <dt>Ultima esecuzione</dt>
             <dd>{esito ? `${numero(voto!)} su ${numero(esito.massimo)} punti` : 'non hai ancora lanciato grade.py'}
               {esito && scontato(esito) && <p className="errore">{fraseSevera(esito)}</p>}</dd>
             <dt>Non svolti</dt>
             <dd>{[...nonSvolti(codice, esito?.test ?? [], ids.current)].join(', ') || 'nessuno'}</dd>
-            <dt>Dati anagrafici</dt>
-            <dd className={datiCompilati(codice) ? undefined : 'errore'}>{datiCompilati(codice) ? 'compilati' : 'Compila nome, cognome e matricola: senza, il voto è zero'}</dd>
+            {datiCompilati(codice) && <><dt>Dati anagrafici</dt><dd>compilati</dd></>}
             <dt>Tempo rimasto</dt>
             <dd>{durata(rimasto())}</dd>
           </dl>
           {consegna.errore && <p className="errore" role="alert">{consegna.errore}</p>}
           {consegna.da !== undefined && <p role="status">Sto calcolando il voto, {Math.floor((Date.now() - consegna.da) / 1000)} s</p>}
           <div className="azioni">
-            <button className="primario" disabled={consegna.da !== undefined} onClick={() => void consegnaOra()}>Consegna</button>
-            <button disabled={consegna.da !== undefined} onClick={() => setConsegna(null)} data-fuoco>Torna alla prova</button>
+            {datiCompilati(codice) ? (
+              <button className="primario" disabled={consegna.da !== undefined} onClick={() => void consegnaOra()}>Consegna</button>
+            ) : (
+              <>
+                <button className="primario" data-fuoco disabled={consegna.da !== undefined} onClick={() => {
+                  const riga = rigaDati(codice)!
+                  setConsegna(null)
+                  // dopo che la finestra, chiudendosi, ha rimesso il fuoco dov'era
+                  requestAnimationFrame(() => requestAnimationFrame(() => vaiARiga(riga)))
+                }}>Compila i dati</button>
+                <button disabled={consegna.da !== undefined} onClick={() => void consegnaOra()}>Consegna lo stesso</button>
+              </>
+            )}
+            <button disabled={consegna.da !== undefined} onClick={() => setConsegna(null)} data-fuoco={datiCompilati(codice) || undefined}>Torna alla prova</button>
           </div>
         </Finestra>
       )}

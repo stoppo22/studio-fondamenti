@@ -340,9 +340,21 @@ dt { color: var(--tenue); }
 .settimana { display: flex; gap: 4px; list-style: none; }
 .prove .settimana li { flex: 1; display: flex; flex-direction: column; border-top: 1px solid var(--linea); font-size: 14px; }
 .perche { margin: 0 0 12px; border-block: 1px solid var(--linea); padding: 8px 0; }
-.perche > div { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
-.perche button { height: 28px; padding: 0 8px; border-color: var(--linea); }
+.perche .scelte, .perche .cause { display: flex; flex-wrap: wrap; gap: 4px; }
+.perche .scelte { margin: 6px 0; }
+.perche button { height: 28px; padding: 0 6px; border-color: var(--linea); }
 .perche button[aria-pressed='true'] { background: var(--sel); border-color: var(--ink); font-weight: 560; }
-.perche .conferma { border-color: var(--ink); margin-left: auto; }
+.perche .conferma { border-color: var(--ink); }
 .colonne-oggi th, .colonne-oggi td.d { white-space: nowrap; }
 .colonne-oggi th:nth-child(2) { width: 8.5em; }
+.senza-dati { margin-bottom: 16px; }
+.senza-dati b { font-size: 24px; line-height: 30px; font-weight: 620; }
+.tipi .intesta { min-height: 0; color: var(--tenue); white-space: nowrap; }
+.tipi .intesta span { grid-column: 4; }
+.tipi .tempo { white-space: nowrap; }
+.primo-tentativo { font-size: 13px; margin-top: 4px; }
+.prossima.sopra { margin: 0 0 24px; border-block: 1px solid var(--ink); padding: 12px 0; }
+.oggi .dopo { max-width: 640px; }
+.oggi .dopo h2 { margin-top: 24px; }
+/* le cinque cause e Conferma in una riga */
+@media (min-width: 1440px) { .rapporto { grid-template-columns: minmax(0, 1fr) 680px; } }
