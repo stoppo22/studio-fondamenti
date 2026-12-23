@@ -86,6 +86,7 @@ def ambiente(cartella) -> dict:
 
 
 RIGHE = ".sim-righe"  # lo scrive compat/sitecustomize.py quando il processo finisce
+USCITA = "_uscita"  # la sua voce per un sys.exit del codice dello studente
 
 
 # ---------------------------------------------------------------- copia pulita
@@ -354,9 +355,16 @@ def _test_singolo(prova, codice, severo, nome, ferma=None, temp=None):
         righe = _leggi_csv(cartella) or {}
         punti = righe.get(nome, info.get("punti"))
         if punti is None:
-            return _risultato(nome, "non_eseguito", info=info), output
+            uscita = _leggi_righe(cartella).get(USCITA, (None, None))[1]
+            return {**_risultato(nome, "non_eseguito", info=info), "uscita": uscita}, output
         return _risultato(nome, "ok" if punti > 0 else "fallito", punti, info,
                           _leggi_righe(cartella)), output
+
+
+def _uscita(test: list[dict]) -> int | None:
+    """La riga del sys.exit vista dai test eseguiti uno a uno; la chiave di servizio non esce nell'Esito."""
+    righe = [t.pop("uscita") for t in test if "uscita" in t]
+    return next((r for r in righe if r), None)
 
 
 def _singoli(prova, codice, severo, nomi, ferma) -> list[dict]:
@@ -411,6 +419,7 @@ def _corsa(prova, codice, cartella, severo, attesa, ferma=None) -> dict:
         else:
             totale = sum(t["punti"] for t in test)
     return {"test": test, "totale": round(totale, 6), "rc": rc, "output": output,
+            "uscita": _leggi_righe(cartella).get(USCITA, (None, None))[1] or _uscita(test),
             "scaduto": scaduto, "ricostruito": ricostruito, "import_bloccato": import_bloccato}
 
 
@@ -442,6 +451,7 @@ def _solo(prova, codice, esercizio, cartella, ferma, temp) -> dict:
             _prepara(prova, codice, Path(tmp) / "t", True)
             bloccato = esegui(Path(tmp) / "t", [PYTHON, "-B", "-c", "import program"], ATTESA_TEST_SINGOLO, ferma)[2]
     return {"test": test, "totale": round(sum(t["punti"] for t in test), 6), "ricostruito": False,
+            "uscita": _uscita(test),
             "output": "".join(o for _, o in corse), "scaduto": any(t["stato"] == "timeout" for t in test),
             "import_bloccato": bloccato}
 
@@ -453,6 +463,19 @@ def dati_compilati(codice: str) -> bool:
         if v.strip().upper() in {"", *(a.upper() for a in alias)}:
             return False
     return True
+
+
+VINCOLO = re.compile(r"risolvere almeno (\d+) esercizi\w* di tipo (func|ex)\b")
+
+
+def vincoli(prova: dict, esercizi: list[dict]) -> list[dict]:
+    """Ciò che il testo della prova chiede oltre al punteggio. Risolto = punti pieni anche con il voto severo."""
+    richiesti = {t: int(n) for n, t in VINCOLO.findall(testo_vuoto(prova))}
+    pieno = lambda e: e["massimo"] > 0 and \
+        (e["punti"] if e["punti_severi"] is None else e["punti_severi"]) >= e["massimo"] - 1e-6
+    return [{"tipo": t, "richiesti": n,
+             "risolti": sum(bool(re.fullmatch(t + r"\d+", e["id"])) and pieno(e) for e in esercizi)}
+            for t, n in richiesti.items()]
 
 
 def _errore(codice, r, anagrafici=True) -> tuple[str, dict | None]:
@@ -472,7 +495,11 @@ def _errore(codice, r, anagrafici=True) -> tuple[str, dict | None]:
 
     if r["import_bloccato"]:
         return "timeout", {"tipo": "Timeout", "messaggio": "program.py non termina già quando viene importato.", "riga": None}
+    uscita = r.get("uscita")
     if nessuno and not r["scaduto"]:
+        if uscita:
+            return "errore_import", {"tipo": "SystemExit", "riga": uscita,
+                                     "messaggio": "Il programma si chiude da solo (sys.exit o exit) prima dei test."}
         if righe:
             tipo, msg = ultima[-1] if ultima else ("Errore", "")
             return "errore_import", {"tipo": tipo, "messaggio": msg[:2000], "riga": int(righe[-1])}
@@ -490,7 +517,7 @@ def _errore(codice, r, anagrafici=True) -> tuple[str, dict | None]:
         return "timeout", {"tipo": "Timeout", "riga": None,
                            "messaggio": f"Non terminano: {', '.join(bloccati)}." if bloccati else "Tempo massimo superato."}
     if any(t["stato"] == "non_eseguito" for t in r["test"]):
-        return "errore_grader", {"tipo": "Interrotto", "riga": None,
+        return "errore_grader", {"tipo": "Interrotto", "riga": uscita,
                                  "messaggio": "grade.py si è fermato prima della fine: controlla che il codice "
                                               "non usi sys.exit() o exit()."}
     return "ok", None
@@ -535,13 +562,16 @@ def valuta(prova: dict, codice: str | None, cartella=None, attesa: float | None 
                  "massimo": esercizi_max.get(i, 0), "punti_severi": severi.get(i)} for i in ids]
     output, troncato = tronca(r["output"])
     massimo = prova.get("massimo", 0)
-    superato = r["totale"] >= prova.get("soglia", 18) - 1e-6 and dati_compilati(codice)
+    richiesti = [] if solo else vincoli(prova, esercizi)
+    superato = r["totale"] >= prova.get("soglia", 18) - 1e-6 and dati_compilati(codice) \
+        and all(v["risolti"] >= v["richiesti"] for v in richiesti)
     if solo:
         massimo = esercizi_max.get(solo, 0)
         superato = r["totale"] >= massimo - 1e-6
         esercizi = [e for e in esercizi if e["id"] == solo]
     return {
         "tipo": tipo, "totale": r["totale"], "massimo": massimo, "superato": superato,
+        "vincoli": richiesti, "dati_mancanti": not solo and not dati_compilati(codice),
         "ricostruito": r["ricostruito"], "totale_severo": severo, "non_ricorsivi": non_ricorsivi,
         "durata_ms": round((time.monotonic() - inizio) * 1000), "errore": errore,
         "esercizi": esercizi, "test": r["test"], "output": output, "output_troncato": troncato,

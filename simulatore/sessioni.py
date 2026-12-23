@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS sessione(
   consegnata TEXT, durata_s REAL NOT NULL, trascorso_s REAL NOT NULL DEFAULT 0, ultimo TEXT NOT NULL,
   tempi TEXT NOT NULL, interruzioni TEXT NOT NULL DEFAULT '[]', versione INTEGER NOT NULL DEFAULT 0,
   salvato_il TEXT, scaduta INTEGER NOT NULL DEFAULT 0, esito TEXT,
-  esercizio TEXT, aiuti TEXT NOT NULL DEFAULT '{}');
+  esercizio TEXT, aiuti TEXT NOT NULL DEFAULT '{}', da TEXT);
 CREATE TABLE IF NOT EXISTS versione(
   sessione_id TEXT, n INTEGER, codice TEXT, istante TEXT, esercizio TEXT, PRIMARY KEY(sessione_id, n));
 """
@@ -76,6 +76,8 @@ class Sessioni:
             self.db.execute("ALTER TABLE sessione ADD COLUMN esercizio TEXT")
             self.db.execute("ALTER TABLE sessione ADD COLUMN aiuti TEXT NOT NULL DEFAULT '{}'")
             self.db.execute("COMMIT")
+        if "da" not in [c["name"] for c in self.db.execute("PRAGMA table_info(sessione)")]:
+            self.db.execute("ALTER TABLE sessione ADD COLUMN da TEXT")
         for sql in INDICI:
             self.db.execute(sql)
 
@@ -111,17 +113,28 @@ class Sessioni:
             "consegnata": r["consegnata"], "durata_s": self._durata(r), "trascorso_s": round(r["trascorso_s"]),
             "tempi": {k: round(v) for k, v in json.loads(r["tempi"]).items()},
             "interruzioni": json.loads(r["interruzioni"]), "versione": r["versione"], "salvato_il": r["salvato_il"],
-            "scaduta": bool(r["scaduta"]), "esito": json.loads(r["esito"]) if r["esito"] else None,
-            "esercizio": r["esercizio"], "aiuti": json.loads(r["aiuti"]),
+            "scaduta": bool(r["scaduta"]), "esito": self._esito(r),
+            "esercizio": r["esercizio"], "aiuti": json.loads(r["aiuti"]), "da": r["da"],
         }
+
+    @staticmethod
+    def _esito(r):
+        if not r["esito"]:
+            return None
+        esito = json.loads(r["esito"])  # quelli della fase 1 non hanno i campi nuovi
+        return {"versione": r["versione"], "vincoli": [],
+                "dati_mancanti": esito.get("tipo") == "dati_mancanti", **esito}
 
     @staticmethod
     def _durata(r):
         return None if r["esercizio"] else round(r["durata_s"])
 
-    def codice(self, sid) -> str:
-        r = self._riga(sid)
-        v = self._q("SELECT codice FROM versione WHERE sessione_id = ? AND n = ?", sid, r["versione"])
+    def codice(self, sid, versione: int | None = None) -> str:
+        if versione is None:
+            versione = self._riga(sid)["versione"]
+        v = self._q("SELECT codice FROM versione WHERE sessione_id = ? AND n = ?", sid, versione)
+        if not v:
+            raise Errore(404, "versione_sconosciuta", "Questa versione del codice non esiste.")
         return v[0]["codice"]
 
     def _assorbi(self, sid):
@@ -165,7 +178,8 @@ class Sessioni:
                 s["esito"] = {k: v for k, v in s["esito"].items() if k not in ("output", "test")}
         return res
 
-    def crea(self, prova_id: str, esercizio: str | None = None, da: str | None = None) -> dict:
+    def crea(self, prova_id: str, esercizio: str | None = None, da: str | None = None,
+             origine: str | None = None) -> dict:
         prova = self._prova(prova_id)
         if esercizio is None:
             if prova["stato"] != "verificata":
@@ -175,13 +189,12 @@ class Sessioni:
             raise Errore(422, "esercizio_non_usabile", "Questo esercizio non si può usare: non è stato verificato.")
         sid = uuid.uuid4().hex[:12]
         adesso = _iso(self.orologio())
-        if da is None:
-            codice = runner.testo_vuoto(prova)
-        else:
-            r = self._riga(da)
+        origine = da or (origine if esercizio else None)
+        if origine:
+            r = self._riga(origine)
             if r["stato"] != "consegnata" or r["prova_id"] != prova_id:
                 raise Errore(422, "da_non_usabile", "Si riparte solo da una sessione consegnata della stessa prova.")
-            codice = self.codice(da)
+        codice = self.codice(da) if da else runner.testo_vuoto(prova)
         tempi = {**{e["id"]: 0 for e in prova["esercizi"]}, "altro": 0}
         durata = 0 if esercizio else self.durata_s or prova["durata_min"] * 60
         with self._db_lock:
@@ -198,9 +211,9 @@ class Sessioni:
                              sessione_id=aperta[0]["id"])
             runner.copia_pulita(prova, percorsi.DATI / "sessioni" / sid / "lavoro", codice)
             self._q("INSERT INTO versione VALUES (?, 0, ?, ?, NULL)", sid, codice, adesso)
-            self._q("INSERT INTO sessione(id, prova_id, stato, iniziata, durata_s, ultimo, tempi, esercizio) "
-                    "VALUES (?, ?, 'in_corso', ?, ?, ?, ?, ?)",
-                    sid, prova_id, adesso, durata, adesso, json.dumps(tempi), esercizio)
+            self._q("INSERT INTO sessione(id, prova_id, stato, iniziata, durata_s, ultimo, tempi, esercizio, da) "
+                    "VALUES (?, ?, 'in_corso', ?, ?, ?, ?, ?, ?)", sid, prova_id, adesso, durata, adesso,
+                    json.dumps(tempi), esercizio, origine if esercizio else None)
         return self._vista(self._riga(sid))
 
     def _intera_in_corso(self, prova_id):
@@ -279,11 +292,15 @@ class Sessioni:
 
     def esegui(self, sid: str) -> dict:
         self._in_corso(sid)
-        r, ferma = self._assorbi(sid), threading.Event()
+        with self._db_lock:  # versione e codice della stessa istantanea
+            r = self._assorbi(sid)
+            codice = self.codice(sid)
+        ferma = threading.Event()
         self.interrompi(sid)
         self._ferme[sid] = ferma
         try:
-            return runner.valuta(self._prova(r["prova_id"]), self.codice(sid), ferma=ferma, solo=r["esercizio"])
+            esito = runner.valuta(self._prova(r["prova_id"]), codice, ferma=ferma, solo=r["esercizio"])
+            return {**esito, "versione": r["versione"]}
         except runner.Interrotto:
             raise Errore(409, "interrotto", "Esecuzione interrotta.")
         finally:
@@ -309,7 +326,8 @@ class Sessioni:
             if copia.exists():  # resto di un voto interrotto
                 shutil.rmtree(copia)
             esito = runner.valuta(self._prova(r["prova_id"]), self.codice(sid), cartella=copia, solo=r["esercizio"])
-            self._q("UPDATE sessione SET esito = ? WHERE id = ?", json.dumps(esito), sid)
+            self._q("UPDATE sessione SET esito = ? WHERE id = ?",
+                    json.dumps({**esito, "versione": r["versione"]}), sid)
 
     def consegna(self, sid: str) -> dict:
         """Idempotente: la seconda consegna restituisce la prima."""
@@ -330,8 +348,8 @@ class Sessioni:
 
     # ------------------------------------------------------------ confronto, passi, soluzione, aiuti
 
-    def _vista_test(self, sid, test):
-        """(prova, codice, cartella dei risultati) dopo aver controllato che il test si possa guardare."""
+    def _vista_test(self, sid, test, versione: str | None = None):
+        """(prova, codice, versione, cartella dei risultati) dopo aver controllato che il test si possa guardare."""
         r = self._riga(sid)
         intera_aperta = not r["esercizio"] and r["stato"] != "consegnata"
         if intera_aperta or self._intera_in_corso(r["prova_id"]):
@@ -340,8 +358,14 @@ class Sessioni:
         prova = self._prova(r["prova_id"])
         if not any(test in e["test"] and r["esercizio"] in (None, e["id"]) for e in prova["esercizi"]):
             raise Errore(404, "test_sconosciuto", "Questo test non esiste.")
-        dest = self.cartella(sid) / "confronti" / str(r["versione"]) / test
-        return prova, self.codice(sid), dest
+        if versione is None:
+            n = r["versione"]
+        elif re.fullmatch(r"\d{1,9}", versione):
+            n = int(versione)
+        else:
+            raise Errore(404, "versione_sconosciuta", "Questa versione del codice non esiste.")
+        codice = self.codice(sid, n)
+        return prova, codice, n, self.cartella(sid) / "confronti" / str(n) / test
 
     def _calcolata(self, file, calcola):
         """Il risultato salvato, oppure calcolato ora e scritto in modo atomico."""
@@ -355,19 +379,29 @@ class Sessioni:
                     tmp.replace(file)
         return json.loads(file.read_text(encoding="utf-8"))
 
-    def confronto(self, sid: str, test: str) -> dict:
-        prova, codice, dest = self._vista_test(sid, test)
+    def confronto(self, sid: str, test: str, versione: str | None = None) -> dict:
+        prova, codice, n, dest = self._vista_test(sid, test, versione)
         url = f"/api/sessioni/{sid}/confronti/{test}"
-        return self._calcolata(dest / "confronto.json", lambda: confronto.calcola(prova, codice, test, dest, url))
+        c = self._calcolata(dest / "confronto.json",
+                            lambda: confronto.calcola(prova, codice, test, dest, url, f"?versione={n}"))
+        return self._come_nel_voto(self._riga(sid), c, n)
 
-    def immagine(self, sid: str, test: str, nome: str):
-        file = self._vista_test(sid, test)[2] / nome
+    def _come_nel_voto(self, r, c, n):
+        """Un test che grade.py non ha eseguito (sys.exit in uno precedente) non può risultare superato."""
+        esito = self._esito(r)
+        if not esito or esito["versione"] != n or r["esercizio"] or \
+                not any(t["nome"] == c["test"] and t["stato"] == "non_eseguito" for t in esito["test"]):
+            return c
+        return confronto.non_eseguito(c, esito["errore"])
+
+    def immagine(self, sid: str, test: str, nome: str, versione: str | None = None):
+        file = self._vista_test(sid, test, versione)[3] / nome
         if not re.fullmatch(r"(mio|atteso)-\d+\.png", nome) or not file.is_file():
             raise Errore(404, "file_non_trovato", "Immagine non trovata.")
         return file
 
-    def passi(self, sid: str, test: str) -> dict:
-        prova, codice, dest = self._vista_test(sid, test)
+    def passi(self, sid: str, test: str, versione: str | None = None) -> dict:
+        prova, codice, _, dest = self._vista_test(sid, test, versione)
         return self._calcolata(dest / "passi.json", lambda: passi.calcola(prova, codice, test))
 
     def _esercizio(self, r, esercizio):
@@ -384,12 +418,20 @@ class Sessioni:
             voce.update(campi)
             self._q("UPDATE sessione SET aiuti = ? WHERE id = ?", json.dumps(aiuti), sid)
 
+    def _esercizio_aperto(self, prova_id, esercizio) -> bool:
+        """C'è una sessione in corso su questo esercizio, o sul suo corrispondente riciclato in un'altra prova."""
+        cat = catalogo.carica()
+        coppie = lambda a, b: [c for s in cat.get(a, {}).get("simili", []) if s["prova_id"] == b for c in s["esercizi"]]
+        return any((r["prova_id"], r["esercizio"]) == (prova_id, esercizio)
+                   or [esercizio, r["esercizio"]] in coppie(prova_id, r["prova_id"])
+                   or [r["esercizio"], esercizio] in coppie(r["prova_id"], prova_id)
+                   for r in self._q("SELECT prova_id, esercizio FROM sessione "
+                                    "WHERE stato = 'in_corso' AND esercizio IS NOT NULL"))
+
     def soluzione(self, sid: str, esercizio: str) -> dict:
         r = self._riga(sid)
         prova, voce = self._esercizio(r, esercizio)
-        if self._intera_in_corso(r["prova_id"]) or self._q(
-                "SELECT 1 FROM sessione WHERE stato = 'in_corso' AND prova_id = ? AND esercizio = ?",
-                r["prova_id"], esercizio):
+        if self._intera_in_corso(r["prova_id"]) or self._esercizio_aperto(r["prova_id"], esercizio):
             raise Errore(403, "soluzione_chiusa", "Hai una sessione in corso su questo esercizio: "
                          "la soluzione si apre quando la consegni o la abbandoni.")
         if r["stato"] != "consegnata":

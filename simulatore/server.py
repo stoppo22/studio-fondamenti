@@ -107,6 +107,12 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
             return JSONResponse(await run_in_threadpool(funzione, request.path_params))
         return gestore
 
+    def di_versione(funzione):
+        async def gestore(request: Request):
+            p, versione = request.path_params, request.query_params.get("versione")
+            return JSONResponse(await run_in_threadpool(funzione, p["id"], p["test"], versione))
+        return gestore
+
     def prove(_):
         return [_senza_testo(p) for p in catalogo.carica().values()]
 
@@ -118,7 +124,7 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
 
     async def crea_sessione(r):
         corpo = await _corpo(r, prova_id=str)
-        extra = {k: corpo.get(k) for k in ("esercizio", "da")}
+        extra = {k: corpo.get(k) for k in ("esercizio", "da", "origine")}
         if any(v is not None and not isinstance(v, str) for v in extra.values()):
             raise Errore(400, "richiesta_non_valida", "Richiesta non valida.")
         return JSONResponse(await run_in_threadpool(lambda: s.crea(corpo["prova_id"], **extra)), 201)
@@ -134,7 +140,8 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
 
     def immagine(r: Request):
         p = r.path_params
-        return FileResponse(s.immagine(p["id"], p["test"], p["nome"]), media_type="image/png",
+        return FileResponse(s.immagine(p["id"], p["test"], p["nome"], r.query_params.get("versione")),
+                            media_type="image/png",
                             headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "no-store"})
 
     async def battito(r):
@@ -209,9 +216,9 @@ def crea_app(porta: int, sessioni: Sessioni | None = None) -> Starlette:
         Route(base + "/interrompi", api(lambda p: s.interrompi(p["id"])), methods=["POST"]),
         Route(base + "/consegna", api(lambda p: s.consegna(p["id"])), methods=["POST"]),
         Route(base + "/abbandona", api(lambda p: s.abbandona(p["id"])), methods=["POST"]),
-        Route(base + "/confronti/{test}", api(lambda p: s.confronto(p["id"], p["test"]))),
+        Route(base + "/confronti/{test}", di_versione(s.confronto)),
         Route(base + "/confronti/{test}/{nome}", immagine),
-        Route(base + "/passi/{test}", api(lambda p: s.passi(p["id"], p["test"]))),
+        Route(base + "/passi/{test}", di_versione(s.passi)),
         Route(base + "/soluzione/{esercizio}", api(lambda p: s.soluzione(p["id"], p["esercizio"]))),
         Route(base + "/aiuti/{esercizio}", api(lambda p: s.aiuti(p["id"], p["esercizio"]))),
         Route(base + "/aiuti/{esercizio}", apri_aiuto, methods=["POST"]),

@@ -32,6 +32,8 @@ def _segui_righe(destinazione):
             if tb.tb_frame.f_code.co_filename.endswith("program.py"):
                 riga = tb.tb_lineno
             tb = tb.tb_next
+        if riga and isinstance(errore, SystemExit):
+            trovate["_uscita"] = ("SystemExit", riga)
         while f and not f.f_code.co_name.startswith("test"):
             f = f.f_back
         if f and riga:

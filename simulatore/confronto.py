@@ -15,6 +15,7 @@ from . import percorsi, runner, soluzioni
 
 MAX_RIGHE = 2000
 MAX_TESTO = 20_000
+FORMATO = ".4"  # cambia quando cambia ciò che lo strumento scrive: gli attesi si ricalcolano
 _lock_attesi = threading.Lock()
 
 
@@ -41,7 +42,7 @@ def _copia_png(sim: Path, nome, destinazione: Path) -> bool:
 
 def attesi(prova, test) -> tuple[dict, Path]:
     """Il test eseguito con la soluzione ufficiale. Si calcola una volta sola."""
-    cartella = percorsi.DATI / "attesi" / prova["id"] / test
+    cartella = percorsi.DATI / "attesi" / prova["id"] / f"{test}{FORMATO}"
     if dati := leggi_dati(cartella / "dati.json"):
         return dati, cartella
     with _lock_attesi:
@@ -89,6 +90,21 @@ def _nidificato(a: dict) -> str:
     return testo(a["radice"], 0)
 
 
+def ordine(n: dict):
+    """Chiave di ordinamento naturale: numeri come numeri, stringhe come stringhe, tipi diversi a gruppi."""
+    if n.get("k") == "s":
+        return (2, [ordine(x) for x in n["c"]])
+    r, t = n.get("r", ""), n["t"]
+    try:
+        if t in ("int", "float", "bool"):
+            return (0, float(1 if r == "True" else 0 if r == "False" else r))
+        if t == "str":
+            return (1, ast.literal_eval(r))
+    except (ValueError, SyntaxError, OverflowError):
+        pass
+    return (3, t, r)
+
+
 def compatto(n: dict) -> str:
     k = n.get("k")
     if k == "a":
@@ -101,9 +117,7 @@ def compatto(n: dict) -> str:
     if k == "m":
         dentro = [f"{compatto(x)}: {compatto(y)}" for x, y in n["c"]]
     else:
-        dentro = [compatto(x) for x in n["c"]]
-        if k == "i":
-            dentro.sort()
+        dentro = [compatto(x) for x in (sorted(n["c"], key=ordine) if k == "i" else n["c"])]
     if n.get("tronco"):
         dentro.append("...")
     return da + ", ".join(dentro) + a
@@ -118,11 +132,21 @@ def righe_di(n: dict, prefisso="", larghezza=80) -> list[str]:
     res = [prefisso + da]
     voci = [(f"{compatto(x)}: ", y) for x, y in n["c"]] if n["k"] == "m" else [("", x) for x in n["c"]]
     if n["k"] == "i":
-        voci.sort(key=lambda v: compatto(v[1]))
+        voci.sort(key=lambda v: ordine(v[1]))
     for chiave, x in voci:
         res += ["  " + r for r in righe_di(x, chiave, larghezza - 2)]
         res[-1] += ","
     return [*res, a]
+
+
+def ordinato(n: dict) -> dict:
+    """I dizionari con le chiavi in ordine: due uguali scritti in ordine diverso danno le stesse righe."""
+    k = n.get("k")
+    if k == "m":
+        return {**n, "c": sorted(([x, ordinato(y)] for x, y in n["c"]), key=lambda c: ordine(c[0]))}
+    if k in ("s", "i"):
+        return {**n, "c": [ordinato(x) for x in n["c"]]}
+    return n
 
 
 def canonico(n) -> str:
@@ -187,13 +211,14 @@ def _elementi(n: dict) -> list[str]:
     if k == "s":
         return [r for x in n["c"] for r in righe_di(x)]
     if k == "i":
-        return [r for x in sorted(n["c"], key=compatto) for r in righe_di(x)]
+        return [r for x in sorted(n["c"], key=ordine) for r in righe_di(x)]
     if k == "m":
         return [r for x, y in n["c"] for r in righe_di(y, f"{compatto(x)}: ")]
     return righe_di(n)
 
 
 def righe_valori(mio, atteso) -> list[dict]:
+    mio, atteso = mio and ordinato(mio), atteso and ordinato(atteso)
     if mio is None:
         return [_riga(None, r, "manca") for r in _elementi(atteso)] if atteso else []
     if atteso is None:
@@ -203,12 +228,16 @@ def righe_valori(mio, atteso) -> list[dict]:
     if mio.get("k") == "m":
         miei = {compatto(x): y for x, y in mio["c"]}
         suoi = {compatto(x): y for x, y in atteso["c"]}
+        chiavi = {compatto(x): ordine(x) for x, _ in [*mio["c"], *atteso["c"]]}
         res = []
-        for c in [*suoi, *(c for c in miei if c not in suoi)]:
+        for c in sorted(chiavi, key=chiavi.get):
             a = righe_di(miei[c], f"{c}: ") if c in miei else []
             b = righe_di(suoi[c], f"{c}: ") if c in suoi else []
             res += allinea(a, b)
         return res
+    if mio.get("k") == "s" == atteso.get("k") and len(mio["c"]) == len(atteso["c"]):
+        # stessa lunghezza: indice per indice
+        return [r for x, y in zip(mio["c"], atteso["c"]) for r in allinea(righe_di(x), righe_di(y))]
     return allinea(_elementi(mio), _elementi(atteso))
 
 
@@ -272,13 +301,20 @@ def parte_valore(titolo, mio, atteso, uguale) -> dict:
 
 
 class _Parti:
-    def __init__(self, url, dest: Path, sim: Path, sim_attesi: Path):
+    def __init__(self, url, dest: Path, sim: Path, sim_attesi: Path, coda=""):
+        self.coda = coda
         self.url, self.dest, self.sim, self.sim_attesi = url, dest, sim, sim_attesi
         self.parti, self.frasi = [], []
 
-    def valore(self, titolo, mio, atteso, uguale):
-        self.parti.append(parte_valore(titolo, mio, atteso, uguale))
-        self.frasi.append(None if uguale else frase_valori(mio, atteso))
+    def valore(self, titolo, mio, atteso, uguale, frase=None):
+        parte = parte_valore(titolo, mio, atteso, uguale)
+        # il risultato e l'argomento modificato possono essere la stessa struttura: una parte sola
+        uguali = ("tipo", "uguale", "mio", "atteso", "righe")
+        if any(p["titolo"].startswith("Risultato") and all(p.get(k) == parte.get(k) for k in uguali)
+               for p in self.parti):
+            return
+        self.parti.append(parte)
+        self.frasi.append(None if uguale else frase or frase_valori(mio, atteso))
 
     def file(self, c, mio_voce, atteso_voce, uguale, sim_mio):
         """c: la voce dello strumento (tipo e nome); sim_mio/atteso presi ciascuno dalla sua cartella."""
@@ -306,7 +342,7 @@ class _Parti:
         for chi, voce, sim in (("mio", mio, sim_mio), ("atteso", atteso, self.sim_attesi)):
             figure[chi] = None
             if isinstance(voce, dict) and _copia_png(sim, voce.get("file"), self.dest / f"{chi}-{n}.png"):
-                figure[chi] = {"url": f"{self.url}/{chi}-{n}.png", "larghezza": int(voce["w"]),
+                figure[chi] = {"url": f"{self.url}/{chi}-{n}.png{self.coda}", "larghezza": int(voce["w"]),
                                "altezza": int(voce["h"])}
         if figure["atteso"] is None:
             return
@@ -351,45 +387,74 @@ def _corto(n) -> str:
     return t if len(t) <= 60 else t[:57] + "..."
 
 
-def frase_valori(mio, atteso, dove="Il risultato", prof=0) -> str:
+PIGRI = {"map", "filter", "zip", "generator", "reversed", "enumerate"}
+CONTENITORI = {"tuple": ("tupla", "tuple"), "set": ("insieme", "set"), "dict": ("dizionario", "dict")}
+
+
+def _coppia(x, y) -> str:
+    """"hai X invece di Y", accorciando attorno al primo carattere diverso."""
+    a, b = compatto(x), compatto(y)
+    if max(len(a), len(b)) > 40:
+        k = next((i for i, (p, q) in enumerate(zip(a, b)) if p != q), min(len(a), len(b)))
+        da = max(0, k - 15)
+        a, b = (("..." if da else "") + t[da:da + 37] + ("..." if len(t) > da + 37 else "") for t in (a, b))
+    return f"hai {a} invece di {b}"
+
+
+def frase_valori(mio, atteso, dove="Il risultato", percorso=()) -> str:
+    """La prima differenza vera, scendendo nei dizionari."""
     if mio is None:
         return "Non c'è un risultato da confrontare."
     if atteso is None:
         return f"{dove} non è quello atteso."
+    qui = ", ".join(percorso)
+    qui = ("All'" if qui.startswith("indice") else "Alla ") + qui if qui else ""
+
+    def di(frase):
+        return f"{qui}: {frase[0].lower()}{frase[1:]}" if qui else frase
+
+    if mio["t"] in PIGRI and atteso["t"] != mio["t"]:
+        nome, funzione = CONTENITORI.get(atteso["t"], ("lista", "list"))
+        return di(f"La funzione ritorna un oggetto {mio['t']}: trasformalo in {nome} con {funzione}(...).")
     if mio["t"] != atteso["t"]:
-        if mio["t"] == "NoneType":
-            return f"{dove} è None invece di {_un(atteso['t'])}."
-        return f"{dove} è {_un(mio['t'])} invece di {_un(atteso['t'])}."
+        if percorso:
+            return di(f"Hai {_un(mio['t'])} invece di {_un(atteso['t'])}.")
+        return f"{dove} è {'None' if mio['t'] == 'NoneType' else _un(mio['t'])} invece di {_un(atteso['t'])}."
     k, tipo = mio.get("k"), NOMI.get(mio["t"], ("", mio["t"]))[1]
     if k == "m":
         miei, suoi = {compatto(x): y for x, y in mio["c"]}, {compatto(x): y for x, y in atteso["c"]}
-        if manca := [c for c in suoi if c not in miei]:
-            return f"Manca la chiave {manca[0][:60]}." if len(manca) == 1 else f"Mancano {len(manca)} chiavi, fra cui {manca[0][:60]}."
+        chiavi = [compatto(x) for x, _ in sorted(atteso["c"], key=lambda c: ordine(c[0]))]
+        if manca := [c for c in chiavi if c not in miei]:
+            return di(f"Manca la chiave {manca[0][:60]}." if len(manca) == 1
+                      else f"Mancano {len(manca)} chiavi, fra cui {manca[0][:60]}.")
         if piu := [c for c in miei if c not in suoi]:
-            return f"C'è una chiave di troppo: {piu[0][:60]}."
-        for c in suoi:
+            return di(f"C'è una chiave di troppo: {piu[0][:60]}.")
+        for c in chiavi:
             if canonico(miei[c]) != canonico(suoi[c]):
-                return f"Alla chiave {c[:60]} c'è un valore diverso da quello atteso."
+                return frase_valori(miei[c], suoi[c], dove, (*percorso, f"chiave {c[:60]}"))
     elif k in ("s", "i"):
         if mio["n"] != atteso["n"]:
             elementi = "elemento" if mio["n"] == 1 else "elementi"
-            return f"{ARTICOLO.get(tipo, 'La struttura ')}{tipo} ha {mio['n']} {elementi} invece di {atteso['n']}."
+            return di(f"{ARTICOLO.get(tipo, 'La struttura ')}{tipo} ha {mio['n']} {elementi} invece di {atteso['n']}.")
         if k == "i":
-            return "L'insieme ha elementi diversi da quelli attesi."
+            return di("L'insieme ha elementi diversi da quelli attesi.")
         for i, (x, y) in enumerate(zip(mio["c"], atteso["c"])):
             if canonico(x) != canonico(y):
-                if x["t"] != y["t"] and prof < 3:
-                    return f"L'elemento in posizione {i} è {_un(x['t'])} invece di {_un(y['t'])}."
-                return f"La {tipo} è diversa dall'elemento in posizione {i}." if mio["t"] in ("list", "tuple") \
-                    else f"Cambia l'elemento in posizione {i}."
+                if x.get("k") == "m" == y.get("k"):
+                    return frase_valori(x, y, dove, (*percorso, f"indice {i}"))
+                if percorso:
+                    return f"{qui}, indice {i}: {_coppia(x, y)}."
+                return f"Il primo elemento diverso è quello di indice {i}: {_coppia(x, y)}."
     elif k == "a":
         miei, suoi = nodi_diversi(mio["albero"], atteso["albero"])
         n = max(len(miei), len(suoi))
         if n:
-            return f"L'albero è diverso in {n} nod{'o' if n == 1 else 'i'}."
+            return di(f"L'albero è diverso in {n} nod{'o' if n == 1 else 'i'}.")
     elif mio["r"] != atteso["r"]:
+        if percorso:
+            return f"{qui}: {_coppia(mio, atteso)}."
         return f"{dove} è {_corto(mio)} invece di {_corto(atteso)}."
-    return f"{dove} non è quello atteso."
+    return di(f"{dove} non è quello atteso.")
 
 
 def frase_testo(nome, mio, atteso, righe) -> str:
@@ -464,24 +529,121 @@ def _valore_mio(atteso, chiamate):
     return None
 
 
-def _parti(p: _Parti, stato, s, e, chiamate):
+# ---------------------------------------------------------------- argomenti e codice
+
+SOGGETTI = {"list": ("La lista", "a", "una lista nuova"), "dict": ("Il dizionario", "o", "un dizionario nuovo"),
+            "set": ("L'insieme", "o", "un insieme nuovo")}
+
+
+def _definizione(codice: str, nome: str):
+    try:
+        albero = ast.parse(codice.removeprefix("\ufeff"))
+    except (SyntaxError, ValueError, RecursionError):
+        return None, {}
+    funzioni = {n.name: n for n in albero.body if isinstance(n, ast.FunctionDef)}
+    return funzioni.get(nome), funzioni
+
+
+def _riassegna(codice: str, funzione: str, nome: str) -> bool:
+    f = _definizione(codice, funzione)[0]
+    return bool(f) and any(isinstance(n, ast.Name) and n.id == nome and isinstance(n.ctx, ast.Store)
+                           for x in ast.walk(f) if isinstance(x, (ast.Assign, ast.AnnAssign)) for n in ast.walk(x))
+
+
+def _frase_argomento(codice, c, nome, mio, atteso) -> str:
+    prima = next((a["valore"] for a in c["argomenti"] if a["nome"] == nome), None)
+    if prima and mio and atteso and canonico(mio) == canonico(prima) != canonico(atteso):
+        soggetto, fine, nuovo = SOGGETTI.get(prima["t"], ("L'argomento", "o", "un oggetto nuovo"))
+        if prima.get("k") == "a":
+            soggetto, nuovo = "L'albero", "un albero nuovo"
+        frase = f"{soggetto} {nome} non è stat{fine} modificat{fine}"
+        if _riassegna(codice, c["funzione"], nome):
+            return f"{frase}: assegnare {nome} = ... crea {nuovo} e non cambia quell{fine} ricevut{fine}."
+        return f"{frase}."
+    return _dopo_la_chiamata(mio, atteso, nome)
+
+
+def _dopo_la_chiamata(mio, atteso, nome) -> str:
+    """Una frase sola sull'argomento modificato, con il suo nome."""
+    soggetto = SOGGETTI.get((atteso or {}).get("t"), ("L'argomento",))[0]
+    if (atteso or {}).get("k") == "a":
+        soggetto = "L'albero"
+    frase = frase_valori(mio, atteso, f"{soggetto} {nome}")
+    if not mio or not atteso:
+        return f"Dopo la chiamata, l'argomento {nome} non è quello atteso."
+    # "La lista ha 3 elementi..." -> "La lista x ha 3 elementi..."
+    if not frase.startswith(f"{soggetto} {nome}"):
+        generico = re.match(r"(La lista|La tupla|L'insieme|Il dizionario|L'albero|La struttura) (?=ha |è )", frase)
+        if generico:
+            frase = f"{generico[1]} {nome} {frase[generico.end():]}"
+        else:
+            nel = {"La lista": "nella lista", "Il dizionario": "nel dizionario"}.get(
+                soggetto, "nell'" + soggetto.split("'")[-1])
+            virgola = "," if frase.startswith("All") else ""
+            frase = f"{nel} {nome}{virgola} {frase[0].lower()}{frase[1:]}"
+    return f"Dopo la chiamata, {frase[0].lower()}{frase[1:]}"
+
+
+def _argomento_di(titolo, chiamate):
+    for c in chiamate:
+        for m in c["modificati"]:
+            if titolo == f"Argomento {m['nome']} dopo la chiamata":
+                return c, m
+    return None
+
+
+def _controllo_valore(p: _Parti, codice, chiamate, mio, atteso, uguale, titolo):
+    frase = None
+    if not uguale and (trovato := _argomento_di(titolo, chiamate)):
+        frase = _frase_argomento(codice, trovato[0], trovato[1]["nome"], mio, atteso)
+    p.valore(titolo, mio, atteso, uguale, frase)
+
+
+def _stampa_albero(p: _Parti, mio, atteso, di, chiamate, uguale):
+    """Il grader ha confrontato due stampe: si mostrano i due alberi."""
+    if mio is None and chiamate:  # il grader si è fermato prima: l'albero com'è rimasto
+        c = chiamate[0]
+        if di is None:
+            mio = c["risultato"]
+        else:
+            mio = next((m["mio"] for m in c["modificati"] if m["nome"] == di), None) \
+                or next((a["valore"] for a in c["argomenti"] if a["nome"] == di), None)
+        uguale = bool(mio) and canonico(mio) == canonico(atteso)
+    titolo = f"Risultato di {chiamate[0]['funzione']}" if di is None and chiamate else f"Albero {di} dopo la chiamata"
+    frase = None
+    if not uguale and mio and mio.get("k") == "a":
+        n = max(map(len, nodi_diversi(mio["albero"], atteso["albero"])))
+        dove = "L'albero ritornato" if di is None else f"Dopo la chiamata, l'albero {di}"
+        frase = f"{dove} è diverso in {n} nod{'o' if n == 1 else 'i'}." if n else None
+    p.valore(titolo, mio, atteso, uguale, frase)
+
+
+def _parti(p: _Parti, stato, s, e, chiamate, codice):
     ok = stato == "ok"
     miei, suoi = s.get("controlli", []), e.get("controlli", [])
-    for c in miei:
+    for i, c in enumerate(miei):
         uguale = ok or c["ok"]
-        if c["tipo"] == "valore":
-            if not (uguale and _solo_vero(c["atteso"], chiamate)):
-                p.valore(_titolo(c["mio"], c["atteso"], chiamate), c["mio"], c["atteso"], uguale)
-        else:
+        if c["tipo"] != "valore":
             p.file({**c, "da_grader": True}, c["mio"], c["atteso"], uguale, p.sim)
+        elif i < len(suoi) and "albero" in suoi[i]:
+            _stampa_albero(p, c.get("albero"), suoi[i]["albero"], suoi[i]["di"], chiamate, uguale)
+        elif not (uguale and _solo_vero(c["atteso"], chiamate)):
+            _controllo_valore(p, codice, chiamate, c["mio"], c["atteso"], uguale,
+                              _titolo(c["mio"], c["atteso"], chiamate))
     for i, c in enumerate(suoi):
         if i < len(miei) or ok:
             continue
         if c["tipo"] == "valore":
+            if "albero" in c:
+                _stampa_albero(p, None, c["albero"], c["di"], chiamate, False)
+                continue
             if _solo_vero(c["atteso"], chiamate):
                 continue
             mio = _valore_mio(c["atteso"], chiamate)  # il grader si è fermato prima di guardarlo
-            p.valore(_titolo(None, c["atteso"], chiamate), mio, c["atteso"], canonico(mio) == canonico(c["atteso"]))
+            if mio is None and any(x["risultato"] for x in chiamate):
+                continue  # non si sa cosa avrebbe confrontato: meglio niente che "nessun risultato"
+            _controllo_valore(p, codice, chiamate, mio, c["atteso"], canonico(mio) == canonico(c["atteso"]),
+                              _titolo(None, c["atteso"], chiamate))
             continue
         r = s.get("rimasti", {}).get(str(i))
         uguale = False
@@ -502,14 +664,31 @@ def _parti(p: _Parti, stato, s, e, chiamate):
     else:
         aggiungi = lambda uguale: True
     for c in chiamate:
-        if c["atteso"] is not None and (c["atteso"]["t"] != "NoneType" or c["risultato"] and c["risultato"]["t"] != "NoneType"):
-            uguale = ok or canonico(c["risultato"]) == canonico(c["atteso"])
-            if aggiungi(uguale):
-                p.valore(f"Risultato di {c['funzione']}", c["risultato"], c["atteso"], uguale)
+        # prima gli argomenti che la soluzione modifica: è lì che il grader guarda
+        cambiati, altri = [], []
         for m in c["modificati"]:
+            prima = next((a["valore"] for a in c["argomenti"] if a["nome"] == m["nome"]), None)
+            if m["atteso"] is not None:
+                (cambiati if canonico(m["atteso"]) != canonico(prima) else altri).append(m)
+
+        def argomento(m):
             uguale = ok or canonico(m["mio"]) == canonico(m["atteso"])
-            if m["atteso"] is not None and aggiungi(uguale):
-                p.valore(f"Argomento {m['nome']} dopo la chiamata", m["mio"], m["atteso"], uguale)
+            if aggiungi(uguale):
+                _controllo_valore(p, codice, chiamate, m["mio"], m["atteso"], uguale,
+                                  f"Argomento {m['nome']} dopo la chiamata")
+
+        for m in cambiati:
+            argomento(m)
+        atteso, mio = c["atteso"], c["risultato"]
+        # se la soluzione lavora sull'argomento e ritorna None, il ritorno il grader lo ignora
+        ignorato = cambiati and atteso and atteso["t"] == "NoneType" and any(not x["uguale"] for x in p.parti)
+        if atteso is not None and not ignorato and (atteso["t"] != "NoneType" or mio and mio["t"] != "NoneType"):
+            uguale = ok or canonico(mio) == canonico(atteso)
+            if aggiungi(uguale):
+                p.valore(f"Risultato di {c['funzione']}", mio, atteso, uguale)
+        if not any(not x["uguale"] for x in p.parti):  # modificare ciò che la soluzione lascia stare
+            for m in altri:
+                argomento(m)
     creati = {f["nome"]: f for f in s.get("file", [])}
     for f in e.get("file", []):
         if os.path.normpath(f["nome"]) in controllati:
@@ -531,35 +710,124 @@ def _stessi_byte(a: Path, x, b: Path, y) -> bool:
         return False
 
 
-def _frase(stato, errore, parti: _Parti, chiamate) -> str:
+def _vuota(f) -> bool:
+    return all(isinstance(n, ast.Pass)
+               or isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)
+               or isinstance(n, ast.Return) and (n.value is None or isinstance(n.value, ast.Constant)
+                                                 and n.value.value is None) for n in f.body)
+
+
+def _ritorna_qualcosa(f) -> bool:
+    coda = list(f.body)
+    while coda:
+        n = coda.pop()
+        if isinstance(n, ast.Return) and n.value is not None \
+                and not (isinstance(n.value, ast.Constant) and n.value.value is None):
+            return True
+        if not isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.Lambda)):
+            coda += ast.iter_child_nodes(n)
+    return False
+
+
+def _stampato_contiene(stampato: str, atteso: dict) -> bool:
+    forme = {compatto(atteso)}
+    if atteso["t"] == "str":
+        try:
+            forme.add(ast.literal_eval(atteso["r"]))
+        except (ValueError, SyntaxError):
+            pass
+    righe = [r.strip() for r in stampato.splitlines()]
+    return any(f and (r == f or r.endswith((" " + f, ":" + f, "=" + f))) for f in forme for r in righe)
+
+
+def _ricorsione(codice, chiamate, rientro) -> str:
+    """Perché il grader dice che manca la ricorsione."""
+    nome = chiamate[0]["funzione"]
+    f, funzioni = _definizione(codice, nome)
+    if f is None:
+        return "Il grader non vede nessuna chiamata ricorsiva."
+    usati = lambda g: {n.id for n in ast.walk(g) if isinstance(n, ast.Name)}
+    raggiunte, coda = set(), [nome]
+    while coda:
+        g = coda.pop()
+        if g in funzioni and g not in raggiunte:
+            raggiunte.add(g)
+            coda += usati(funzioni[g])
+
+    def torna(g):  # g richiama se stessa, anche passando da altre
+        visti, coda = set(), [x for x in usati(funzioni[g]) if x in funzioni]
+        while coda:
+            x = coda.pop()
+            if x == g:
+                return True
+            if x not in visti:
+                visti.add(x)
+                coda += [y for y in usati(funzioni[x]) if y in funzioni]
+        return False
+
+    ricorsive = [funzioni[g] for g in raggiunte if torna(g)]
+    interne = any(isinstance(h, ast.FunctionDef) and h is not funzioni[g] and h.name in usati(h)
+                  for g in raggiunte for h in ast.walk(funzioni[g]))
+    if ricorsive:
+        if rientro:
+            generatore = any(isinstance(n, (ast.Yield, ast.YieldFrom)) for g in ricorsive for n in ast.walk(g))
+            return "La ricorsione c'è, ma il grader non la riconosce: " + (
+                "con yield ogni chiamata si chiude prima della successiva. Usa return." if generatore
+                else "la funzione va richiamata direttamente per nome.")
+        primo = next((a["valore"] for a in chiamate[0]["argomenti"] if a["valore"].get("k") == "a"), None)
+        inizio = "La ricorsione c'è, ma su questo input non avviene nessuna chiamata ricorsiva. Il grader ne vuole almeno una"
+        if primo and primo["albero"]["binario"]:
+            return (f"{inizio}, anche su un albero di un solo nodo: di solito si ottiene togliendo il controllo "
+                    "prima della chiamata e gestendo None nel caso base.")
+        return f"{inizio}, anche sul caso più semplice."
+    if interne:
+        return ("La funzione ricorsiva è definita dentro un'altra funzione: il grader non la vede. "
+                "Va spostata fuori, al livello del file.")
+    return "La funzione deve essere ricorsiva e la tua non richiama se stessa."
+
+
+def _frase(stato, errore, parti: _Parti, chiamate, codice, stampato, rientro) -> str:
     if stato == "ok":
         return "Il test passa."
     if stato == "timeout":
         return f"Il codice non termina: il test è stato fermato dopo {runner.ATTESA_TEST_SINGOLO} secondi."
-    if stato == "non_ricorsivo":
-        return "La funzione deve essere ricorsiva e la tua non richiama se stessa."
     if stato == "non_eseguito":
-        return "Il test non è arrivato in fondo: il programma si chiude da solo (sys.exit o exit)."
+        riga = f" alla riga {errore['riga']}" if errore and errore.get("riga") else ""
+        return f"Il test non è arrivato in fondo: il programma si chiude da solo (sys.exit o exit{riga})."
     if stato == "errore" and errore:
         riga = f" alla riga {errore['riga']}" if errore["riga"] else ""
         if errore["tipo"] == "RecursionError":
             return f"La ricorsione non si ferma mai (RecursionError{riga})."
         return f"Il codice solleva {errore['tipo']}{riga}."
+    f = _definizione(codice, chiamate[0]["funzione"])[0] if chiamate else None
+    if f and _vuota(f):
+        return "La funzione non è ancora scritta: ritorna None."
+    if stato == "non_ricorsivo" and chiamate:
+        return _ricorsione(codice, chiamate, rientro)
+    prima = next(((x, frase) for x, frase in zip(parti.parti, parti.frasi) if not x["uguale"] and frase), None)
+    c = chiamate[0] if chiamate else None
+    if f and c["risultato"] and c["risultato"]["t"] == "NoneType" and c["atteso"] and c["atteso"]["t"] != "NoneType" \
+            and not (prima and prima[0]["titolo"].startswith(("Argomento", "Albero", "File", "Immagine"))):
+        if stampato.strip():
+            if _stampato_contiene(stampato, c["atteso"]):
+                return "La funzione stampa il risultato ma non lo ritorna: serve return."
+            if not _ritorna_qualcosa(f):
+                return "La funzione ritorna None: manca un return?"
     if errore and errore["tipo"] == "NotImplemented" and chiamate:
         return "La funzione ritorna None."
-    for parte, frase in zip(parti.parti, parti.frasi):
-        if not parte["uguale"] and frase:
-            return frase
+    if prima:
+        return prima[1]
     return (errore or {}).get("messaggio", "").strip().split("\n")[0][:300] or "Il grader non accetta il risultato."
 
 
-def componi(test, s, e, scaduto, punti, url, dest, sim, sim_attesi, errore=None) -> dict:
+def componi(test, s, e, scaduto, punti, url, dest, sim, sim_attesi, errore=None, coda="", codice="") -> dict:
     stato = "errore" if errore else _stato(s, scaduto, punti)
     errore = errore or (None if stato in ("ok", "timeout", "non_ricorsivo") else s.get("errore"))
     chiamate = _chiamate(s, e)
-    parti = _Parti(url, dest, sim, sim_attesi)
-    _parti(parti, stato, s, e, chiamate)
-    frase = _frase(stato, errore, parti, chiamate)
+    parti = _Parti(url, dest, sim, sim_attesi, coda)
+    _parti(parti, stato, s, e, chiamate, codice)
+    rientro = any(c.get("rientro") for c in s.get("chiamate", []))
+    frase = _frase(stato, errore, parti, chiamate, codice, str(s.get("stampato", ""))[:20_000], rientro)
     return {
         "test": test, "esercizio": runner.esercizio_di(test), "stato": stato, "errore": errore, "frase": frase,
         "chiamate": [{
@@ -582,14 +850,22 @@ def errore_di_sintassi(codice) -> dict | None:
         return {"tipo": "ValueError", "messaggio": str(x), "riga": None}
 
 
-def calcola(prova, codice: str, test: str, dest: Path, url: str) -> dict:
+def non_eseguito(c: dict, errore: dict | None) -> dict:
+    riga = (errore or {}).get("riga")
+    dove = f" alla riga {riga}" if riga else ""
+    return {**c, "stato": "non_eseguito", "parti": [],
+            "errore": {"tipo": "SystemExit", "messaggio": "", "riga": riga},
+            "frase": f"Il test non è stato eseguito: il programma si è chiuso prima (sys.exit o exit{dove})."}
+
+
+def calcola(prova, codice: str, test: str, dest: Path, url: str, coda: str = "") -> dict:
     """Confronto del test; le immagini finiscono in `dest`, che deve esistere."""
     sintassi = errore_di_sintassi(codice)
     with ThreadPoolExecutor(1) as pool:
         futuro = pool.submit(attesi, prova, test)
         if sintassi:
             e, sim_attesi = futuro.result()
-            return componi(test, {}, e, False, None, url, dest, dest / "nessuna", sim_attesi, sintassi)
+            return componi(test, {}, e, False, None, url, dest, dest / "nessuna", sim_attesi, sintassi, coda, codice)
         e, sim_attesi = futuro.result()
     richiesta = {"modo": "confronto", "test": test,
                  "attesi": [{k: c.get(k) for k in ("tipo", "a", "b")} for c in e.get("controlli", [])]}
@@ -597,7 +873,7 @@ def calcola(prova, codice: str, test: str, dest: Path, url: str) -> dict:
         sim = cartella / ".sim"
         s = leggi_dati(sim / "dati.json")
         try:
-            return componi(test, s, e, scaduto, punti, url, dest, sim, sim_attesi)
+            return componi(test, s, e, scaduto, punti, url, dest, sim, sim_attesi, coda=coda, codice=codice)
         except (KeyError, TypeError, ValueError, IndexError, AttributeError, RecursionError):
             # i dati scritti dalla sandbox non hanno la forma attesa
-            return componi(test, {}, e, scaduto, punti, url, dest, sim, sim_attesi)
+            return componi(test, {}, e, scaduto, punti, url, dest, sim, sim_attesi, coda=coda, codice=codice)

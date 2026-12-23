@@ -119,6 +119,9 @@ def test_ex2_1(run=None):
 
 tests = [test_func1_1, test_func2_1, test_func3_1, test_func4_1, test_func5_1, test_func6_1, test_func7_1,
          test_ex1_1, test_ex2_1]
+
+if __name__ == "__main__":
+    testlib.runtests(tests, verbose=True, logfile="grade.csv")
 '''
 # Soluzione inventata per la prova finta: non ha nulla a che fare con il materiale.
 MIE = {

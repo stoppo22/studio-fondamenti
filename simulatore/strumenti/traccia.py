@@ -18,6 +18,8 @@ SIM = os.path.join(QUI, ".sim")
 ALBERI = {"tree": "value", "nary_tree": "value", "albero": "id"}
 MAX_CHIAMATE, MAX_PASSI, MAX_SECONDI, MAX_STAMPATO = 20, 5000, 8.0, 20_000
 MAX_NODI = 500
+PIGRI = ("map", "filter", "zip", "generator", "reversed", "enumerate")
+oggetti = []  # (nome | None, albero) passati alle chiamate o ritornati: per riconoscerne la stampa
 
 richiesta = {}
 stato = {"chiamate": [], "controlli": [], "rimasti": {}, "file": [], "errore": None}
@@ -52,6 +54,11 @@ def modulo_albero(v):
             return c.__module__
 
 
+def senza_indirizzo(r):
+    """L'indirizzo cambia a ogni esecuzione: non è una differenza."""
+    return re.sub(r" at 0x[0-9a-fA-F]+", "", r)
+
+
 def _scrivi_breve(v, pezzi, resto, prof):
     """repr che si ferma al budget di caratteri: con strutture grandi costa quanto ciò che mostra."""
     if resto[0] <= 0:
@@ -83,7 +90,7 @@ def _scrivi_breve(v, pezzi, resto, prof):
             _scrivi_breve(x, pezzi, resto, prof + 1)
         metti(",)" if type(v) is tuple and len(v) == 1 else a)
     else:
-        metti(sicuro(repr, v)[:resto[0]])
+        metti(senza_indirizzo(sicuro(repr, v))[:resto[0]])
 
 
 def breve(v):
@@ -171,7 +178,9 @@ def valore(v, prof=0, aperti=None, resto=None):
             return {"t": t, "r": f"<non leggibile: {type(e).__name__}>"}
         finally:
             aperti.discard(id(v))
-    r = sicuro(repr, v)
+    if t in PIGRI:
+        return {"t": t, "r": f"<oggetto {t}>"}
+    r = senza_indirizzo(sicuro(repr, v))
     return {"t": t, "r": r[:2000], "tronco": len(r) > 2000}
 
 
@@ -322,6 +331,15 @@ FILE_CHECK = {"check_img_file": "immagine", "check_text_file": "testo", "check_j
 dentro_check = [False]
 
 
+def albero_stampato(v):
+    """Il grader confronta la stampa di un albero: si annota l'albero da cui viene."""
+    if isinstance(v, str):
+        for nome, o in oggetti:
+            if v in (sicuro(str, o), sicuro(repr, o)):
+                return {"albero": valore(o), "di": nome}
+    return {}
+
+
 def avvolgi_check(nome, f):
     @functools.wraps(f)
     def w(*args, **kwargs):
@@ -334,6 +352,7 @@ def avvolgi_check(nome, f):
             if nome not in FILE_CHECK:  # i valori si fotografano prima del controllo
                 with contextlib.suppress(BaseException):
                     voce = {"tipo": "valore", "mio": valore(due[0]), "atteso": valore(due[1])}
+                    voce.update(albero_stampato(due[0]))
             r = f(*args, **kwargs)
             esito = True
             return r
@@ -518,6 +537,33 @@ def _segui(nome, controllo, f, args, kwargs):
             scrivi("passi.json", t.dati(t.fine or "eccezione"))
 
 
+@contextlib.contextmanager
+def rientri(voce):
+    """Annota in `voce` se una funzione di program.py è stata richiamata mentre era già in corso."""
+    if voce is None:
+        yield
+        return
+    voce["rientro"] = False
+
+    def profilo(f, evento, _):
+        codice = f.f_code
+        if evento != "call" or codice.co_filename != PROGRAMMA or codice.co_name.startswith("<"):
+            return
+        su = f.f_back
+        while su is not None:
+            if su.f_code is codice:
+                voce["rientro"] = True
+                sys.setprofile(None)
+                return
+            su = su.f_back
+
+    sys.setprofile(profilo)
+    try:
+        yield
+    finally:
+        sys.setprofile(None)
+
+
 def _registra(nome, controllo, f, args, kwargs):
     if len(stato["chiamate"]) >= MAX_CHIAMATE:
         with cattura():
@@ -534,12 +580,19 @@ def _registra(nome, controllo, f, args, kwargs):
             "argomenti": [{"nome": n, "valore": valore(a)} for n, a in tutti]}
     stato["chiamate"].append(voce)
     salva_stato()
+    oggetti[:] = [(n, a) for n, a in tutti if modulo_albero(a)]
+    file_prima = elenco_file() if not controllo and richiesta["modo"] == "confronto" else None
     try:
-        with cattura():
+        with cattura(), rientri(voce if controllo else None):
             r = f(*args, **kwargs)
         voce["risultato"], voce["finita"] = valore(r), True
+        if modulo_albero(r):
+            oggetti.append((None, r))
         return r
     finally:
+        if file_prima is not None:  # certi grader cancellano il file prima della fine del test
+            with contextlib.suppress(BaseException):
+                annota_file(file_prima)
         voce["dopo"] = [valore(a) for _, a in tutti]
         salva_stato()
 
@@ -567,14 +620,20 @@ def importa_decorato(nome, _):
     return modulo
 
 
+def annota_file(prima):
+    """I file creati o cambiati da `prima`, con il contenuto di adesso."""
+    dopo = elenco_file()
+    for rel in sorted(k for k in dopo if prima.get(k) != dopo[k])[:10]:
+        png = rel.lower().endswith(".png")
+        voce = confronta_file("immagine" if png else "testo", rel, "")
+        stato["file"][:] = [x for x in stato["file"] if x["nome"] != rel]
+        stato["file"].append({"nome": rel, "tipo": voce["tipo"], "mio": voce["mio"]})
+
+
 def chiudi(prima):
     if richiesta["modo"] == "confronto":
         with contextlib.suppress(BaseException):
-            dopo = elenco_file()
-            for rel in sorted(k for k in dopo if prima.get(k) != dopo[k])[:10]:
-                png = rel.lower().endswith(".png")
-                voce = confronta_file("immagine" if png else "testo", rel, "")
-                stato["file"].append({"nome": rel, "tipo": voce["tipo"], "mio": voce["mio"]})
+            annota_file(prima)
         # controlli a file che il grader non ha raggiunto
         for i, c in enumerate(richiesta.get("attesi", [])):
             if i >= len(stato["controlli"]) and c["tipo"] != "valore":
@@ -614,6 +673,7 @@ def principale():
     except BaseException as e:
         stato["errore"] = errore_di(e)
         chiudi(prima)
+    prima = elenco_file()  # ciò che il programma crea appena importato non è opera del test
     programma = getattr(grade, "program", None) or sys.modules["program"]
     PROGRAMMA = getattr(programma, "__file__", PROGRAMMA)
     # le funzioni che il grader chiama: nelle prove vecchie non sempre hanno il nome dell'esercizio
@@ -625,7 +685,8 @@ def principale():
     test = getattr(grade, nome_test)
 
     def prova(*args, **kwargs):
-        stato["chiamate"], stato["controlli"], stato["errore"] = [], [], None
+        stato["chiamate"], stato["controlli"], stato["errore"], stato["file"] = [], [], None, []
+        oggetti.clear()
         stampato.clear()
         lunghezza[0] = 0
         try:
@@ -642,4 +703,5 @@ def principale():
     chiudi(prima)
 
 
-principale()
+if __name__ == "__main__":
+    principale()

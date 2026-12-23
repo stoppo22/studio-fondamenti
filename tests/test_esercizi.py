@@ -2,6 +2,7 @@
 
 import json
 import logging
+import shutil
 import sqlite3
 import time
 
@@ -62,7 +63,7 @@ def test_migrazione(finta):
     assert "esercizio" not in [r[1] for r in copia.execute("PRAGMA table_info(sessione)")]
     assert copia.execute("SELECT count(*) FROM sessione").fetchone() == (2,)
     viste = {x["id"]: x for x in s.elenco()}
-    assert viste["vecchia"]["esito"] == {"totale": 3} and viste["aperta"]["stato"] == "in_corso"
+    assert viste["vecchia"]["esito"] == {"totale": 3, "versione": 0, "vincoli": [], "dati_mancanti": False} and viste["aperta"]["stato"] == "in_corso"
     assert viste["aperta"]["esercizio"] is None and viste["aperta"]["aiuti"] == {}
     assert viste["aperta"]["durata_s"] == 10800 and viste["aperta"]["tempi"] == {"altro": 7}
     assert s.codice("vecchia") == "# vecchia" and s.codice("aperta") == "# aperta"
@@ -211,3 +212,80 @@ def test_prova_gemella_chiusa_durante_la_prova(finta, monkeypatch):
         with pytest.raises(Errore) as x:
             vietato()
         assert x.value.stato_http in (403, 409)
+
+
+# ---------------------------------------------------------------- dopo il critico
+
+def test_vincoli_e_dati_mancanti(finta):
+    vuoto = percorsi.sorgente(FINTA) / "program.vuoto.py"
+    vuoto.write_text('"""\n- risolvere almeno 7 esercizi di tipo func AND;\n- risolvere almeno 1 esercizio di tipo ex AND;\n"""\n'
+                     + vuoto.read_text())
+    e = runner.valuta(finta, programma())
+    assert e["vincoli"] == [{"tipo": "func", "richiesti": 7, "risolti": 7}, {"tipo": "ex", "richiesti": 1, "risolti": 2}]
+    assert e["superato"] and e["dati_mancanti"] is False
+    e = runner.valuta(finta, programma(func1="def func1(lista):\n    return []"))
+    assert e["vincoli"][0]["risolti"] == 6 and e["totale"] >= finta["soglia"] and not e["superato"]
+    e = runner.valuta(finta, programma().replace('"Mario"', '"NOME"'))
+    assert e["dati_mancanti"] and not e["superato"]
+    e = runner.valuta(finta, programma(), solo="func1")
+    assert (e["vincoli"], e["dati_mancanti"], e["superato"]) == ([], False, True)
+
+
+def test_versioni_e_origine(api):
+    c = api
+    prima = nuova(c)
+    scrivi(c, prima, programma(func1="def func1(lista):\n    return []",
+                               func5="def func5(out, w, h):\n    salva(out, [[(1, 2, 3)] * w] * h)"))
+    assert c.post(f"/api/sessioni/{prima['id']}/esegui").json()["versione"] == 1
+    assert c.post(f"/api/sessioni/{prima['id']}/consegna").json()["esito"]["versione"] == 1
+    base = f"/api/sessioni/{prima['id']}"
+
+    e = nuova(c, esercizio="func1", origine=prima["id"])
+    assert e["da"] == prima["id"] and "pass" in c.get(f"/api/sessioni/{e['id']}").json()["codice"]
+    assert nuova(c, esercizio="func2", da=prima["id"])["da"] == prima["id"]
+    assert codici(c.post("/api/sessioni", json={"prova_id": FINTA, "esercizio": "func3", "origine": e["id"]}),
+                  ) == [(422, "da_non_usabile")]
+
+    assert c.get(f"{base}/confronti/test_func1_1").json()["stato"] == "fallito"
+    assert c.get(f"{base}/confronti/test_func1_1?versione=0").json()["frase"].startswith("La funzione non è ancora")
+    assert c.get(f"{base}/passi/test_func1_1?versione=1").status_code == 200
+    assert codici(c.get(f"{base}/confronti/test_func1_1?versione=9"), c.get(f"{base}/confronti/test_func1_1?versione=x"),
+                  c.get(f"{base}/passi/test_func1_1?versione=9")) == [(404, "versione_sconosciuta")] * 3
+    url = c.get(f"{base}/confronti/test_func5_1").json()["parti"][0]["mio"]["url"]
+    assert url.endswith("?versione=1") and c.get(url).status_code == 200
+
+
+def test_sys_exit_in_un_test(api):
+    c = api
+    s = nuova(c)
+    scrivi(c, s, programma(func2="import sys\ndef func2(s):\n    sys.exit()"))
+    esito = c.post(f"/api/sessioni/{s['id']}/consegna").json()["esito"]
+    riga = esito["errore"]["riga"]
+    assert riga and {t["stato"] for t in esito["test"][1:]} == {"non_eseguito"}
+    for test in ("test_func2_1", "test_func3_1", "test_ex2_1"):
+        r = c.get(f"/api/sessioni/{s['id']}/confronti/{test}").json()
+        assert r["stato"] == "non_eseguito" and r["errore"]["riga"] == riga and "passa" not in r["frase"], r
+
+
+def test_soluzione_della_prova_gemella(api, finta):
+    c = api
+    gemella = {**finta, "id": "9999__GEMELLA"}
+    shutil.copytree(percorsi.ESAMI / "9999" / "FINTA", percorsi.ESAMI / "9999" / "GEMELLA")
+    finta["simili"] = [{"prova_id": gemella["id"], "esercizi": [["func2", "func1"]]}]
+    (percorsi.DATI / "catalogo.json").write_text(json.dumps({FINTA: finta, gemella["id"]: gemella}))
+    prima = nuova(c)
+    c.post(f"/api/sessioni/{prima['id']}/consegna")
+    r = c.post("/api/sessioni", json={"prova_id": gemella["id"], "esercizio": "func1"})
+    assert r.status_code == 201
+    base = f"/api/sessioni/{prima['id']}/soluzione"
+    assert codici(c.get(f"{base}/func2")) == [(403, "soluzione_chiusa")]
+    assert c.get(f"{base}/func4").status_code == 200  # gli altri esercizi restano aperti
+
+
+def test_sys_exit_all_import_ha_la_riga(finta):
+    codice = programma() + "\nimport sys\nsys.exit()\n"
+    riga = codice.rstrip().count("\n") + 1
+    for solo in (None, "func1"):
+        e = runner.valuta(finta, codice, solo=solo)
+        assert e["errore"]["tipo"] == "SystemExit" and e["errore"]["riga"] == riga, (solo, e["errore"])
+        assert all("uscita" not in t for t in e["test"])
