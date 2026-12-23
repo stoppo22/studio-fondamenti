@@ -23,23 +23,18 @@ Una sessione nuova riparte da qui, poi legge `PLAN.md`.
   Verificato: 36 test del motore, 38 dell'interfaccia; 35 file risolti del 2025-26 con lo stesso voto di `grade.py`
   a mano; due simulazioni complete nel browser (ripresa, server spento, due schede, terminale, ciclo infinito).
 
-## In corso (notte del 23/12/2026)
-- **Fase 2 attiva nella cartella principale** (`main` = tag `fase-2`), su richiesta dello studente: "l'app non lasciarla alla fase 1".
-- **Fase 3**, ramo `fase-3`, worktree `.claude/worktrees/fase2`. Motore, interfaccia, etichette, 24 varianti: fatti. Critico passato: 25 difetti, regole nuove in
-  `INTERFACCE.md` "Correzioni dopo il critico".
-- Correzioni in mano a due agenti, forse interrotte dal limite di utilizzo: `incarichi/fase3-correzioni-motore.md` (`simulatore/*.py`, `tests/`) e
-  `incarichi/fase3-correzioni-interfaccia.md` (`web/`). Guardare `git status` e `git diff`, poi farle finire.
+- **Fase 2 chiusa (tag `fase-2`)**: confronto, passo passo, aiuti in tre livelli, soluzione dopo la consegna. Critico passato, 25 correzioni.
+- **Fase 3 chiusa (tag `fase-3`)** la mattina del 23/12/2026: schermata Oggi, ripasso distanziato, causa degli errori, voto previsto con intervallo, 24 varianti generate con aiuti.
+  Critico passato, 25 difetti corretti (regole in `INTERFACCE.md`, "Correzioni dopo il critico"). Varianti risolte da un secondo agente partendo solo dal testo.
+- **Attiva nella cartella principale** (`main`), su richiesta dello studente. Si aggiorna con `git merge --ff-only` e `npm run build` in `web/`.
 
 ## Prossimo passo
-1. Finite le due correzioni: rilanciare tutti i test, `tsc`, `vitest`, build; guardare gli screenshot `web/scatti/fase3b-*`; commit.
-2. Aiuti per le 24 varianti (`simulatore/aiuti/generata__<slug>.json`, regole in `incarichi/fase2-aiuti.md`); allargare `tests/test_aiuti.py`.
-3. Giro nel browser chiaro e scuro, 1280x720 e 1440x900; database delle fasi 1 e 2 che si aprono; tag `fase-3`.
-4. Attivare la fase 3 nella cartella principale: controllare che sia pulita e l'app spenta, `git merge --ff-only`, `npm run build` in `web/`, avvio di prova con `SIMULATORE_DATI` altrove.
-5. Notifica sul telefono e resoconto. Nessun tetto di token.
+Niente di obbligatorio: lo studente usa l'app. Le modifiche si fanno in un worktree, mai nella cartella principale mentre studia.
+Se serve: i 5 esercizi dell'eserciziario che falliscono (60, 63, 67, 71, 80); pulizia del worktree `fase2` e dei rami già uniti.
 
 ## Note
 - Avvio: `uv run simulatore`. Dopo modifiche a `web/src`: `cd web && npm run build`.
-- Test in tre gruppi paralleli: `test_fedelta`+`test_sessioni`, `test_catalogo`+`test_server`, `test_runner`. `cd web && npx vitest run`.
+- Test: al massimo due gruppi insieme (ogni gruppo importa il catalogo, limite 60 s) e Mac sveglio. `cd web && npx vitest run`.
 - Prove da tenere per le ultime simulazioni: `2026-07-22`, `2026-06-23`, `2026-04-08-ALMZ` (`SIGILLATE` in `simulatore/allenamento.py`).
 - `dati/` è dello studente: per provare usare `SIMULATORE_DATI` in una cartella temporanea.
 - Limiti noti: un processo che chiama `setsid()` sfugge alla chiusura del gruppo; un ciclo infinito costa circa 25 s alla consegna;

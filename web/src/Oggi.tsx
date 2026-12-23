@@ -152,7 +152,7 @@ function DaFare({ oggi, principale, invece, attende, comincia }: { oggi: Dati; p
     return (
       <>
         <h2>Per oggi hai finito.</h2>
-        <p>{domani === 0 ? 'Domani non torna nessun esercizio.' : domani === 1 ? 'Domani torna 1 esercizio.' : `Domani tornano ${domani} esercizi.`}</p>
+        <p>{domani === 0 ? 'Domani non torna nessun esercizio.' : domani === 1 ? 'Domani torna 1 esercizio.' : domani <= 4 ? `Domani tornano ${domani} esercizi.` : 'Domani tornano 4 esercizi, gli altri nei giorni dopo.'}</p>
         {oggi.anticipare.length > 0 ? <><h2>Se vuoi portarti avanti</h2><Voci voci={oggi.anticipare} principale={false} attende={attende} comincia={comincia} /></>
           : <p className="tenue">Se vuoi portarti avanti, scegli un esercizio da <button className="link" onClick={() => vai('/prove')}>Prove</button>.</p>}
       </>
